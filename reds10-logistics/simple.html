@@ -82,6 +82,10 @@ h1 { font-size: 22px; margin: 0; line-height: 1.2; }
 .types button.on { background: var(--ink); color: var(--card); border-color: var(--ink); }
 .types .tc { background: var(--red-bg); color: var(--red); border-radius: 99px; padding: 0 7px; font-size: 12px; font-weight: 800; }
 .types button.on .tc { background: #D6102D; color: #fff; }
+.types .tc.g { background: var(--green-bg); color: var(--green); margin-left: -3px; }
+.types button.on .tc.g { background: var(--green); color: #fff; }
+.types-key { font-size: 12px; color: var(--muted); margin: -6px 0 14px; display: flex; gap: 14px; }
+.types-key i { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 5px; }
 .kind { display: inline-block; font-size: 10.5px; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; padding: 1px 6px; border-radius: 4px; margin-left: 6px; vertical-align: 2px; }
 .k-person { background: #EEF0F3; color: #3D4550; } .k-delivery { background: #E8F0FD; color: #1F57C3; } .k-routine { background: #F3EAFB; color: #6A2BA8; }
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .k-person { background: #2C3238; color: #C9CED4; } :root:not([data-theme="light"]) .k-delivery, :root:not([data-theme="light"]) .tag.b { background: #1B2A44; color: #8FB4F5; } :root:not([data-theme="light"]) .k-routine { background: #2E2140; color: #C9A5F0; } }
@@ -196,6 +200,7 @@ label.f input, label.f select { display: block; width: 100%; margin-top: 4px; pa
     <div class="tb-grp"><span class="tb-l">Add</span><button class="btn" data-act="add" data-kind="delivery">+ Delivery</button><button class="btn" data-act="add" data-kind="person">+ Personnel</button><button class="btn" data-act="add" data-kind="routine">+ Our order</button></div>
   </div>
   <div class="types" id="types"></div>
+  <div class="types-key"><span><i style="background:var(--red)"></i>Not booked in</span><span><i style="background:var(--green)"></i>Booked in</span></div>
   <div class="cols">
     <section class="col bad" id="sec-bad"><div class="col-h"><h2>Not booked in – chase</h2><span class="count" id="c-bad">0</span></div><div id="list-bad"></div></section>
     <section class="col ok" id="sec-ok"><div class="col-h"><h2>Booked in</h2><span class="count" id="c-ok">0</span></div><div id="list-ok"></div></section>
@@ -359,7 +364,7 @@ function grouped(list) {
 function render() {
   const end = addDays(TODAY, range);
   const window_ = S.items.filter(x => x.date >= TODAY && x.date <= end);
-  const chip = (key, label) => { const n = window_.filter(x => (key === 'all' || x.kind === key) && !x.booked).length; return `<button class="${type === key ? 'on' : ''}" data-type="${key}">${label}${n ? `<span class="tc">${n}</span>` : ''}</button>`; };
+  const chip = (key, label) => { const mine = window_.filter(x => key === 'all' || x.kind === key), n = mine.filter(x => !x.booked).length, b = mine.length - n; return `<button class="${type === key ? 'on' : ''}" data-type="${key}" aria-label="${label.replace(/<[^>]+>/g, '')}: ${n} not booked in, ${b} booked in">${label}<span class="tc" title="Not booked in">${n}</span><span class="tc g" title="Booked in">✓ ${b}</span></button>`; };
   document.getElementById('types').innerHTML = chip('all', 'All') + chip('person', svg('person') + 'Personnel') + chip('delivery', svg('delivery') + 'Deliveries') + chip('routine', svg('routine') + 'Our orders');
   const inRange = window_.filter(x => type === 'all' || x.kind === type).sort((a, b) => (a.date + a.time).localeCompare(b.date + b.time) || a.name.localeCompare(b.name));
   const bad = inRange.filter(x => !x.booked), ok = inRange.filter(x => x.booked);
