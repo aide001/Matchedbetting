@@ -116,6 +116,7 @@ h1 { font-size: 22px; margin: 0; line-height: 1.2; }
 .tag.g { background: var(--green-bg); color: var(--green); } .tag.a { background: var(--amber-bg); color: var(--amber); }
 .acts { display: flex; gap: 6px; flex: none; }
 .btn { border: 1px solid var(--line); background: var(--card); color: var(--ink); border-radius: 8px; padding: 6px 11px; font-weight: 600; font-size: 13px; }
+a.btn { text-decoration: none; display: inline-flex; align-items: center; }
 .btn:hover { border-color: var(--muted); }
 .btn.red { background: #D6102D; border-color: #D6102D; color: #fff; }
 .btn.green { background: var(--green); border-color: var(--green); color: #fff; }
@@ -133,7 +134,7 @@ h1 { font-size: 22px; margin: 0; line-height: 1.2; }
 .choice:hover { border-color: var(--green); }
 .mrow { display: flex; gap: 8px; justify-content: flex-end; margin-top: 14px; flex-wrap: wrap; }
 label.f { display: block; font-size: 13px; font-weight: 600; margin-top: 10px; }
-label.f textarea { display: block; width: 100%; margin-top: 4px; padding: 8px 10px; border: 1px solid var(--line); border-radius: 8px; background: var(--bg); color: var(--ink); font: inherit; font-size: 13px; min-height: 150px; resize: vertical; }
+label.f textarea { display: block; width: 100%; margin-top: 4px; padding: 8px 10px; border: 1px solid var(--line); border-radius: 8px; background: var(--bg); color: var(--ink); font: inherit; font-weight: 400; font-size: 13.5px; line-height: 1.5; min-height: 150px; resize: vertical; }
 .tagbtn { border: 0; cursor: pointer; font-family: inherit; }
 .tagbtn:hover { text-decoration: underline; }
 .mail { border: 1px solid var(--line); border-radius: 10px; margin: 12px 0; overflow: hidden; }
@@ -311,7 +312,7 @@ function itemRow(x) {
   const howTag = { 'CC email': '✉ CC’d', 'Phone call': '☎ Called', 'Booked by us': '✓ Booked by Reds10' };
   const tag = x.booked
     ? `<button class="tag g tagbtn" data-act="proof" data-id="${x.id}">${howTag[x.booked.how] || '✓'} ${esc(fmt(x.booked.on))}${x.booked.call && x.booked.call.spokeTo ? ' · spoke to ' + esc(x.booked.call.spokeTo) : ''} – view</button>`
-    : (hoursTo(x.date, x.time) < 24 ? `<span class="tag r">⚠ Under 24 hours – urgent</span>` : '') + (routine ? '<span class="tag b">Reds10 to book</span>' : '') + (x.chased ? `<span class="tag a">Chased ${x.chased === TODAY ? 'today' : esc(fmt(x.chased))}</span>` : '');
+    : (hoursTo(x.date, x.time) < 24 ? `<span class="tag r">⚠ Under 24 hours – urgent</span>` : '') + (routine ? '<span class="tag b">Reds10 to book</span>' : '') + (x.chased ? (x.chaseId ? `<button class="tag a tagbtn" data-act="viewchase" data-id="${x.chaseId}">Chased ${x.chased === TODAY ? 'today' : esc(fmt(x.chased))} – view email</button>` : `<span class="tag a">Chased ${x.chased === TODAY ? 'today' : esc(fmt(x.chased))}</span>`) : '');
   const acts = x.booked
     ? `<button class="btn" data-act="proof" data-id="${x.id}">${x.booked.call ? svg('phone') + 'View call' : svg('mail') + 'View email'}</button>`
     : routine
@@ -364,10 +365,20 @@ function chase(id) {
   const ppl = list.filter(i => i.kind === 'person'), dls = list.filter(i => i.kind === 'delivery');
   const sec = (title, arr) => arr.length ? `${title}\n${arr.map(i => `• ${i.name} (${i.detail}) – ${fmt(i.date)}${i.kind === 'delivery' ? ' ' + i.time : ''}`).join('\n')}\n\n` : '';
   const body = `Hi ${c.contact.split(' ')[0]},\n\nWe have no confirmation that these are booked in with the guardroom:\n\n${sec('OPERATIVES – personnel access:', ppl)}${sec('DELIVERIES – vehicle bookings:', dls)}${ppl.length && dls.length ? 'Operatives and delivery vehicles are separate guardroom bookings – please make and CC each one.\n\n' : ''}Please book them in now – bookings must be made at least 24 hours before arrival – and CC us on the guardroom booking email. If you book by phone, give us a call to confirm.\n\nWithout this they may be turned away at the gate.\n\nThanks,\nReds10 Logistics`;
-  modal(`<h3>Chase ${esc(c.name)}</h3><div class="sub">To ${esc(c.contact)} &lt;${esc(c.email)}&gt; · or call ${esc(c.phone)}</div>
-    <pre>${esc(body)}</pre><div class="sub">Demo – no email is actually sent.</div>
-    <div class="mrow"><button class="btn" data-act="close">Cancel</button><button class="btn" data-act="copy">Copy text</button><button class="btn red" data-act="chased" data-id="${id}">Mark ${list.length} as chased</button></div><div class="note">${ppl.length} operative${ppl.length === 1 ? '' : 's'} · ${dls.length} deliver${dls.length === 1 ? 'y' : 'ies'} – listed separately so each gets its own booking.</div>`);
-  document.querySelector('.modal').dataset.body = body;
+  const subject = `Guardroom booking needed – ${c.name} – ${list.length} item${list.length === 1 ? '' : 's'} not booked in`;
+  const mailto = `mailto:${encodeURIComponent(c.email)}?cc=${encodeURIComponent(REDS10_CC)}&subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+  modal(`<h3>Chase ${esc(c.name)}</h3><div class="sub">${ppl.length} operative${ppl.length === 1 ? '' : 's'} · ${dls.length} deliver${dls.length === 1 ? 'y' : 'ies'} – listed separately so each gets its own booking. Or call ${esc(c.contact)} on ${esc(c.phone)}.</div>
+    <form id="chasef" data-id="${id}"><div class="mail"><div class="hd"><div><b>To</b> ${esc(c.contact)} &lt;${esc(c.email)}&gt;</div><div><b>CC</b> Reds10 Logistics &lt;${esc(REDS10_CC)}&gt;</div><div><b>Subject</b> ${esc(subject)}</div></div>
+    <label class="f" style="margin:0"><textarea name="body" aria-label="Email text" style="border:0;border-radius:0;margin:0;min-height:260px;background:var(--card)">${esc(body)}</textarea></label></div>
+    <div class="note"><b>Demo mode:</b> “Send chase” is simulated – nothing leaves this page. In a live version it would send from the Reds10 logistics mailbox.</div>
+    <div class="mrow"><button type="button" class="btn" data-act="close">Cancel</button><a class="btn" href="${mailto}" data-act="mailapp">Open in my email app</a><button class="btn red">${svg('mail')}Send chase</button></div></form>`);
+  document.querySelector('.modal').dataset.subject = subject;
+}
+function viewChase(id) {
+  const m = (S.chases || []).find(k => k.id === id); if (!m) return;
+  modal(`<h3>Chase sent</h3><div class="sub">${esc(m.at)} · ${m.count} item${m.count === 1 ? '' : 's'} chased · simulated in demo</div>
+    <div class="mail"><div class="hd"><div><b>From</b> Reds10 Logistics &lt;${esc(REDS10_CC)}&gt;</div><div><b>To</b> ${esc(m.to)}</div><div><b>Subject</b> ${esc(m.subject)}</div></div><pre>${esc(m.body)}</pre></div>
+    <div class="mrow"><button class="btn" data-act="close">Close</button></div>`);
 }
 function book(id) {
   const x = find(id), c = co(x.co);
@@ -451,6 +462,8 @@ document.addEventListener('click', e => {
   if (a === 'ccform') return ccForm(id);
   if (a === 'callform') return callForm(id);
   if (a === 'proof') return proof(id);
+  if (a === 'viewchase') return viewChase(id);
+  if (a === 'mailapp') return;
   if (a === 'add') return addForm();
   if (a === 'copy') { const t = document.querySelector('.modal').dataset.body; try { navigator.clipboard.writeText(t).then(() => toast('Copied'), () => toast('Copy not available here')); } catch (_) { toast('Copy not available here'); } return; }
   if (a === 'chased') { const x = find(id), list = openFor(x.co); list.forEach(i => { i.chased = TODAY; }); save(); close(); render(); toast(`${co(x.co).name}: ${list.length} marked as chased`); return; }
@@ -469,6 +482,16 @@ document.addEventListener('submit', e => {
     if (fm.id === 'ccf') x.booked = { how: 'CC email', on: TODAY, email: { from: g('from'), to: `Guardroom bookings <${GUARDROOM}>`, cc: `Reds10 Logistics <${REDS10_CC}>`, at: g('at') || fmt(TODAY), subject: g('subject'), body: g('body') } };
     else { x.booked = { how: 'Phone call', on: TODAY, call: { spokeTo: g('spokeTo'), phone: g('phone'), takenBy: g('takenBy'), at: g('at'), notes: g('notes') } }; try { localStorage.setItem(KEY + '-me', g('takenBy')); } catch (err) { /* ignore */ } }
     save(); close(); render(); toast(fm.id === 'ccf' ? `${x.name} booked in – email attached` : `${x.name} booked in – spoke to ${g('spokeTo')}`);
+    return;
+  }
+  if (fm.id === 'chasef') {
+    e.preventDefault();
+    const x = find(fm.dataset.id), c = co(x.co), list = openFor(x.co), now = new Date();
+    S.chases = S.chases || [];
+    const rec = { id: 'C' + Date.now(), co: x.co, to: `${c.contact} <${c.email}>`, subject: document.querySelector('.modal').dataset.subject, body: String(new FormData(fm).get('body') || ''), at: `${fmt(TODAY)} ${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`, count: list.length };
+    S.chases.push(rec);
+    list.forEach(i => { i.chased = TODAY; i.chaseId = rec.id; });
+    save(); close(); render(); toast(`Chase sent to ${c.contact} (${c.name}) – simulated, demo mode`);
     return;
   }
   if (fm.id !== 'add') return;
