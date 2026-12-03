@@ -49,7 +49,7 @@ button { font: inherit; cursor: pointer; }
 .col-h h2, .stat .l { font-family: "Barlow Condensed", Barlow, sans-serif; font-weight: 700; letter-spacing: .01em; }
 .col-h h2 { font-size: 19px; }
 .stat .l { font-size: 19px; }
-.bad .col-h { border-top: 4px solid var(--red); } .ok .col-h { border-top: 4px solid var(--green); }
+.bad .col-h { border-top: 8px solid var(--red); } .ok .col-h { border-top: 8px solid var(--green); }
 .rule { border-left: 4px solid #D6102D; }
 .legal { margin-top: 26px; padding-top: 14px; border-top: 1px solid var(--line); font-size: 12px; color: var(--muted); }
 header { display: flex; align-items: center; gap: 12px; margin-bottom: 18px; flex-wrap: wrap; }
@@ -62,7 +62,7 @@ h1 { font-size: 22px; margin: 0; line-height: 1.2; }
 .seg button.on { background: var(--ink); color: var(--card); }
 .seg button { font-family: inherit; }
 .stats { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 14px; }
-.stat { background: var(--card); border-radius: 14px; padding: 16px 18px; box-shadow: var(--shadow); border: 1px solid var(--line); border-top: 5px solid; }
+.stat { background: var(--card); border-radius: 14px; padding: 16px 18px; box-shadow: var(--shadow); border: 1px solid var(--line); border-top: 8px solid; }
 .stat.ok { border-top-color: var(--green); } .stat.bad { border-top-color: var(--red); }
 .stat .n { font-size: 40px; font-weight: 800; line-height: 1.1; }
 .stat.ok .n { color: var(--green); } .stat.bad .n { color: var(--red); }
@@ -113,7 +113,7 @@ h1 { font-size: 22px; margin: 0; line-height: 1.2; }
 .cols { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; align-items: start; }
 .col { background: var(--card); border-radius: 14px; border: 1px solid var(--line); box-shadow: var(--shadow); overflow: hidden; }
 .col-h { display: flex; align-items: center; gap: 8px; padding: 14px 16px; border-bottom: 1px solid var(--line); }
-.col-h h2 { font-size: 16px; margin: 0; }
+.col-h h2 { font-size: 20px; margin: 0; }
 .count { font-weight: 800; border-radius: 99px; padding: 1px 9px; font-size: 13px; }
 .bad .count { background: var(--red-bg); color: var(--red); } .ok .count { background: var(--green-bg); color: var(--green); }
 .allpill { margin-left: auto; border: 1.5px solid transparent; font-family: inherit; font-weight: 600; padding: 4px 12px; cursor: pointer; display: inline-flex; gap: 5px; align-items: baseline; }
@@ -217,16 +217,16 @@ label.f input, label.f select { display: block; width: 100%; margin-top: 4px; pa
 </div></section>
 <div class="wrap">
   <div class="stats">
-    <button class="stat ok" data-go="sec-ok"><div class="n" id="n-ok">0</div><div class="l">Booked in</div><div class="s">Confirmed by CC’d email or call</div><div class="go">View list ↓</div></button>
-    <button class="stat bad" data-go="sec-bad"><div class="n" id="n-bad">0</div><div class="l">Not booked in – chase</div><div class="s" id="s-bad"></div><div class="go">View list ↓</div></button>
+    <button class="stat ok" data-go="sec-ok"><div class="n" id="n-ok">0</div><div class="l">Confirmed bookings</div><div class="s">Confirmed by CC’d email or call</div><div class="go">View list ↓</div></button>
+    <button class="stat bad" data-go="sec-bad"><div class="n" id="n-bad">0</div><div class="l">Outstanding bookings</div><div class="s" id="s-bad"></div><div class="go">View list ↓</div></button>
   </div>
   <div class="toolbar" id="toolbar">
     <div class="tb-l">Add a booking</div>
     <div class="addgrid"><button class="addbtn" data-act="add" data-kind="delivery"><span class="ai"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 6h12v10H2z"/><path d="M14 9h4l4 4v3h-8"/><circle cx="6" cy="18" r="2"/><circle cx="18" cy="18" r="2"/></svg></span><span>Delivery</span><span class="plus" aria-hidden="true">+</span></button><button class="addbtn" data-act="add" data-kind="person"><span class="ai"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 9a5 5 0 0 1 10 0"/><path d="M5 9h14"/><path d="M12 4v2"/><path d="M8 11.5a4 4 0 0 0 8 0"/><path d="M4 21a8 8 0 0 1 16 0"/></svg></span><span>Personnel</span><span class="plus" aria-hidden="true">+</span></button><button class="addbtn" data-act="add" data-kind="routine"><span class="ai"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17 2l3 3-3 3"/><path d="M4 11V9a4 4 0 0 1 4-4h12"/><path d="M7 22l-3-3 3-3"/><path d="M20 13v2a4 4 0 0 1-4 4H4"/></svg></span><span>Our order</span><span class="plus" aria-hidden="true">+</span></button></div>
   </div>
   <div class="cols">
-    <section class="col bad" id="sec-bad"><div class="col-h"><h2>Not booked in – chase</h2><button class="count allpill" data-type="all" id="c-bad" title="Show all">0</button></div><div class="split bad" id="sp-bad"></div><div id="list-bad"></div></section>
-    <section class="col ok" id="sec-ok"><div class="col-h"><h2>Booked in</h2><button class="count allpill" data-type="all" id="c-ok" title="Show all">0</button></div><div class="split ok" id="sp-ok"></div><div id="list-ok"></div></section>
+    <section class="col bad" id="sec-bad"><div class="col-h"><h2>Outstanding bookings</h2><button class="count allpill" data-type="all" id="c-bad" title="Show all">0</button></div><div class="split bad" id="sp-bad"></div><div id="list-bad"></div></section>
+    <section class="col ok" id="sec-ok"><div class="col-h"><h2>Confirmed bookings</h2><button class="count allpill" data-type="all" id="c-ok" title="Show all">0</button></div><div class="split ok" id="sp-ok"></div><div id="list-ok"></div></section>
   </div>
   <div class="foot"><span></span><button class="link" data-act="reset">Reset demo data</button></div>
   <div class="legal">Unofficial concept prototype created for an interview demonstration. Not affiliated with or endorsed by any contractor or the Ministry of Defence. All names, companies and vehicles are fictional, no emails are sent, and it supports – does not replace – authorised MOD access procedures.</div>
@@ -476,7 +476,7 @@ function viewChase(id) {
 }
 function book(id) {
   const x = find(id), c = co(x.co);
-  modal(`<h3>Booked in: ${esc(x.name)}</h3><div class="sub">${esc(c.name)} · ${esc(fmt(x.date))}. How did they confirm it?</div>
+  modal(`<h3>Confirm booking: ${esc(x.name)}</h3><div class="sub">${esc(c.name)} · ${esc(fmt(x.date))}. How did they confirm it?</div>
     <div class="choices"><button class="choice" data-act="ccform" data-id="${id}"><b>✉ CC’d booking email</b><span>We were copied in on the guardroom booking email – attach it</span></button>
     <button class="choice" data-act="callform" data-id="${id}"><b>☎ Phone call</b><span>They called to confirm – log who you spoke to</span></button></div>
     <div class="note">This confirms <b>only this ${x.kind === 'person' ? 'operative' : 'delivery'}</b>. ${esc(c.name)}’s other ${x.kind === 'person' ? 'operatives and deliveries' : 'deliveries and operatives'} stay as they are until each one has its own CC or call.</div>
@@ -578,7 +578,7 @@ document.addEventListener('click', e => {
   if (a === 'copy') { const t = document.querySelector('.modal').dataset.body; try { navigator.clipboard.writeText(t).then(() => toast('Copied'), () => toast('Copy not available here')); } catch (_) { toast('Copy not available here'); } return; }
   if (a === 'chased') { const x = find(id), list = openFor(x.co); list.forEach(i => { i.chased = TODAY; }); save(); close(); render(); toast(`${co(x.co).name}: ${list.length} marked as chased`); return; }
   if (a === 'confirm') { const x = find(id); x.booked = { how: el.dataset.how, on: TODAY }; if (el.dataset.how === 'Booked by us') x.booked.email = ourEmail(x, TODAY); save(); close(); render(); toast(`${x.name} booked in (${{ 'CC email': 'CC’d email', 'Phone call': 'phone call', 'Booked by us': 'booked by us' }[el.dataset.how]})`); return; }
-  if (a === 'undo') { const x = find(id); x.booked = null; save(); close(); render(); toast(`${x.name} moved back to “not booked in”`); return; }
+  if (a === 'undo') { const x = find(id); x.booked = null; save(); close(); render(); toast(`${x.name} moved back to “Outstanding bookings”`); return; }
   if (a === 'reset') {
     if (el.dataset.sure) { S = seed(); save(); close(); render(); toast('Demo data reset'); return; }
     modal(`<h3>Reset demo data?</h3><div class="sub">Your changes will be lost.</div><div class="mrow"><button class="btn" data-act="close">Cancel</button><button class="btn red" data-act="reset" data-sure="1">Reset</button></div>`);
@@ -606,7 +606,7 @@ document.addEventListener('submit', e => {
   const f = new FormData(e.target), kind = f.get('kind');
   const reps = f.get('weekly') ? 4 : 1;
   for (let w = 0; w < reps; w++) S.items.push({ id: 'I' + Date.now() + '-' + w, kind, name: f.get('name').trim(), detail: f.get('detail').trim() || (kind === 'person' ? 'Operative' : 'Vehicle'), co: f.get('co'), date: addDays(f.get('date'), 7 * w), time: f.get('time') || '07:30', booked: null, chased: null });
-  save(); close(); render(); toast(reps > 1 ? `Added ${reps} weekly bookings to “not booked in”` : 'Added to “not booked in”');
+  save(); close(); render(); toast(reps > 1 ? `Added ${reps} weekly bookings to “Outstanding bookings”` : 'Added to “Outstanding bookings”');
 });
 document.addEventListener('keydown', e => { if (e.key === 'Escape') close(); });
 render();
