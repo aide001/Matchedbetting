@@ -122,6 +122,14 @@ h1 { font-size: 22px; margin: 0; line-height: 1.2; }
 #list-bad .item { flex-wrap: wrap; }
 #list-bad .acts { width: 100%; max-width: none; padding-left: 58px; justify-content: flex-start; }
 #list-bad .more { flex-basis: auto; margin: 0 0 0 auto; align-self: center; }
+.toolbar { display: flex; flex-wrap: wrap; gap: 10px 22px; background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 10px 14px; margin-bottom: 14px; }
+.tb-grp { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.tb-l { flex-basis: 100%; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); margin-right: 4px; }
+.tb-n { background: #D6102D; color: #fff; border-radius: 99px; padding: 0 7px; font-size: 11.5px; margin-left: 6px; }
+.clist { margin: 12px 0; border: 1px solid var(--line); border-radius: 10px; overflow: hidden; }
+.crow { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-top: 1px solid var(--line); }
+.crow:first-child { border-top: 0; }
+.crow .cn { flex: 1; min-width: 0; } .crow .cn b { display: block; } .crow .cn span { color: var(--muted); font-size: 12.5px; }
 .col-h .add { margin-left: auto; font-size: 12.5px; padding: 4px 10px; }
 .btn { border: 1px solid var(--line); background: var(--card); color: var(--ink); border-radius: 8px; padding: 6px 11px; font-weight: 600; font-size: 13px; }
 a.btn { text-decoration: none; display: inline-flex; align-items: center; }
@@ -181,13 +189,17 @@ label.f input, label.f select { display: block; width: 100%; margin-top: 4px; pa
     <button class="stat ok" data-go="sec-ok"><div class="n" id="n-ok">0</div><div class="l">Booked in</div><div class="s">Confirmed by CC’d email or call</div><div class="go">View list ↓</div></button>
     <button class="stat bad" data-go="sec-bad"><div class="n" id="n-bad">0</div><div class="l">Not booked in – chase</div><div class="s" id="s-bad"></div><div class="go">View list ↓</div></button>
   </div>
+  <div class="toolbar" id="toolbar">
+    <div class="tb-grp"><span class="tb-l">Add</span><button class="btn" data-act="add" data-kind="delivery">+ Delivery</button><button class="btn" data-act="add" data-kind="person">+ Personnel</button><button class="btn" data-act="add" data-kind="routine">+ Reds10 order</button></div>
+    <div class="tb-grp"><span class="tb-l">Send</span><button class="btn outline" data-act="chaseall" id="tb-chase">Chase emails</button><button class="btn outline" data-act="bookall" id="tb-book">Book Reds10 orders</button></div>
+  </div>
   <div class="rule"><b>Book at least 24 hours in advance</b> – with Reds10 CC’d or a call to confirm.</div>
   <div class="types" id="types"></div>
   <div class="cols">
-    <section class="col bad" id="sec-bad"><div class="col-h"><h2>Not booked in – chase</h2><span class="count" id="c-bad">0</span><button class="btn add" data-act="add">+ Add</button></div><div id="list-bad"></div></section>
+    <section class="col bad" id="sec-bad"><div class="col-h"><h2>Not booked in – chase</h2><span class="count" id="c-bad">0</span></div><div id="list-bad"></div></section>
     <section class="col ok" id="sec-ok"><div class="col-h"><h2>Booked in</h2><span class="count" id="c-ok">0</span></div><div id="list-ok"></div></section>
   </div>
-  <div class="foot"><button class="btn" data-act="add">+ Add booking</button><button class="link" data-act="reset">Reset demo data</button></div>
+  <div class="foot"><span></span><button class="link" data-act="reset">Reset demo data</button></div>
   <div class="legal">Unofficial concept prototype created for an interview demonstration. Not affiliated with or endorsed by Reds10 or the Ministry of Defence. All names, companies and vehicles are fictional, no emails are sent, and it supports – does not replace – authorised MOD access procedures.</div>
 </div>
 <div id="modal"></div>
@@ -330,7 +342,7 @@ function itemRow(x) {
   const icon = `<span class="ico k-${x.kind}" title="${k.label}">${svg(x.kind)}</span>`;
   return `<div class="item"><div class="date ${!x.booked && days <= 1 ? 'soon' : ''}">${when}<b>${d.getDate()}</b>${MONTHS[d.getMonth()]}</div>
     <div class="main"><div class="nm">${icon}${esc(x.name)}<span class="kind k-${x.kind}">${k.label}</span></div><div class="dt">${esc(c.name)} · ${esc(x.detail)}${x.kind !== 'person' ? ' · ' + esc(x.time) : ''}</div>${tag}</div>
-    <div class="acts">${acts}<span class="more"><button class="link" data-act="addfor" data-id="${x.id}">+ Add ${routine ? 'order' : 'delivery'}</button><button class="link rm" data-act="remove" data-id="${x.id}">Remove</button></span></div></div>`;
+    <div class="acts">${acts}<span class="more"><button class="link rm" data-act="remove" data-id="${x.id}">Remove</button></span></div></div>`;
 }
 function grouped(list) {
   let out = '', last = '';
@@ -348,6 +360,9 @@ function render() {
   const window_ = S.items.filter(x => x.date >= TODAY && x.date <= end);
   const chip = (key, label) => { const n = window_.filter(x => (key === 'all' || x.kind === key) && !x.booked).length; return `<button class="${type === key ? 'on' : ''}" data-type="${key}">${label}${n ? `<span class="tc">${n}</span>` : ''}</button>`; };
   document.getElementById('types').innerHTML = chip('all', 'All') + chip('person', svg('person') + 'Personnel') + chip('delivery', svg('delivery') + 'Deliveries') + chip('routine', svg('routine') + 'Reds10 orders');
+  const nc = chaseCos().filter(id => openFor(id).some(i => i.chased !== TODAY)).length, no = openOrders().length;
+  document.getElementById('tb-chase').innerHTML = svg('mail') + 'Chase emails' + (nc ? `<span class="tb-n">${nc}</span>` : '');
+  document.getElementById('tb-book').innerHTML = svg('routine') + 'Book Reds10 orders' + (no ? `<span class="tb-n">${no}</span>` : '');
   const inRange = window_.filter(x => type === 'all' || x.kind === type).sort((a, b) => (a.date + a.time).localeCompare(b.date + b.time) || a.name.localeCompare(b.name));
   const bad = inRange.filter(x => !x.booked), ok = inRange.filter(x => x.booked);
   document.getElementById('today').textContent = fmt(TODAY);
@@ -369,12 +384,16 @@ function toast(msg) { const t = document.createElement('div'); t.className = 'to
 const find = id => S.items.find(x => x.id === id);
 const openFor = coId => S.items.filter(i => i.co === coId && i.kind !== 'routine' && !i.booked && i.date >= TODAY && i.date <= addDays(TODAY, 28)).sort((a, b) => a.date.localeCompare(b.date));
 
-function chase(id) {
-  const x = find(id), c = co(x.co), list = openFor(x.co);
+function draft(coId) {
+  const c = co(coId), list = openFor(coId);
   const ppl = list.filter(i => i.kind === 'person'), dls = list.filter(i => i.kind === 'delivery');
   const sec = (title, arr) => arr.length ? `${title}\n${arr.map(i => `• ${i.name} (${i.detail}) – ${fmt(i.date)}${i.kind === 'delivery' ? ' ' + i.time : ''}`).join('\n')}\n\n` : '';
   const body = `Hi ${c.contact.split(' ')[0]},\n\nWe have no confirmation that these are booked in with the guardroom:\n\n${sec('OPERATIVES – personnel access:', ppl)}${sec('DELIVERIES – vehicle bookings:', dls)}${ppl.length && dls.length ? 'Operatives and delivery vehicles are separate guardroom bookings – please make and CC each one.\n\n' : ''}Please book them in now – bookings must be made at least 24 hours before arrival – and CC us on the guardroom booking email. If you book by phone, give us a call to confirm.\n\nWithout this they may be turned away at the gate.\n\nThanks,\nReds10 Logistics`;
   const subject = `Guardroom booking needed – ${c.name} – ${list.length} item${list.length === 1 ? '' : 's'} not booked in`;
+  return { c, list, ppl, dls, body, subject };
+}
+function chase(id) {
+  const x = find(id), { c, list, ppl, dls, body, subject } = draft(x.co);
   const mailto = `mailto:${encodeURIComponent(c.email)}?cc=${encodeURIComponent(REDS10_CC)}&subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
   modal(`<h3>Chase ${esc(c.name)}</h3><div class="sub">${ppl.length} operative${ppl.length === 1 ? '' : 's'} · ${dls.length} deliver${dls.length === 1 ? 'y' : 'ies'} – listed separately so each gets its own booking. Or call ${esc(c.contact)} on ${esc(c.phone)}.</div>
     <form id="chasef" data-id="${id}"><div class="mail"><div class="hd"><div><b>To</b> ${esc(c.contact)} &lt;${esc(c.email)}&gt;</div><div><b>CC</b> Reds10 Logistics &lt;${esc(REDS10_CC)}&gt;</div><div><b>Subject</b> ${esc(subject)}</div></div>
@@ -382,6 +401,32 @@ function chase(id) {
     <div class="note"><b>Demo mode:</b> “Send chase” is simulated – nothing leaves this page. In a live version it would send from the Reds10 logistics mailbox.</div>
     <div class="mrow"><button type="button" class="btn" data-act="close">Cancel</button><a class="btn" href="${mailto}" data-act="mailapp">Open in my email app</a><button class="btn red">${svg('mail')}Send chase</button></div></form>`);
   document.querySelector('.modal').dataset.subject = subject;
+}
+function recordChase(coId, subject, body) {
+  const c = co(coId), list = openFor(coId), now = new Date();
+  S.chases = S.chases || [];
+  const rec = { id: 'C' + Date.now() + coId, co: coId, to: `${c.contact} <${c.email}>`, subject, body, at: `${fmt(TODAY)} ${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`, count: list.length };
+  S.chases.push(rec);
+  list.forEach(i => { i.chased = TODAY; i.chaseId = rec.id; });
+}
+const chaseCos = () => [...new Set(S.items.filter(i => i.kind !== 'routine' && !i.booked && i.date >= TODAY && i.date <= addDays(TODAY, 28)).map(i => i.co))];
+const openOrders = () => S.items.filter(i => i.kind === 'routine' && !i.booked && i.date >= TODAY && i.date <= addDays(TODAY, 28)).sort((a, b) => a.date.localeCompare(b.date));
+function chaseAll() {
+  const cos = chaseCos();
+  if (!cos.length) return modal(`<h3>Chase emails</h3><div class="empty">✓ Nothing to chase – everyone is booked in.</div><div class="mrow"><button class="btn" data-act="close">Close</button></div>`);
+  const rows = cos.map(id => { const d = draft(id); return `<div class="crow"><div class="cn"><b>${esc(d.c.name)}</b><span>${[d.ppl.length ? `${d.ppl.length} operative${d.ppl.length === 1 ? '' : 's'}` : '', d.dls.length ? `${d.dls.length} deliver${d.dls.length === 1 ? 'y' : 'ies'}` : ''].filter(Boolean).join(' · ')} · to ${esc(d.c.contact)}</span></div><button class="btn" data-act="chase" data-id="${d.list[0].id}">Review</button></div>`; }).join('');
+  modal(`<h3>Send chase emails</h3><div class="sub">Subcontractors with operatives or deliveries not booked in over the next 4 weeks. One email each, with people and vehicles listed separately.</div>
+    <div class="clist">${rows}</div>
+    <div class="note"><b>Demo mode:</b> sending is simulated – nothing leaves this page.</div>
+    <div class="mrow"><button class="btn" data-act="close">Cancel</button><button class="btn red" data-act="sendall">${svg('mail')}Send all ${cos.length}</button></div>`);
+}
+function bookAll() {
+  const list = openOrders();
+  const rows = list.map(x => `<div class="crow"><div class="cn"><b>${esc(x.name)}</b><span>${esc(co(x.co).name)} · ${esc(fmt(x.date))} ${esc(x.time)}</span></div><button class="btn" data-act="bookus" data-id="${x.id}">Review</button></div>`).join('');
+  modal(`<h3>Book Reds10 orders</h3><div class="sub">Skips and supplies Reds10 ordered – we book these with the guardroom ourselves.</div>
+    ${list.length ? `<div class="clist">${rows}</div>` : '<div class="empty">✓ All Reds10 orders are booked.</div>'}
+    <div class="note"><b>Demo mode:</b> sending is simulated – nothing leaves this page.</div>
+    <div class="mrow"><button class="btn" data-act="close">Cancel</button>${list.length ? `<button class="btn red" data-act="bookallgo">${svg('mail')}Send all ${list.length} to guardroom</button>` : ''}</div>`);
 }
 function viewChase(id) {
   const m = (S.chases || []).find(k => k.id === id); if (!m) return;
@@ -443,7 +488,7 @@ function bookUs(id) {
 }
 function addForm(pre = {}) {
   const kind = pre.kind || 'delivery', sel = (a, b) => a === b ? ' selected' : '';
-  const title = pre.co ? `Add ${kind === 'routine' ? 'order' : kind === 'person' ? 'operative' : 'delivery'} – ${esc(co(pre.co).name)}` : 'Add booking';
+  const title = pre.kind && !pre.co ? `Add ${pre.kind === 'routine' ? 'Reds10 order' : pre.kind === 'person' ? 'personnel' : 'delivery'}` : pre.co ? `Add ${kind === 'routine' ? 'order' : kind === 'person' ? 'operative' : 'delivery'} – ${esc(co(pre.co).name)}` : 'Add booking';
   modal(`<h3>${title}</h3><form id="add">
     <label class="f">Type<select name="kind"><option value="delivery"${sel(kind, 'delivery')}>Delivery (subcontractor books)</option><option value="person"${sel(kind, 'person')}>Personnel (subcontractor books)</option><option value="routine"${sel(kind, 'routine')}>Reds10 routine order (we book)</option></select></label>
     <label class="f">Name or delivery<input name="name" required placeholder="e.g. Jo Smith or Plasterboard"></label>
@@ -475,7 +520,11 @@ document.addEventListener('click', e => {
   if (a === 'proof') return proof(id);
   if (a === 'viewchase') return viewChase(id);
   if (a === 'mailapp') return;
-  if (a === 'add') return addForm();
+  if (a === 'add') return addForm(el.dataset.kind ? { kind: el.dataset.kind } : {});
+  if (a === 'chaseall') return chaseAll();
+  if (a === 'bookall') return bookAll();
+  if (a === 'sendall') { const cos = chaseCos(); cos.forEach(id => { const d = draft(id); recordChase(id, d.subject, d.body); }); save(); close(); render(); toast(`${cos.length} chase emails sent – simulated, demo mode`); return; }
+  if (a === 'bookallgo') { const list = openOrders(); list.forEach(x => { x.booked = { how: 'Booked by us', on: TODAY, email: ourEmail(x, TODAY) }; }); save(); close(); render(); toast(`${list.length} Reds10 orders booked with the guardroom – simulated`); return; }
   if (a === 'addfor') { const x = find(id); return addForm({ kind: x.kind === 'routine' ? 'routine' : 'delivery', co: x.co, date: x.date }); }
   if (a === 'remove') {
     const x = find(id), c = co(x.co), what = x.kind === 'person' ? 'operative' : x.kind === 'routine' ? 'order' : 'delivery';
@@ -505,11 +554,8 @@ document.addEventListener('submit', e => {
   }
   if (fm.id === 'chasef') {
     e.preventDefault();
-    const x = find(fm.dataset.id), c = co(x.co), list = openFor(x.co), now = new Date();
-    S.chases = S.chases || [];
-    const rec = { id: 'C' + Date.now(), co: x.co, to: `${c.contact} <${c.email}>`, subject: document.querySelector('.modal').dataset.subject, body: String(new FormData(fm).get('body') || ''), at: `${fmt(TODAY)} ${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`, count: list.length };
-    S.chases.push(rec);
-    list.forEach(i => { i.chased = TODAY; i.chaseId = rec.id; });
+    const x = find(fm.dataset.id), c = co(x.co);
+    recordChase(x.co, document.querySelector('.modal').dataset.subject, String(new FormData(fm).get('body') || ''));
     save(); close(); render(); toast(`Chase sent to ${c.contact} (${c.name}) – simulated, demo mode`);
     return;
   }
