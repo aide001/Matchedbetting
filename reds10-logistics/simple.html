@@ -114,7 +114,15 @@ h1 { font-size: 22px; margin: 0; line-height: 1.2; }
 .dt { color: var(--muted); font-size: 12.5px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .tag { display: inline-block; font-size: 11.5px; font-weight: 600; padding: 1px 7px; border-radius: 99px; margin-top: 3px; }
 .tag.g { background: var(--green-bg); color: var(--green); } .tag.a { background: var(--amber-bg); color: var(--amber); }
-.acts { display: flex; gap: 6px; flex: none; }
+.acts { display: flex; gap: 6px; flex: none; flex-wrap: wrap; justify-content: flex-end; max-width: 330px; }
+.more { flex-basis: 100%; display: flex; gap: 14px; justify-content: flex-end; margin-top: 2px; }
+.more .link { font-size: 12.5px; text-decoration: none; font-weight: 600; }
+.more .link:hover { color: var(--ink); text-decoration: underline; }
+.more .link.rm:hover { color: var(--red); }
+#list-bad .item { flex-wrap: wrap; }
+#list-bad .acts { width: 100%; max-width: none; padding-left: 58px; justify-content: flex-start; }
+#list-bad .more { flex-basis: auto; margin: 0 0 0 auto; align-self: center; }
+.col-h .add { margin-left: auto; font-size: 12.5px; padding: 4px 10px; }
 .btn { border: 1px solid var(--line); background: var(--card); color: var(--ink); border-radius: 8px; padding: 6px 11px; font-weight: 600; font-size: 13px; }
 a.btn { text-decoration: none; display: inline-flex; align-items: center; }
 .btn:hover { border-color: var(--muted); }
@@ -154,7 +162,8 @@ label.f input, label.f select { display: block; width: 100%; margin-top: 4px; pa
   .cols { grid-template-columns: 1fr; }
   .stat .n { font-size: 32px; }
   .item { flex-wrap: wrap; }
-  .acts { width: 100%; padding-left: 58px; }
+  .acts { width: 100%; max-width: none; padding-left: 58px; justify-content: flex-start; }
+  .more { justify-content: flex-start; }
   .seg button { padding: 8px 12px; }
 }
 </style>
@@ -175,7 +184,7 @@ label.f input, label.f select { display: block; width: 100%; margin-top: 4px; pa
   <div class="rule"><b>Book at least 24 hours in advance</b> – with Reds10 CC’d or a call to confirm.</div>
   <div class="types" id="types"></div>
   <div class="cols">
-    <section class="col bad" id="sec-bad"><div class="col-h"><h2>Not booked in – chase</h2><span class="count" id="c-bad">0</span></div><div id="list-bad"></div></section>
+    <section class="col bad" id="sec-bad"><div class="col-h"><h2>Not booked in – chase</h2><span class="count" id="c-bad">0</span><button class="btn add" data-act="add">+ Add</button></div><div id="list-bad"></div></section>
     <section class="col ok" id="sec-ok"><div class="col-h"><h2>Booked in</h2><span class="count" id="c-ok">0</span></div><div id="list-ok"></div></section>
   </div>
   <div class="foot"><button class="btn" data-act="add">+ Add booking</button><button class="link" data-act="reset">Reset demo data</button></div>
@@ -321,7 +330,7 @@ function itemRow(x) {
   const icon = `<span class="ico k-${x.kind}" title="${k.label}">${svg(x.kind)}</span>`;
   return `<div class="item"><div class="date ${!x.booked && days <= 1 ? 'soon' : ''}">${when}<b>${d.getDate()}</b>${MONTHS[d.getMonth()]}</div>
     <div class="main"><div class="nm">${icon}${esc(x.name)}<span class="kind k-${x.kind}">${k.label}</span></div><div class="dt">${esc(c.name)} · ${esc(x.detail)}${x.kind !== 'person' ? ' · ' + esc(x.time) : ''}</div>${tag}</div>
-    <div class="acts">${acts}</div></div>`;
+    <div class="acts">${acts}<span class="more"><button class="link" data-act="addfor" data-id="${x.id}">+ Add ${routine ? 'order' : 'delivery'}</button><button class="link rm" data-act="remove" data-id="${x.id}">Remove</button></span></div></div>`;
 }
 function grouped(list) {
   let out = '', last = '';
@@ -432,14 +441,16 @@ function bookUs(id) {
     <div class="mrow"><button class="btn" data-act="close">Cancel</button><button class="btn" data-act="copy">Copy text</button><button class="btn green" data-act="confirm" data-how="Booked by us" data-id="${id}">✓ Mark as booked</button></div>`);
   document.querySelector('.modal').dataset.body = body;
 }
-function addForm() {
-  modal(`<h3>Add booking</h3><form id="add">
-    <label class="f">Type<select name="kind"><option value="person">Personnel (subcontractor books)</option><option value="delivery">Delivery (subcontractor books)</option><option value="routine">Reds10 routine order (we book)</option></select></label>
+function addForm(pre = {}) {
+  const kind = pre.kind || 'delivery', sel = (a, b) => a === b ? ' selected' : '';
+  const title = pre.co ? `Add ${kind === 'routine' ? 'order' : kind === 'person' ? 'operative' : 'delivery'} – ${esc(co(pre.co).name)}` : 'Add booking';
+  modal(`<h3>${title}</h3><form id="add">
+    <label class="f">Type<select name="kind"><option value="delivery"${sel(kind, 'delivery')}>Delivery (subcontractor books)</option><option value="person"${sel(kind, 'person')}>Personnel (subcontractor books)</option><option value="routine"${sel(kind, 'routine')}>Reds10 routine order (we book)</option></select></label>
     <label class="f">Name or delivery<input name="name" required placeholder="e.g. Jo Smith or Plasterboard"></label>
     <label class="f">Trade or vehicle<input name="detail" placeholder="e.g. Dryliner or Rigid 18t · reg"></label>
-    <label class="f">Subcontractor / supplier<select name="co">${COMPANIES.map(c => `<option value="${c.id}">${esc(c.name)}</option>`).join('')}</select></label>
-    <label class="f">Date<input type="date" name="date" required value="${addDays(TODAY, 1)}"></label>
-    <label class="f">Time<input type="time" name="time" value="07:30"></label>
+    <label class="f">Subcontractor / supplier<select name="co">${COMPANIES.map(c => `<option value="${c.id}"${sel(c.id, pre.co)}>${esc(c.name)}</option>`).join('')}</select></label>
+    <label class="f">Date<input type="date" name="date" required value="${pre.date || addDays(TODAY, 1)}"></label>
+    <label class="f">Time<input type="time" name="time" value="${pre.kind === 'person' || !pre.kind ? '07:30' : '09:00'}"></label>
     <label class="chk"><input type="checkbox" name="weekly" value="1"> Repeats weekly (adds the next 4 weeks)</label>
     <div class="mrow"><button type="button" class="btn" data-act="close">Cancel</button><button class="btn red">Add</button></div></form>`);
 }
@@ -465,6 +476,14 @@ document.addEventListener('click', e => {
   if (a === 'viewchase') return viewChase(id);
   if (a === 'mailapp') return;
   if (a === 'add') return addForm();
+  if (a === 'addfor') { const x = find(id); return addForm({ kind: x.kind === 'routine' ? 'routine' : 'delivery', co: x.co, date: x.date }); }
+  if (a === 'remove') {
+    const x = find(id), c = co(x.co), what = x.kind === 'person' ? 'operative' : x.kind === 'routine' ? 'order' : 'delivery';
+    if (el.dataset.sure) { S.items = S.items.filter(i => i.id !== id); save(); close(); render(); toast(`${x.name} removed`); return; }
+    return modal(`<h3>Remove this ${what}?</h3><div class="sub">${esc(x.name)} · ${esc(c.name)} · ${esc(fmt(x.date))} ${esc(x.time)}</div>
+      <div class="note">Use this if the ${what} is cancelled or was added by mistake. It comes off both lists.</div>
+      <div class="mrow"><button class="btn" data-act="close">Cancel</button><button class="btn red" data-act="remove" data-sure="1" data-id="${id}">Remove</button></div>`);
+  }
   if (a === 'copy') { const t = document.querySelector('.modal').dataset.body; try { navigator.clipboard.writeText(t).then(() => toast('Copied'), () => toast('Copy not available here')); } catch (_) { toast('Copy not available here'); } return; }
   if (a === 'chased') { const x = find(id), list = openFor(x.co); list.forEach(i => { i.chased = TODAY; }); save(); close(); render(); toast(`${co(x.co).name}: ${list.length} marked as chased`); return; }
   if (a === 'confirm') { const x = find(id); x.booked = { how: el.dataset.how, on: TODAY }; if (el.dataset.how === 'Booked by us') x.booked.email = ourEmail(x, TODAY); save(); close(); render(); toast(`${x.name} booked in (${{ 'CC email': 'CC’d email', 'Phone call': 'phone call', 'Booked by us': 'booked by Reds10' }[el.dataset.how]})`); return; }
