@@ -82,11 +82,11 @@ h1 { font-size: 22px; margin: 0; line-height: 1.2; }
 .types button.on { background: var(--ink); color: var(--card); border-color: var(--ink); }
 .types .tc { background: var(--red-bg); color: var(--red); border-radius: 99px; padding: 0 7px; font-size: 12px; font-weight: 800; }
 .types button.on .tc { background: #D6102D; color: #fff; }
-.split { display: grid; grid-template-columns: repeat(3, 1fr); border-bottom: 1px solid var(--line); }
+.split { display: grid; grid-template-columns: repeat(4, 1fr); border-bottom: 1px solid var(--line); }
 .sp { border: 0; border-left: 1px solid var(--line); background: var(--card); color: var(--ink); padding: 10px 8px; display: flex; flex-direction: column; align-items: center; gap: 2px; font-family: inherit; cursor: pointer; }
 .sp:first-child { border-left: 0; }
 .sp svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; color: var(--muted); }
-.sp-l { font-size: 12px; color: var(--muted); font-weight: 600; }
+.sp-l { font-size: 12px; white-space: nowrap; color: var(--muted); font-weight: 600; }
 .sp b { font-family: "Barlow Condensed", Barlow, sans-serif; font-size: 24px; line-height: 1; }
 .split.bad .sp b { color: var(--red); } .split.ok .sp b { color: var(--green); }
 .sp:hover { background: var(--bg); }
@@ -208,7 +208,6 @@ label.f input, label.f select { display: block; width: 100%; margin-top: 4px; pa
   <div class="toolbar" id="toolbar">
     <div class="tb-grp"><span class="tb-l">Add</span><button class="btn" data-act="add" data-kind="delivery">+ Delivery</button><button class="btn" data-act="add" data-kind="person">+ Personnel</button><button class="btn" data-act="add" data-kind="routine">+ Our order</button></div>
   </div>
-  <div class="types" id="types"></div>
   <div class="cols">
     <section class="col bad" id="sec-bad"><div class="col-h"><h2>Not booked in – chase</h2><span class="count" id="c-bad">0</span></div><div class="split bad" id="sp-bad"></div><div id="list-bad"></div></section>
     <section class="col ok" id="sec-ok"><div class="col-h"><h2>Booked in</h2><span class="count" id="c-ok">0</span></div><div class="split ok" id="sp-ok"></div><div id="list-ok"></div></section>
@@ -247,7 +246,7 @@ const COMPANIES = [
   { id: 'GW', name: 'GreenCycle Waste', contact: 'Bookings desk', phone: '07700 900201', email: 'bookings@greencycle.example', supplier: true },
   { id: 'WS', name: 'Harbour Welfare Supplies', contact: 'Orders team', phone: '07700 900202', email: 'orders@harbourwelfare.example', supplier: true },
 ];
-const SVG = {person: '<path d="M7 9a5 5 0 0 1 10 0"/><path d="M5 9h14"/><path d="M12 4v2"/><path d="M8 11.5a4 4 0 0 0 8 0"/><path d="M4 21a8 8 0 0 1 16 0"/>', delivery: '<path d="M2 6h12v10H2z"/><path d="M14 9h4l4 4v3h-8"/><circle cx="6" cy="18" r="2"/><circle cx="18" cy="18" r="2"/>', routine: '<path d="M17 2l3 3-3 3"/><path d="M4 11V9a4 4 0 0 1 4-4h12"/><path d="M7 22l-3-3 3-3"/><path d="M20 13v2a4 4 0 0 1-4 4H4"/>', mail: '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/>', check: '<path d="M5 12l5 5 9-10"/>', phone: '<path d="M5 3h4l2 5-2.5 1.5a11 11 0 0 0 6 6L16 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 5a2 2 0 0 1 2-2z"/>'};
+const SVG = {all: '<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/>', person: '<path d="M7 9a5 5 0 0 1 10 0"/><path d="M5 9h14"/><path d="M12 4v2"/><path d="M8 11.5a4 4 0 0 0 8 0"/><path d="M4 21a8 8 0 0 1 16 0"/>', delivery: '<path d="M2 6h12v10H2z"/><path d="M14 9h4l4 4v3h-8"/><circle cx="6" cy="18" r="2"/><circle cx="18" cy="18" r="2"/>', routine: '<path d="M17 2l3 3-3 3"/><path d="M4 11V9a4 4 0 0 1 4-4h12"/><path d="M7 22l-3-3 3-3"/><path d="M20 13v2a4 4 0 0 1-4 4H4"/>', mail: '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/>', check: '<path d="M5 12l5 5 9-10"/>', phone: '<path d="M5 3h4l2 5-2.5 1.5a11 11 0 0 0 6 6L16 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 5a2 2 0 0 1 2-2z"/>'};
 const svg = k => `<svg viewBox="0 0 24 24" aria-hidden="true">${SVG[k]}</svg>`;
 const KINDS = { person: { label: 'Personnel' }, delivery: { label: 'Delivery' }, routine: { label: 'Our order' } };
 const GUARDROOM = 'guardroom-bookings@site.example';
@@ -372,8 +371,6 @@ function grouped(list) {
 function render() {
   const end = addDays(TODAY, range);
   const window_ = S.items.filter(x => x.date >= TODAY && x.date <= end);
-  const chip = (key, label) => `<button class="${type === key ? 'on' : ''}" data-type="${key}">${label}</button>`;
-  document.getElementById('types').innerHTML = chip('all', 'All') + chip('person', svg('person') + 'Personnel') + chip('delivery', svg('delivery') + 'Deliveries') + chip('routine', svg('routine') + 'Our orders');
   const inRange = window_.filter(x => type === 'all' || x.kind === type).sort((a, b) => (a.date + a.time).localeCompare(b.date + b.time) || a.name.localeCompare(b.name));
   const bad = inRange.filter(x => !x.booked), ok = inRange.filter(x => x.booked);
   document.getElementById('today').textContent = fmt(TODAY);
@@ -384,7 +381,7 @@ function render() {
   document.getElementById('c-bad').textContent = bad.length;
   const urgent = bad.filter(x => hoursTo(x.date, x.time) < 24).length;
   document.getElementById('s-bad').textContent = urgent ? `${urgent} arriving in under 24 hours` : 'No CC or call received yet';
-  const split = booked => ['person', 'delivery', 'routine'].map(k => { const n = window_.filter(x => x.kind === k && !!x.booked === booked).length; return `<button class="sp${type === k ? ' on' : ''}" data-type="${type === k ? 'all' : k}" title="${type === k ? 'Show all' : 'Show only ' + KINDS[k].label.toLowerCase()}">${svg(k)}<span class="sp-l">${k === 'person' ? 'Personnel' : k === 'delivery' ? 'Deliveries' : 'Our orders'}</span><b>${n}</b></button>`; }).join('');
+  const split = booked => ['all', 'person', 'delivery', 'routine'].map(k => { const n = window_.filter(x => (k === 'all' || x.kind === k) && !!x.booked === booked).length; if (k === 'all') return `<button class="sp${type === 'all' ? ' on' : ''}" data-type="all" title="Show all">${svg('all')}<span class="sp-l">All</span><b>${n}</b></button>`; return `<button class="sp${type === k ? ' on' : ''}" data-type="${type === k ? 'all' : k}" title="${type === k ? 'Show all' : 'Show only ' + KINDS[k].label.toLowerCase()}">${svg(k)}<span class="sp-l">${k === 'person' ? 'Personnel' : k === 'delivery' ? 'Deliveries' : 'Our orders'}</span><b>${n}</b></button>`; }).join('');
   document.getElementById('sp-bad').innerHTML = split(false);
   document.getElementById('sp-ok').innerHTML = split(true);
   document.getElementById('list-bad').innerHTML = grouped(bad) || '<div class="empty">✓ Everyone and everything is booked in.</div>';
