@@ -469,7 +469,8 @@ const A = {
   kpi: el => kpiModal(el.dataset.kpi),
   allAlerts: () => { const iss = issues(); openModal({ title: `All alerts (${iss.length})`, size: 'wide', body: `<div class="alert-list" style="margin:-18px -20px">${iss.map(alertRow).join('')}</div>` }); },
   dashDay: el => { UI.dashDay = el.dataset.day; rerender(); },
-  weeklyReport: printReport, downloadReport, exportCsv,
+  weeklyReport: () => openModal({ title: 'Weekly logistics report', size: 'wide', body: weeklyReportHTML(), foot: `<button class="btn" data-action="downloadReport">Download</button><button class="btn" data-action="printNow">Print</button><button class="btn btn-primary" data-action="closeModal">Close</button>` }),
+  printNow: printReport, downloadReport, exportCsv,
   analyse: runAnalysis, runWorkflow,
   selAll: () => document.querySelectorAll('#proposed input').forEach(c => { c.checked = true; }),
   addProposed: () => {
