@@ -142,6 +142,7 @@ h1 { font-size: 22px; margin: 0; line-height: 1.2; }
 #list-bad .more { flex-basis: auto; margin: 0 0 0 auto; align-self: center; }
 .toolbar { display: flex; flex-wrap: wrap; gap: 10px 22px; background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 10px 14px; margin-bottom: 14px; }
 .dt { white-space: normal; }
+.dt .who { color: var(--ink); }
 .dt .ty { color: var(--ink); font-weight: 600; }
 .tb-grp { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
 .tb-l { flex-basis: 100%; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); margin-right: 4px; }
@@ -370,7 +371,7 @@ function itemRow(x) {
       : (hoursTo(x.date, x.time) < 24 ? `<button class="btn red" data-act="urgent" data-id="${x.id}">${svg('phone')}Urgent – Contact Now</button>` : `<button class="btn outline" data-act="chase" data-id="${x.id}">${svg('mail')}Send chase</button>`) + `<button class="btn green" data-act="book" data-id="${x.id}">${svg('check')}Mark as booked</button>`;
   const icon = `<span class="ico" title="${k.label}">${svg(x.kind)}</span>`;
   return `<div class="item"><div class="date ${!x.booked && days <= 1 ? 'soon' : ''}">${when}<b>${d.getDate()}</b>${MONTHS[d.getMonth()]}</div>
-    <div class="main"><div class="nm">${icon}${esc(x.name)}</div><div class="dt"><span class="ty">${k.label}</span> · ${esc(c.name)} · ${esc(x.detail)}${x.kind !== 'person' ? ' · ' + esc(x.time) : ''}</div>${tag}</div>
+    <div class="main"><div class="nm">${icon}${esc(c.name)}</div><div class="dt"><span class="ty">${k.label}</span> · <span class="who">${esc(x.name)}</span> · ${esc(x.detail)}${x.kind !== 'person' ? ' · ' + esc(x.time) : ''}</div>${tag}</div>
     <div class="acts">${acts}<span class="more"><button class="link rm" data-act="remove" data-id="${x.id}">Remove</button></span></div></div>`;
 }
 function grouped(list) {
