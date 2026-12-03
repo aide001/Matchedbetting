@@ -161,6 +161,7 @@ label.f textarea { display: block; width: 100%; margin-top: 4px; padding: 8px 10
 .mail .hd .cc { background: var(--green-bg); color: var(--green); border-radius: 4px; padding: 0 4px; font-weight: 600; }
 .mail pre { border: 0; margin: 0; border-radius: 0; background: var(--card); }
 .log { display: grid; grid-template-columns: auto 1fr; gap: 6px 14px; font-size: 14px; margin: 14px 0; padding: 12px; background: var(--bg); border: 1px solid var(--line); border-radius: 10px; }
+.log a { color: var(--ink); font-weight: 700; }
 .log dt { color: var(--muted); font-weight: 600; } .log dd { margin: 0; }
 label.f input, label.f select { display: block; width: 100%; margin-top: 4px; padding: 8px 10px; border: 1px solid var(--line); border-radius: 8px; background: var(--bg); color: var(--ink); font: inherit; }
 .toast { position: fixed; bottom: 18px; left: 50%; transform: translateX(-50%); background: var(--char); color: #fff; padding: 10px 16px; border-radius: 10px; font-size: 14px; z-index: 20; max-width: calc(100% - 32px); }
@@ -338,7 +339,7 @@ function itemRow(x) {
     ? `<button class="btn" data-act="proof" data-id="${x.id}">${x.booked.call ? svg('phone') + 'View call' : svg('mail') + 'View email'}</button>`
     : routine
       ? `<button class="btn red" data-act="bookus" data-id="${x.id}">${svg('mail')}Book with guardroom</button>`
-      : `<button class="btn outline" data-act="chase" data-id="${x.id}">${svg('mail')}Send chase</button><button class="btn green" data-act="book" data-id="${x.id}">${svg('check')}Mark as booked</button>`;
+      : (hoursTo(x.date, x.time) < 24 ? `<button class="btn red" data-act="urgent" data-id="${x.id}">${svg('phone')}Urgent – Contact Now</button>` : `<button class="btn outline" data-act="chase" data-id="${x.id}">${svg('mail')}Send chase</button>`) + `<button class="btn green" data-act="book" data-id="${x.id}">${svg('check')}Mark as booked</button>`;
   const icon = `<span class="ico" title="${k.label}">${svg(x.kind)}</span>`;
   return `<div class="item"><div class="date ${!x.booked && days <= 1 ? 'soon' : ''}">${when}<b>${d.getDate()}</b>${MONTHS[d.getMonth()]}</div>
     <div class="main"><div class="nm">${icon}${esc(x.name)}</div><div class="dt"><span class="ty">${k.label}</span> · ${esc(c.name)} · ${esc(x.detail)}${x.kind !== 'person' ? ' · ' + esc(x.time) : ''}</div>${tag}</div>
@@ -389,8 +390,21 @@ function draft(coId) {
   const subject = `Guardroom booking needed – ${c.name} – ${list.length} item${list.length === 1 ? '' : 's'} not booked in`;
   return { c, list, ppl, dls, body, subject };
 }
-function chase(id) {
-  const x = find(id), { c, list, ppl, dls, body, subject } = draft(x.co);
+function urgent(id) {
+  const x = find(id), c = co(x.co), n = diff(TODAY, x.date), h = Math.max(0, Math.round(hoursTo(x.date, x.time)));
+  const when = n <= 0 ? 'today' : n === 1 ? 'tomorrow' : fmt(x.date);
+  modal(`<h3 style="color:var(--red)">Urgent – contact now</h3>
+    <div class="sub"><b>${esc(x.name)}</b> (${x.kind === 'person' ? 'personnel' : 'delivery'}) arrives ${when} at ${esc(x.time)} – ${h ? `about ${h} hour${h === 1 ? '' : 's'} away` : 'due now'} – and is <b>not booked in</b> with the guardroom.</div>
+    <dl class="log"><dt>Company</dt><dd>${esc(c.name)}</dd><dt>Contact</dt><dd><b>${esc(c.contact)}</b></dd><dt>Phone</dt><dd><a href="tel:${esc(c.phone.replace(/\s/g, ''))}">${esc(c.phone)}</a></dd></dl>
+    <div class="note">Too late for a normal chase. Phone them now so it gets booked with the guardroom today – then log the call.</div>
+    <div class="mrow"><button class="btn" data-act="close">Cancel</button><button class="btn outline" data-act="urgentmail" data-id="${id}">${svg('mail')}Send urgent email</button><a class="btn red" href="tel:${esc(c.phone.replace(/\s/g, ''))}" data-act="mailapp">${svg('phone')}Call ${esc(c.contact.split(' ')[0])}</a><button class="btn green" data-act="callform" data-id="${id}">${svg('check')}Log call – booked</button></div>`);
+}
+function chase(id, isUrgent) {
+  const x = find(id); let { c, list, ppl, dls, body, subject } = draft(x.co);
+  if (isUrgent) {
+    subject = 'URGENT – ' + subject;
+    body = body.replace(/^(Hi [^\n]*\n\n)/, `$1URGENT: ${x.name} is due on site ${diff(TODAY, x.date) <= 0 ? 'today' : diff(TODAY, x.date) === 1 ? 'tomorrow' : fmt(x.date)} at ${x.time} – less than 24 hours away – and is not booked in with the guardroom. Please book this in now and CC us, or call us straight away.\n\n`);
+  }
   const mailto = `mailto:${encodeURIComponent(c.email)}?cc=${encodeURIComponent(REDS10_CC)}&subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
   modal(`<h3>Chase ${esc(c.name)}</h3><div class="sub">${ppl.length} operative${ppl.length === 1 ? '' : 's'} · ${dls.length} deliver${dls.length === 1 ? 'y' : 'ies'} – listed separately so each gets its own booking. Or call ${esc(c.contact)} on ${esc(c.phone)}.</div>
     <form id="chasef" data-id="${id}"><div class="mail"><div class="hd"><div><b>To</b> ${esc(c.contact)} &lt;${esc(c.email)}&gt;</div><div><b>CC</b> Site Logistics &lt;${esc(REDS10_CC)}&gt;</div><div><b>Subject</b> ${esc(subject)}</div></div>
@@ -510,6 +524,8 @@ document.addEventListener('click', e => {
   const a = el.dataset.act, id = el.dataset.id;
   if (a === 'close') { if (el.classList.contains('modal-bg') && e.target !== el) return; close(); return; }
   if (a === 'chase') return chase(id);
+  if (a === 'urgent') return urgent(id);
+  if (a === 'urgentmail') return chase(id, true);
   if (a === 'book') return book(id);
   if (a === 'bookus') return bookUs(id);
   if (a === 'ccform') return ccForm(id);
