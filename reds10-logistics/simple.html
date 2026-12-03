@@ -179,8 +179,22 @@ h1 { font-size: 22px; margin: 0; line-height: 1.2; }
 .hsum { display: grid; grid-template-columns: repeat(4, 1fr); border-bottom: 1px solid var(--line); }
 .hsum .sp b { font-size: 26px; }
 .sp.o-ok b { color: var(--green); } .sp.o-delay b { color: var(--amber); } .sp.o-rej b { color: var(--red); } .sp.o-rearr b { color: var(--muted); }
-.hcharge { display: flex; align-items: baseline; gap: 10px; padding: 12px 16px; border-bottom: 1px solid var(--line); background: var(--bg); font-size: 14px; color: var(--muted); flex-wrap: wrap; }
-.hcharge b { font: 800 26px/1 "Barlow Condensed", Barlow, sans-serif; color: var(--ink); }
+.hcharge { display: grid; grid-template-columns: 220px 1fr; gap: 24px; padding: 18px 16px; border-bottom: 1px solid var(--line); background: var(--bg); align-items: center; }
+.hc-total { display: flex; flex-direction: column; gap: 4px; padding-right: 24px; border-right: 1px solid var(--line); }
+.hc-k { font-size: 11.5px; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); }
+.hc-total b { font: 800 40px/1 "Barlow Condensed", Barlow, sans-serif; color: var(--ink); }
+.hc-s { font-size: 13px; color: var(--muted); }
+.hc-break { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+.hc-top { display: flex; align-items: baseline; gap: 8px; font-size: 14px; }
+.hc-l { font-weight: 700; color: var(--ink); display: inline-flex; align-items: center; gap: 8px; }
+.hc-l::before { content: ""; width: 10px; height: 10px; border-radius: 3px; background: var(--c); flex: none; }
+.hc-n { color: var(--muted); font-size: 13px; }
+.hc-top b { margin-left: auto; font-weight: 800; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.hc-bar { height: 6px; border-radius: 99px; background: var(--line); margin-top: 6px; overflow: hidden; }
+.hc-bar i { display: block; height: 100%; border-radius: inherit; background: var(--c); }
+.hc-row.wait { --c: var(--amber); } .hc-row.ours { --c: var(--red); } .hc-row.nil { --c: var(--muted); }
+.hc-row.nil b { color: var(--muted); font-weight: 600; }
+.hc-row.nil .hc-l { color: var(--muted); font-weight: 600; }
 .htable { width: 100%; border-collapse: collapse; font-size: 14px; }
 .htable th { text-align: left; font-size: 11.5px; text-transform: uppercase; letter-spacing: .07em; color: var(--muted); font-weight: 700; padding: 10px 16px; border-bottom: 1px solid var(--line); background: var(--bg); }
 .htable td { padding: 12px 16px; border-bottom: 1px solid var(--line); vertical-align: top; }
@@ -195,6 +209,9 @@ h1 { font-size: 22px; margin: 0; line-height: 1.2; }
 .htable tfoot td { font-weight: 800; background: var(--bg); border-top: 2px solid var(--line); }
 .hnote { font-size: 12.5px; color: var(--muted); padding: 10px 16px 14px; }
 @media (max-width: 700px) {
+  .hcharge { grid-template-columns: 1fr; gap: 16px; }
+  .hc-total { padding: 0 0 14px; border-right: 0; border-bottom: 1px solid var(--line); flex-direction: row; flex-wrap: wrap; align-items: baseline; column-gap: 10px; }
+  .hc-total .hc-k { flex-basis: 100%; } .hc-total b { font-size: 36px; }
   .hsum { grid-template-columns: repeat(2, 1fr); } .hsum .sp:nth-child(3) { border-left: 0; } .hsum .sp:nth-child(n+3) { border-top: 1px solid var(--line); }
   .htable thead { display: none; }
   .htable tbody tr { display: grid; grid-template-columns: 1fr auto; gap: 4px 12px; padding: 12px 16px; border-bottom: 1px solid var(--line); }
@@ -483,6 +500,8 @@ function renderHistory() {
   const list = all.filter(h => htype === 'all' || h.outcome === htype);
   const n = k => all.filter(h => h.outcome === k).length;
   const total = list.reduce((t, h) => t + h.charge, 0), allTotal = all.reduce((t, h) => t + h.charge, 0);
+  const crow = (cls, label, hs) => { const t = hs.reduce((a, h) => a + h.charge, 0), pl = hs.length === 1 ? 'delivery' : 'deliveries';
+    return `<div class="hc-row ${cls}"><div class="hc-top"><span class="hc-l">${label}</span><span class="hc-n">${hs.length} ${pl}</span><b>${cls === 'nil' ? 'No charge' : money(t)}</b></div>${cls === 'nil' ? '' : `<div class="hc-bar"><i style="width:${allTotal ? Math.round(t / allTotal * 100) : 0}%"></i></div>`}</div>`; };
   const box = (k, cls) => `<button class="sp ${cls}${htype === k ? ' on' : ''}" data-htype="${htype === k ? 'all' : k}"><span class="sp-l">${OUTCOMES[k]}</span><b>${n(k)}</b></button>`;
   const proof = h => h.proof === 'Not booked' ? '<span class="tag r">Not booked</span>' : `<span class="sm">${h.proof === 'CC email' ? '✉ CC’d' : h.proof === 'Phone call' ? '☎ Called' : '✓ Booked by us'}</span>`;
   const row = h => { const c = co(h.co); return `<tr>
@@ -494,7 +513,10 @@ function renderHistory() {
   document.getElementById('v-history').innerHTML = `<div class="hcard">
     <div class="col-h"><h2>Delivery history</h2><button class="count allpill${htype === 'all' ? ' on' : ''}" data-htype="all" style="color:var(--ink);background:var(--bg)">All <b>${all.length}</b></button></div>
     <div class="hsum">${box('ok', 'o-ok')}${box('delay', 'o-delay')}${box('rej', 'o-rej')}${box('rearr', 'o-rearr')}</div>
-    <div class="hcharge">Charges since 3rd November 2026 <b>${money(allTotal)}</b> <span>${all.filter(h => h.charge && h.outcome === 'delay').length} kept waiting at gate · ${all.filter(h => h.charge && h.outcome !== 'delay').length} our error</span></div>
+    <div class="hcharge">
+      <div class="hc-total"><span class="hc-k">Total charges</span><b>${money(allTotal)}</b><span class="hc-s">since 3 November 2026</span></div>
+      <div class="hc-break">${crow('wait', 'Kept waiting at gate', all.filter(h => h.charge && h.outcome === 'delay'))}${crow('ours', 'Our error', all.filter(h => h.charge && h.outcome !== 'delay'))}${crow('nil', 'Supplier didn’t book', all.filter(h => !h.charge && h.proof === 'Not booked'))}</div>
+    </div>
     <table class="htable"><thead><tr><th>Date</th><th>Company / delivery</th><th>Booking</th><th>Outcome</th><th class="num">Charges</th></tr></thead>
     <tbody>${list.map(row).join('') || '<tr><td colspan="5" class="empty">No deliveries with this outcome.</td></tr>'}</tbody>
     <tfoot><tr><td colspan="4">${htype === 'all' ? 'Total charges' : 'Total – ' + OUTCOMES[htype].toLowerCase()}</td><td class="num">${money(total)}</td></tr></tfoot></table>
