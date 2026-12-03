@@ -76,6 +76,17 @@ h1 { font-size: 22px; margin: 0; line-height: 1.2; }
 .ok.col.flash { animation-name: flashg; }
 @keyframes flashg { 0% { box-shadow: 0 0 0 4px var(--green); } 100% { box-shadow: var(--shadow); } }
 .tag.r { background: var(--red-bg); color: var(--red); }
+.tag.b { background: #E8F0FD; color: #1F57C3; }
+.types { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 14px; }
+.types button { border: 1px solid var(--line); background: var(--card); color: var(--ink); border-radius: 99px; padding: 7px 14px; font-weight: 600; font-size: 14px; display: inline-flex; gap: 7px; align-items: center; }
+.types button.on { background: var(--ink); color: var(--card); border-color: var(--ink); }
+.types .tc { background: var(--red-bg); color: var(--red); border-radius: 99px; padding: 0 7px; font-size: 12px; font-weight: 800; }
+.types button.on .tc { background: #D6102D; color: #fff; }
+.kind { display: inline-block; font-size: 10.5px; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; padding: 1px 6px; border-radius: 4px; margin-left: 6px; vertical-align: 2px; }
+.k-person { background: #EEF0F3; color: #3D4550; } .k-delivery { background: #E8F0FD; color: #1F57C3; } .k-routine { background: #F3EAFB; color: #6A2BA8; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .k-person { background: #2C3238; color: #C9CED4; } :root:not([data-theme="light"]) .k-delivery, :root:not([data-theme="light"]) .tag.b { background: #1B2A44; color: #8FB4F5; } :root:not([data-theme="light"]) .k-routine { background: #2E2140; color: #C9A5F0; } }
+.note { background: var(--bg); border-radius: 8px; padding: 8px 10px; font-size: 13px; color: var(--muted); margin-top: 10px; }
+.chk { display: flex; gap: 8px; align-items: center; font-size: 13.5px; margin-top: 12px; }
 .tag + .tag { margin-left: 4px; }
 .stat .l { font-weight: 700; } .stat .s { color: var(--muted); font-size: 13px; }
 .rule { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 10px 14px; font-size: 13.5px; color: var(--muted); margin-bottom: 18px; }
@@ -136,7 +147,7 @@ label.f input, label.f select { display: block; width: 100%; margin-top: 4px; pa
 <div class="banner"><b>CONCEPT PROTOTYPE</b>Unofficial · fictional data · no emails are sent · supports, does not replace, MOD access procedures</div>
 <div class="topbar"><div class="tb-in"><div class="brand"><span class="mark" aria-hidden="true"></span><span class="bn">Reds10</span><span class="bl">Logistics</span></div><span class="concept">Unofficial concept</span></div></div>
 <section class="hero"><div class="hero-in">
-  <div><div class="eyebrow">HMS Collingwood accommodation (fictional) · <span id="today"></span></div><h1>Guardroom bookings</h1><p>Every operative and every delivery booked in before they reach the gate.</p></div>
+  <div><div class="eyebrow">HMS Collingwood accommodation (fictional) · <span id="today"></span></div><h1>Guardroom bookings</h1><p>Every operative, every delivery and every routine order booked in before it reaches the gate.</p></div>
   <div class="seg" role="tablist"><button data-range="7">Next 7 days</button><button data-range="28">Next 4 weeks</button></div>
 </div></section>
 <div class="wrap">
@@ -144,12 +155,13 @@ label.f input, label.f select { display: block; width: 100%; margin-top: 4px; pa
     <button class="stat ok" data-go="sec-ok"><div class="n" id="n-ok">0</div><div class="l">Booked in</div><div class="s">Confirmed by CC’d email or call</div><div class="go">View list ↓</div></button>
     <button class="stat bad" data-go="sec-bad"><div class="n" id="n-bad">0</div><div class="l">Not booked in – chase</div><div class="s" id="s-bad"></div><div class="go">View list ↓</div></button>
   </div>
-  <div class="rule"><div><b>Book well in advance:</b> every operative and delivery must be booked in with the guardroom <b>at least 24 hours before arrival</b> – earlier is better.</div><div style="margin-top:4px"><b>CC Reds10:</b> subcontractors must CC Reds10 on every guardroom booking email (or phone us if they booked by phone). No CC or call = <b>not booked in</b>.</div></div>
+  <div class="rule"><div><b>Book well in advance:</b> every operative and delivery must be booked in with the guardroom <b>at least 24 hours before arrival</b> – earlier is better.</div><div style="margin-top:4px"><b>CC Reds10:</b> subcontractors must CC Reds10 on every guardroom booking email (or phone us if they booked by phone). No CC or call = <b>not booked in</b>.</div><div style="margin-top:4px"><b>Separate bookings:</b> people and vehicles are booked separately – if Apteriors has operatives <i>and</i> a lorry coming, each needs its own booking and proof. <b>Routine orders</b> (skips, welfare supplies) are requested by Reds10, so we book those ourselves.</div></div>
+  <div class="types" id="types"></div>
   <div class="cols">
     <section class="col bad" id="sec-bad"><div class="col-h"><h2>Not booked in – chase</h2><span class="count" id="c-bad">0</span></div><div id="list-bad"></div></section>
     <section class="col ok" id="sec-ok"><div class="col-h"><h2>Booked in</h2><span class="count" id="c-ok">0</span></div><div id="list-ok"></div></section>
   </div>
-  <div class="foot"><button class="btn" data-act="add">+ Add person or delivery</button><button class="link" data-act="reset">Reset demo data</button></div>
+  <div class="foot"><button class="btn" data-act="add">+ Add booking</button><button class="link" data-act="reset">Reset demo data</button></div>
   <div class="legal">Unofficial concept prototype created for an interview demonstration. Not affiliated with or endorsed by Reds10 or the Ministry of Defence. All names, companies and vehicles are fictional, no emails are sent, and it supports – does not replace – authorised MOD access procedures.</div>
 </div>
 <div id="modal"></div>
@@ -180,7 +192,11 @@ const COMPANIES = [
   { id: 'CD', name: 'Coastline Decorators', contact: 'Gary Fenwick', phone: '07700 900106', email: 'gary@coastlinedec.example' },
   { id: 'PC', name: 'Portsdown Civils', contact: 'Lee Barratt', phone: '07700 900107', email: 'l.barratt@portsdowncivils.example' },
   { id: 'VC', name: 'Vertex Ceilings', contact: 'Chloe Barnes', phone: '07700 900108', email: 'c.barnes@vertexceilings.example' },
+  { id: 'GW', name: 'GreenCycle Waste', contact: 'Bookings desk', phone: '07700 900201', email: 'bookings@greencycle.example', supplier: true },
+  { id: 'WS', name: 'Harbour Welfare Supplies', contact: 'Orders team', phone: '07700 900202', email: 'orders@harbourwelfare.example', supplier: true },
 ];
+const KINDS = { person: { icon: '👷', label: 'Personnel' }, delivery: { icon: '🚚', label: 'Delivery' }, routine: { icon: '🔁', label: 'Reds10 order' } };
+const GUARDROOM = 'guardroom-bookings@site.example';
 const co = id => COMPANIES.find(c => c.id === id) || { name: id, contact: '', phone: '', email: '' };
 function seed() {
   // [kind, name, detail, company, working-day offset, time, booked: 'cc' | 'call' | '']
@@ -223,19 +239,29 @@ function seed() {
     ['p', 'Paul Fisher', 'Groundworker', 'PC', 18, '07:30', ''],
     ['d', 'Kerbs and paving', 'Tipper 26t · reg TBC', 'PC', 19, '08:30', ''],
   ];
-  return {
-    v: 1, seeded: TODAY,
-    items: rows.map((r, i) => ({
-      id: 'I' + (i + 1), kind: r[0] === 'p' ? 'person' : 'delivery', name: r[1], detail: r[2], co: r[3], date: workday(r[4]), time: r[5],
-      booked: r[6] ? { how: r[6] === 'cc' ? 'CC email' : 'Phone call', on: addDays(TODAY, -(1 + (i % 3))) } : null,
-      chased: !r[6] && i % 5 === 0 ? addDays(TODAY, -1) : null,
-    })),
-  };
+  const items = rows.map((r, i) => ({
+    id: 'I' + (i + 1), kind: r[0] === 'p' ? 'person' : 'delivery', name: r[1], detail: r[2], co: r[3], date: workday(r[4]), time: r[5],
+    booked: r[6] ? { how: r[6] === 'cc' ? 'CC email' : 'Phone call', on: addDays(TODAY, -(1 + (i % 3))) } : null,
+    chased: !r[6] && i % 5 === 0 ? addDays(TODAY, -1) : null,
+  }));
+  // Reds10's own routine orders: weekly skip exchange (Tue), fortnightly welfare supplies (Thu), one-off skip collection
+  const nextDow = (dow, from) => { let s = from; while (parse(s).getDay() !== dow) s = addDays(s, 1); return s; };
+  let n = items.length;
+  for (let w = 0; w < 4; w++) {
+    const tue = addDays(nextDow(2, TODAY), 7 * w);
+    items.push({ id: 'I' + (++n), kind: 'routine', name: 'Skip exchange – 8yd mixed waste', detail: 'Skip lorry · reg given on the day', co: 'GW', date: tue, time: '07:45', booked: w === 0 ? { how: 'Booked by us', on: addDays(TODAY, -2) } : null, chased: null });
+  }
+  for (let w = 0; w < 4; w += 2) {
+    const thu = addDays(nextDow(4, addDays(TODAY, 1)), 7 * w);
+    items.push({ id: 'I' + (++n), kind: 'routine', name: 'Welfare supplies – toiletries & cleaning', detail: 'Van 3.5t · reg TBC', co: 'WS', date: thu, time: '10:00', booked: null, chased: null });
+  }
+  items.push({ id: 'I' + (++n), kind: 'routine', name: 'Skip collection – plasterboard waste', detail: 'Skip lorry · reg TBC', co: 'GW', date: workday(8), time: '13:00', booked: null, chased: null });
+  return { v: 2, seeded: TODAY, items };
 }
 const KEY = 'reds10-guardroom-simple';
-let S = null, range = 7;
+let S = null, range = 7, type = 'all';
 try { S = JSON.parse(localStorage.getItem(KEY)); } catch (e) { S = null; }
-if (!S || S.v !== 1 || !Array.isArray(S.items) || S.seeded !== TODAY && diff(S.seeded || TODAY, TODAY) > 6) S = seed();
+if (!S || S.v !== 2 || !Array.isArray(S.items) || S.seeded !== TODAY && diff(S.seeded || TODAY, TODAY) > 6) S = seed();
 try { range = +localStorage.getItem(KEY + '-range') === 28 ? 28 : 7; } catch (e) { range = 7; }
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); localStorage.setItem(KEY + '-range', String(range)); } catch (e) { /* storage unavailable */ } };
 
@@ -243,15 +269,19 @@ const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); localSt
 function itemRow(x) {
   const d = parse(x.date), days = diff(TODAY, x.date), c = co(x.co);
   const when = days === 0 ? 'Today' : days === 1 ? 'Tmrw' : DAYS[d.getDay()];
-  const icon = x.kind === 'person' ? '👷' : '🚚';
+  const k = KINDS[x.kind] || KINDS.delivery, routine = x.kind === 'routine';
+  const howTag = { 'CC email': '✉ CC’d', 'Phone call': '☎ Called', 'Booked by us': '✓ Booked by Reds10' };
   const tag = x.booked
-    ? `<span class="tag g">${x.booked.how === 'CC email' ? '✉ CC’d' : '☎ Called'} ${esc(fmt(x.booked.on))}</span>`
-    : (hoursTo(x.date, x.time) < 24 ? `<span class="tag r">⚠ Under 24 hours – urgent</span>` : '') + (x.chased ? `<span class="tag a">Chased ${x.chased === TODAY ? 'today' : esc(fmt(x.chased))}</span>` : '');
+    ? `<span class="tag g">${howTag[x.booked.how] || '✓'} ${esc(fmt(x.booked.on))}</span>`
+    : (hoursTo(x.date, x.time) < 24 ? `<span class="tag r">⚠ Under 24 hours – urgent</span>` : '') + (routine ? '<span class="tag b">Reds10 to book</span>' : '') + (x.chased ? `<span class="tag a">Chased ${x.chased === TODAY ? 'today' : esc(fmt(x.chased))}</span>` : '');
   const acts = x.booked
     ? `<button class="link" data-act="undo" data-id="${x.id}">Undo</button>`
-    : `<button class="btn red" data-act="chase" data-id="${x.id}">Chase</button><button class="btn green" data-act="book" data-id="${x.id}">✓ Booked</button>`;
+    : routine
+      ? `<button class="btn red" data-act="bookus" data-id="${x.id}">Book now</button>`
+      : `<button class="btn red" data-act="chase" data-id="${x.id}">Chase</button><button class="btn green" data-act="book" data-id="${x.id}">✓ Booked</button>`;
+  const icon = k.icon;
   return `<div class="item"><div class="date ${!x.booked && days <= 1 ? 'soon' : ''}">${when}<b>${d.getDate()}</b>${MONTHS[d.getMonth()]}</div>
-    <div class="main"><div class="nm">${icon} ${esc(x.name)}</div><div class="dt">${esc(c.name)} · ${esc(x.detail)}${x.kind === 'delivery' ? ' · ' + esc(x.time) : ''}</div>${tag}</div>
+    <div class="main"><div class="nm">${icon} ${esc(x.name)}<span class="kind k-${x.kind}">${k.label}</span></div><div class="dt">${esc(c.name)} · ${esc(x.detail)}${x.kind !== 'person' ? ' · ' + esc(x.time) : ''}</div>${tag}</div>
     <div class="acts">${acts}</div></div>`;
 }
 function grouped(list) {
@@ -267,7 +297,10 @@ function grouped(list) {
 }
 function render() {
   const end = addDays(TODAY, range);
-  const inRange = S.items.filter(x => x.date >= TODAY && x.date <= end).sort((a, b) => (a.date + a.time).localeCompare(b.date + b.time) || a.name.localeCompare(b.name));
+  const window_ = S.items.filter(x => x.date >= TODAY && x.date <= end);
+  const chip = (key, label) => { const n = window_.filter(x => (key === 'all' || x.kind === key) && !x.booked).length; return `<button class="${type === key ? 'on' : ''}" data-type="${key}">${label}${n ? `<span class="tc">${n}</span>` : ''}</button>`; };
+  document.getElementById('types').innerHTML = chip('all', 'All') + chip('person', '👷 Personnel') + chip('delivery', '🚚 Deliveries') + chip('routine', '🔁 Reds10 orders');
+  const inRange = window_.filter(x => type === 'all' || x.kind === type).sort((a, b) => (a.date + a.time).localeCompare(b.date + b.time) || a.name.localeCompare(b.name));
   const bad = inRange.filter(x => !x.booked), ok = inRange.filter(x => x.booked);
   document.getElementById('today').textContent = fmt(TODAY);
   document.querySelectorAll('[data-range]').forEach(b => b.classList.toggle('on', +b.dataset.range === range));
@@ -286,14 +319,16 @@ const modal = html => { document.getElementById('modal').innerHTML = `<div class
 const close = () => { document.getElementById('modal').innerHTML = ''; };
 function toast(msg) { const t = document.createElement('div'); t.className = 'toast'; t.textContent = msg; document.body.appendChild(t); setTimeout(() => t.remove(), 2600); }
 const find = id => S.items.find(x => x.id === id);
-const openFor = coId => S.items.filter(i => i.co === coId && !i.booked && i.date >= TODAY && i.date <= addDays(TODAY, 28)).sort((a, b) => a.date.localeCompare(b.date));
+const openFor = coId => S.items.filter(i => i.co === coId && i.kind !== 'routine' && !i.booked && i.date >= TODAY && i.date <= addDays(TODAY, 28)).sort((a, b) => a.date.localeCompare(b.date));
 
 function chase(id) {
   const x = find(id), c = co(x.co), list = openFor(x.co);
-  const body = `Hi ${c.contact.split(' ')[0]},\n\nWe have no confirmation that these are booked in with the guardroom:\n\n${list.map(i => `• ${i.name} (${i.detail}) – ${fmt(i.date)}${i.kind === 'delivery' ? ' ' + i.time : ''}`).join('\n')}\n\nPlease book them in now – bookings must be made at least 24 hours before arrival – and CC us on the guardroom booking email. If you book by phone, give us a call to confirm.\n\nWithout this they may be turned away at the gate.\n\nThanks,\nReds10 Logistics`;
+  const ppl = list.filter(i => i.kind === 'person'), dls = list.filter(i => i.kind === 'delivery');
+  const sec = (title, arr) => arr.length ? `${title}\n${arr.map(i => `• ${i.name} (${i.detail}) – ${fmt(i.date)}${i.kind === 'delivery' ? ' ' + i.time : ''}`).join('\n')}\n\n` : '';
+  const body = `Hi ${c.contact.split(' ')[0]},\n\nWe have no confirmation that these are booked in with the guardroom:\n\n${sec('OPERATIVES – personnel access:', ppl)}${sec('DELIVERIES – vehicle bookings:', dls)}${ppl.length && dls.length ? 'Operatives and delivery vehicles are separate guardroom bookings – please make and CC each one.\n\n' : ''}Please book them in now – bookings must be made at least 24 hours before arrival – and CC us on the guardroom booking email. If you book by phone, give us a call to confirm.\n\nWithout this they may be turned away at the gate.\n\nThanks,\nReds10 Logistics`;
   modal(`<h3>Chase ${esc(c.name)}</h3><div class="sub">To ${esc(c.contact)} &lt;${esc(c.email)}&gt; · or call ${esc(c.phone)}</div>
     <pre>${esc(body)}</pre><div class="sub">Demo – no email is actually sent.</div>
-    <div class="mrow"><button class="btn" data-act="close">Cancel</button><button class="btn" data-act="copy">Copy text</button><button class="btn red" data-act="chased" data-id="${id}">Mark ${list.length} as chased</button></div>`);
+    <div class="mrow"><button class="btn" data-act="close">Cancel</button><button class="btn" data-act="copy">Copy text</button><button class="btn red" data-act="chased" data-id="${id}">Mark ${list.length} as chased</button></div><div class="note">👷 ${ppl.length} operative${ppl.length === 1 ? '' : 's'} · 🚚 ${dls.length} deliver${dls.length === 1 ? 'y' : 'ies'} – listed separately so each gets its own booking.</div>`);
   document.querySelector('.modal').dataset.body = body;
 }
 function book(id) {
@@ -301,16 +336,26 @@ function book(id) {
   modal(`<h3>Booked in: ${esc(x.name)}</h3><div class="sub">${esc(c.name)} · ${esc(fmt(x.date))}. How did they confirm it?</div>
     <div class="choices"><button class="choice" data-act="confirm" data-how="CC email" data-id="${id}"><b>✉ CC’d booking email</b><span>We were copied in on the guardroom booking email</span></button>
     <button class="choice" data-act="confirm" data-how="Phone call" data-id="${id}"><b>☎ Phone call</b><span>${esc(c.contact)} called to confirm they booked it</span></button></div>
+    <div class="note">This confirms <b>only this ${x.kind === 'person' ? 'operative' : 'delivery'}</b>. ${esc(c.name)}’s other ${x.kind === 'person' ? 'operatives and deliveries' : 'deliveries and operatives'} stay as they are until each one has its own CC or call.</div>
     <div class="mrow"><button class="btn" data-act="close">Cancel</button></div>`);
 }
+function bookUs(id) {
+  const x = find(id), c = co(x.co);
+  const body = `To: Guardroom bookings (${GUARDROOM})\n\nPlease book the following vehicle for the HMS Collingwood accommodation project – ordered by Reds10:\n\n${x.name}\nSupplier: ${c.name}\nDate: ${fmt(x.date)}, arriving ${x.time}\nVehicle: ${x.detail}\n\nThanks,\nReds10 Logistics`;
+  modal(`<h3>Book with the guardroom</h3><div class="sub">${esc(x.name)} · ${esc(c.name)} · ${esc(fmt(x.date))} ${esc(x.time)}</div>
+    <pre>${esc(body)}</pre><div class="sub">Reds10 ordered this, so Reds10 books it. Demo – no email is actually sent.</div>
+    <div class="mrow"><button class="btn" data-act="close">Cancel</button><button class="btn" data-act="copy">Copy text</button><button class="btn green" data-act="confirm" data-how="Booked by us" data-id="${id}">✓ Mark as booked</button></div>`);
+  document.querySelector('.modal').dataset.body = body;
+}
 function addForm() {
-  modal(`<h3>Add person or delivery</h3><form id="add">
-    <label class="f">Type<select name="kind"><option value="person">👷 Person</option><option value="delivery">🚚 Delivery</option></select></label>
+  modal(`<h3>Add booking</h3><form id="add">
+    <label class="f">Type<select name="kind"><option value="person">👷 Personnel (subcontractor books)</option><option value="delivery">🚚 Delivery (subcontractor books)</option><option value="routine">🔁 Reds10 routine order (we book)</option></select></label>
     <label class="f">Name or delivery<input name="name" required placeholder="e.g. Jo Smith or Plasterboard"></label>
     <label class="f">Trade or vehicle<input name="detail" placeholder="e.g. Dryliner or Rigid 18t · reg"></label>
-    <label class="f">Subcontractor<select name="co">${COMPANIES.map(c => `<option value="${c.id}">${esc(c.name)}</option>`).join('')}</select></label>
+    <label class="f">Subcontractor / supplier<select name="co">${COMPANIES.map(c => `<option value="${c.id}">${esc(c.name)}</option>`).join('')}</select></label>
     <label class="f">Date<input type="date" name="date" required value="${addDays(TODAY, 1)}"></label>
     <label class="f">Time<input type="time" name="time" value="07:30"></label>
+    <label class="chk"><input type="checkbox" name="weekly" value="1"> Repeats weekly (adds the next 4 weeks)</label>
     <div class="mrow"><button type="button" class="btn" data-act="close">Cancel</button><button class="btn red">Add</button></div></form>`);
 }
 
@@ -318,6 +363,8 @@ function addForm() {
 document.addEventListener('click', e => {
   const g = e.target.closest('[data-go]');
   if (g) { const sec = document.getElementById(g.dataset.go); sec.scrollIntoView({ behavior: 'smooth', block: 'start' }); sec.classList.remove('flash'); void sec.offsetWidth; sec.classList.add('flash'); return; }
+  const ty = e.target.closest('[data-type]');
+  if (ty) { type = ty.dataset.type; render(); return; }
   const r = e.target.closest('[data-range]');
   if (r) { range = +r.dataset.range; save(); render(); return; }
   const el = e.target.closest('[data-act]');
@@ -326,10 +373,11 @@ document.addEventListener('click', e => {
   if (a === 'close') { if (el.classList.contains('modal-bg') && e.target !== el) return; close(); return; }
   if (a === 'chase') return chase(id);
   if (a === 'book') return book(id);
+  if (a === 'bookus') return bookUs(id);
   if (a === 'add') return addForm();
   if (a === 'copy') { const t = document.querySelector('.modal').dataset.body; try { navigator.clipboard.writeText(t).then(() => toast('Copied'), () => toast('Copy not available here')); } catch (_) { toast('Copy not available here'); } return; }
   if (a === 'chased') { const x = find(id), list = openFor(x.co); list.forEach(i => { i.chased = TODAY; }); save(); close(); render(); toast(`${co(x.co).name}: ${list.length} marked as chased`); return; }
-  if (a === 'confirm') { const x = find(id); x.booked = { how: el.dataset.how, on: TODAY }; save(); close(); render(); toast(`${x.name} booked in (${el.dataset.how === 'CC email' ? 'CC’d email' : 'phone call'})`); return; }
+  if (a === 'confirm') { const x = find(id); x.booked = { how: el.dataset.how, on: TODAY }; save(); close(); render(); toast(`${x.name} booked in (${{ 'CC email': 'CC’d email', 'Phone call': 'phone call', 'Booked by us': 'booked by Reds10' }[el.dataset.how]})`); return; }
   if (a === 'undo') { const x = find(id); x.booked = null; save(); render(); toast(`${x.name} moved back to “not booked in”`); return; }
   if (a === 'reset') {
     if (el.dataset.sure) { S = seed(); save(); close(); render(); toast('Demo data reset'); return; }
@@ -340,8 +388,9 @@ document.addEventListener('submit', e => {
   if (e.target.id !== 'add') return;
   e.preventDefault();
   const f = new FormData(e.target), kind = f.get('kind');
-  S.items.push({ id: 'I' + Date.now(), kind, name: f.get('name').trim(), detail: f.get('detail').trim() || (kind === 'person' ? 'Operative' : 'Vehicle'), co: f.get('co'), date: f.get('date'), time: f.get('time') || '07:30', booked: null, chased: null });
-  save(); close(); render(); toast('Added to “not booked in”');
+  const reps = f.get('weekly') ? 4 : 1;
+  for (let w = 0; w < reps; w++) S.items.push({ id: 'I' + Date.now() + '-' + w, kind, name: f.get('name').trim(), detail: f.get('detail').trim() || (kind === 'person' ? 'Operative' : 'Vehicle'), co: f.get('co'), date: addDays(f.get('date'), 7 * w), time: f.get('time') || '07:30', booked: null, chased: null });
+  save(); close(); render(); toast(reps > 1 ? `Added ${reps} weekly bookings to “not booked in”` : 'Added to “not booked in”');
 });
 document.addEventListener('keydown', e => { if (e.key === 'Escape') close(); });
 render();
