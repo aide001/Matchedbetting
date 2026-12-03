@@ -127,6 +127,16 @@ h1 { font-size: 22px; margin: 0; line-height: 1.2; }
 .choice:hover { border-color: var(--green); }
 .mrow { display: flex; gap: 8px; justify-content: flex-end; margin-top: 14px; flex-wrap: wrap; }
 label.f { display: block; font-size: 13px; font-weight: 600; margin-top: 10px; }
+label.f textarea { display: block; width: 100%; margin-top: 4px; padding: 8px 10px; border: 1px solid var(--line); border-radius: 8px; background: var(--bg); color: var(--ink); font: inherit; font-size: 13px; min-height: 150px; resize: vertical; }
+.tagbtn { border: 0; cursor: pointer; font-family: inherit; }
+.tagbtn:hover { text-decoration: underline; }
+.mail { border: 1px solid var(--line); border-radius: 10px; margin: 12px 0; overflow: hidden; }
+.mail .hd { background: var(--bg); padding: 10px 12px; font-size: 13px; line-height: 1.6; border-bottom: 1px solid var(--line); }
+.mail .hd b { display: inline-block; min-width: 62px; color: var(--muted); font-weight: 600; }
+.mail .hd .cc { background: var(--green-bg); color: var(--green); border-radius: 4px; padding: 0 4px; font-weight: 600; }
+.mail pre { border: 0; margin: 0; border-radius: 0; background: var(--card); }
+.log { display: grid; grid-template-columns: auto 1fr; gap: 6px 14px; font-size: 14px; margin: 14px 0; padding: 12px; background: var(--bg); border: 1px solid var(--line); border-radius: 10px; }
+.log dt { color: var(--muted); font-weight: 600; } .log dd { margin: 0; }
 label.f input, label.f select { display: block; width: 100%; margin-top: 4px; padding: 8px 10px; border: 1px solid var(--line); border-radius: 8px; background: var(--bg); color: var(--ink); font: inherit; }
 .toast { position: fixed; bottom: 18px; left: 50%; transform: translateX(-50%); background: var(--char); color: #fff; padding: 10px 16px; border-radius: 10px; font-size: 14px; z-index: 20; max-width: calc(100% - 32px); }
 @media (max-width: 760px) {
@@ -197,6 +207,20 @@ const COMPANIES = [
 ];
 const KINDS = { person: { icon: '👷', label: 'Personnel' }, delivery: { icon: '🚚', label: 'Delivery' }, routine: { icon: '🔁', label: 'Reds10 order' } };
 const GUARDROOM = 'guardroom-bookings@site.example';
+const REDS10_CC = 'logistics@reds10-demo.example';
+const REDS10_STAFF = 'Alex Reid';
+function ccEmail(x, on) {
+  const c = co(x.co), person = x.kind === 'person';
+  return { from: `${c.contact} <${c.email}>`, to: `Guardroom bookings <${GUARDROOM}>`, cc: `Reds10 Logistics <${REDS10_CC}>`, at: `${fmt(on)} 14:12`,
+    subject: `${person ? 'Personnel access' : 'Delivery booking'} – ${c.name} – ${fmt(x.date)}`,
+    body: `Hi guardroom,\n\nPlease book in the following for the HMS Collingwood accommodation project (Reds10):\n\n${person ? `Operative: ${x.name}\nTrade: ${x.detail}\nCompany: ${c.name}\nDate: ${fmt(x.date)}, arriving ${x.time}` : `Delivery: ${x.name}\nVehicle: ${x.detail}\nSupplier/company: ${c.name}\nDate: ${fmt(x.date)}, arriving ${x.time}`}\n\nReds10 copied in as required.\n\nThanks,\n${c.contact}\n${c.name}\n${c.phone}` };
+}
+function ourEmail(x, on) {
+  const c = co(x.co);
+  return { from: `Reds10 Logistics <${REDS10_CC}>`, to: `Guardroom bookings <${GUARDROOM}>`, cc: '', at: `${fmt(on)} 09:05`,
+    subject: `Vehicle booking – ${x.name} – ${fmt(x.date)}`,
+    body: `To: Guardroom bookings (${GUARDROOM})\n\nPlease book the following vehicle for the HMS Collingwood accommodation project – ordered by Reds10:\n\n${x.name}\nSupplier: ${c.name}\nDate: ${fmt(x.date)}, arriving ${x.time}\nVehicle: ${x.detail}\n\nThanks,\nReds10 Logistics` };
+}
 const co = id => COMPANIES.find(c => c.id === id) || { name: id, contact: '', phone: '', email: '' };
 function seed() {
   // [kind, name, detail, company, working-day offset, time, booked: 'cc' | 'call' | '']
@@ -239,9 +263,14 @@ function seed() {
     ['p', 'Paul Fisher', 'Groundworker', 'PC', 18, '07:30', ''],
     ['d', 'Kerbs and paving', 'Tipper 26t · reg TBC', 'PC', 19, '08:30', ''],
   ];
+  const proofFor = (t, coId, i) => {
+    const on = addDays(TODAY, -(1 + (i % 3))), c = co(coId), x = { kind: rows[i][0] === 'p' ? 'person' : 'delivery', name: rows[i][1], detail: rows[i][2], co: coId, date: workday(rows[i][4]), time: rows[i][5] };
+    return t === 'cc' ? { how: 'CC email', on, email: ccEmail(x, on) }
+      : { how: 'Phone call', on, call: { spokeTo: c.contact, phone: c.phone, takenBy: REDS10_STAFF, at: '11:20', notes: 'Confirmed booked with the guardroom by phone.' } };
+  };
   const items = rows.map((r, i) => ({
     id: 'I' + (i + 1), kind: r[0] === 'p' ? 'person' : 'delivery', name: r[1], detail: r[2], co: r[3], date: workday(r[4]), time: r[5],
-    booked: r[6] ? { how: r[6] === 'cc' ? 'CC email' : 'Phone call', on: addDays(TODAY, -(1 + (i % 3))) } : null,
+    booked: r[6] ? proofFor(r[6], r[3], i) : null,
     chased: !r[6] && i % 5 === 0 ? addDays(TODAY, -1) : null,
   }));
   // Reds10's own routine orders: weekly skip exchange (Tue), fortnightly welfare supplies (Thu), one-off skip collection
@@ -249,19 +278,20 @@ function seed() {
   let n = items.length;
   for (let w = 0; w < 4; w++) {
     const tue = addDays(nextDow(2, TODAY), 7 * w);
-    items.push({ id: 'I' + (++n), kind: 'routine', name: 'Skip exchange – 8yd mixed waste', detail: 'Skip lorry · reg given on the day', co: 'GW', date: tue, time: '07:45', booked: w === 0 ? { how: 'Booked by us', on: addDays(TODAY, -2) } : null, chased: null });
+    items.push({ id: 'I' + (++n), kind: 'routine', name: 'Skip exchange – 8yd mixed waste', detail: 'Skip lorry · reg given on the day', co: 'GW', date: tue, time: '07:45', booked: null, chased: null });
+    if (w === 0) { const it = items[items.length - 1]; it.booked = { how: 'Booked by us', on: addDays(TODAY, -2), email: ourEmail(it, addDays(TODAY, -2)) }; }
   }
   for (let w = 0; w < 4; w += 2) {
     const thu = addDays(nextDow(4, addDays(TODAY, 1)), 7 * w);
     items.push({ id: 'I' + (++n), kind: 'routine', name: 'Welfare supplies – toiletries & cleaning', detail: 'Van 3.5t · reg TBC', co: 'WS', date: thu, time: '10:00', booked: null, chased: null });
   }
   items.push({ id: 'I' + (++n), kind: 'routine', name: 'Skip collection – plasterboard waste', detail: 'Skip lorry · reg TBC', co: 'GW', date: workday(8), time: '13:00', booked: null, chased: null });
-  return { v: 2, seeded: TODAY, items };
+  return { v: 3, seeded: TODAY, items };
 }
 const KEY = 'reds10-guardroom-simple';
 let S = null, range = 7, type = 'all';
 try { S = JSON.parse(localStorage.getItem(KEY)); } catch (e) { S = null; }
-if (!S || S.v !== 2 || !Array.isArray(S.items) || S.seeded !== TODAY && diff(S.seeded || TODAY, TODAY) > 6) S = seed();
+if (!S || S.v !== 3 || !Array.isArray(S.items) || S.seeded !== TODAY && diff(S.seeded || TODAY, TODAY) > 6) S = seed();
 try { range = +localStorage.getItem(KEY + '-range') === 28 ? 28 : 7; } catch (e) { range = 7; }
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); localStorage.setItem(KEY + '-range', String(range)); } catch (e) { /* storage unavailable */ } };
 
@@ -272,10 +302,10 @@ function itemRow(x) {
   const k = KINDS[x.kind] || KINDS.delivery, routine = x.kind === 'routine';
   const howTag = { 'CC email': '✉ CC’d', 'Phone call': '☎ Called', 'Booked by us': '✓ Booked by Reds10' };
   const tag = x.booked
-    ? `<span class="tag g">${howTag[x.booked.how] || '✓'} ${esc(fmt(x.booked.on))}</span>`
+    ? `<button class="tag g tagbtn" data-act="proof" data-id="${x.id}">${howTag[x.booked.how] || '✓'} ${esc(fmt(x.booked.on))}${x.booked.call && x.booked.call.spokeTo ? ' · spoke to ' + esc(x.booked.call.spokeTo) : ''} – view</button>`
     : (hoursTo(x.date, x.time) < 24 ? `<span class="tag r">⚠ Under 24 hours – urgent</span>` : '') + (routine ? '<span class="tag b">Reds10 to book</span>' : '') + (x.chased ? `<span class="tag a">Chased ${x.chased === TODAY ? 'today' : esc(fmt(x.chased))}</span>` : '');
   const acts = x.booked
-    ? `<button class="link" data-act="undo" data-id="${x.id}">Undo</button>`
+    ? `<button class="btn" data-act="proof" data-id="${x.id}">${x.booked.call ? '☎ View call' : '✉ View email'}</button>`
     : routine
       ? `<button class="btn red" data-act="bookus" data-id="${x.id}">Book now</button>`
       : `<button class="btn red" data-act="chase" data-id="${x.id}">Chase</button><button class="btn green" data-act="book" data-id="${x.id}">✓ Booked</button>`;
@@ -334,10 +364,46 @@ function chase(id) {
 function book(id) {
   const x = find(id), c = co(x.co);
   modal(`<h3>Booked in: ${esc(x.name)}</h3><div class="sub">${esc(c.name)} · ${esc(fmt(x.date))}. How did they confirm it?</div>
-    <div class="choices"><button class="choice" data-act="confirm" data-how="CC email" data-id="${id}"><b>✉ CC’d booking email</b><span>We were copied in on the guardroom booking email</span></button>
-    <button class="choice" data-act="confirm" data-how="Phone call" data-id="${id}"><b>☎ Phone call</b><span>${esc(c.contact)} called to confirm they booked it</span></button></div>
+    <div class="choices"><button class="choice" data-act="ccform" data-id="${id}"><b>✉ CC’d booking email</b><span>We were copied in on the guardroom booking email – attach it</span></button>
+    <button class="choice" data-act="callform" data-id="${id}"><b>☎ Phone call</b><span>They called to confirm – log who you spoke to</span></button></div>
     <div class="note">This confirms <b>only this ${x.kind === 'person' ? 'operative' : 'delivery'}</b>. ${esc(c.name)}’s other ${x.kind === 'person' ? 'operatives and deliveries' : 'deliveries and operatives'} stay as they are until each one has its own CC or call.</div>
     <div class="mrow"><button class="btn" data-act="close">Cancel</button></div>`);
+}
+function ccForm(id) {
+  const x = find(id), c = co(x.co), m = ccEmail(x, TODAY);
+  modal(`<h3>Attach CC’d email</h3><div class="sub">${esc(x.name)} · ${esc(c.name)} · ${esc(fmt(x.date))}</div><form id="ccf" data-id="${id}">
+    <label class="f">From<input name="from" required value="${esc(m.from)}"></label>
+    <label class="f">Subject<input name="subject" required value="${esc(m.subject)}"></label>
+    <label class="f">Received<input name="at" value="${esc(m.at)}"></label>
+    <label class="f">Email text (paste the CC’d email)<textarea name="body" required>${esc(m.body)}</textarea></label>
+    <div class="note">Demo – pre-filled with a made-up example. Don’t paste real emails or ID documents into this prototype.</div>
+    <div class="mrow"><button type="button" class="btn" data-act="book" data-id="${id}">Back</button><button class="btn green">✓ Save as booked</button></div></form>`);
+}
+function callForm(id) {
+  const x = find(id), c = co(x.co), now = new Date();
+  let me = REDS10_STAFF; try { me = localStorage.getItem(KEY + '-me') || me; } catch (e) { /* ignore */ }
+  modal(`<h3>Log phone call</h3><div class="sub">${esc(x.name)} · ${esc(c.name)} · ${esc(fmt(x.date))}</div><form id="callf" data-id="${id}">
+    <label class="f">Who did you speak to? (${esc(c.name)})<input name="spokeTo" required value="${esc(c.contact)}" placeholder="Name of the person who called"></label>
+    <label class="f">Their phone number<input name="phone" value="${esc(c.phone)}"></label>
+    <label class="f">Call taken by (Reds10)<input name="takenBy" required value="${esc(me)}"></label>
+    <label class="f">Time of call<input type="time" name="at" value="${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}"></label>
+    <label class="f">Notes<input name="notes" placeholder="e.g. Booked with guardroom this morning, ref given"></label>
+    <div class="mrow"><button type="button" class="btn" data-act="book" data-id="${id}">Back</button><button class="btn green">✓ Save as booked</button></div></form>`);
+}
+function proof(id) {
+  const x = find(id), c = co(x.co), b = x.booked;
+  let inner;
+  if (b.call) {
+    inner = `<dl class="log"><dt>Spoke to</dt><dd><b>${esc(b.call.spokeTo)}</b> (${esc(c.name)})</dd><dt>Phone</dt><dd>${esc(b.call.phone || '–')}</dd><dt>Taken by</dt><dd>${esc(b.call.takenBy)} (Reds10)</dd><dt>When</dt><dd>${esc(fmt(b.on))}${b.call.at ? ' at ' + esc(b.call.at) : ''}</dd><dt>Notes</dt><dd>${esc(b.call.notes || '–')}</dd></dl>`;
+  } else {
+    const m = b.email || (x.kind === 'routine' ? ourEmail(x, b.on) : null);
+    inner = m ? `<div class="mail"><div class="hd"><div><b>From</b> ${esc(m.from)}</div><div><b>To</b> ${esc(m.to)}</div>${m.cc ? `<div><b>CC</b> <span class="cc">${esc(m.cc)}</span></div>` : ''}<div><b>Date</b> ${esc(m.at)}</div><div><b>Subject</b> ${esc(m.subject)}</div></div><pre>${esc(m.body)}</pre></div>`
+      : '<div class="note">No email was attached when this was marked as booked.</div>';
+  }
+  const title = b.call ? '☎ Phone call confirmation' : b.how === 'Booked by us' ? '✉ Our guardroom booking' : '✉ CC’d booking email';
+  modal(`<h3>${title}</h3><div class="sub">${esc(x.name)} · ${esc(c.name)} · arriving ${esc(fmt(x.date))} ${esc(x.time)}</div>${inner}
+    <div class="sub">Demo – fictional data.</div>
+    <div class="mrow"><button class="btn" data-act="undo" data-id="${id}">Undo booking</button><button class="btn" data-act="close">Close</button></div>`);
 }
 function bookUs(id) {
   const x = find(id), c = co(x.co);
@@ -374,18 +440,30 @@ document.addEventListener('click', e => {
   if (a === 'chase') return chase(id);
   if (a === 'book') return book(id);
   if (a === 'bookus') return bookUs(id);
+  if (a === 'ccform') return ccForm(id);
+  if (a === 'callform') return callForm(id);
+  if (a === 'proof') return proof(id);
   if (a === 'add') return addForm();
   if (a === 'copy') { const t = document.querySelector('.modal').dataset.body; try { navigator.clipboard.writeText(t).then(() => toast('Copied'), () => toast('Copy not available here')); } catch (_) { toast('Copy not available here'); } return; }
   if (a === 'chased') { const x = find(id), list = openFor(x.co); list.forEach(i => { i.chased = TODAY; }); save(); close(); render(); toast(`${co(x.co).name}: ${list.length} marked as chased`); return; }
-  if (a === 'confirm') { const x = find(id); x.booked = { how: el.dataset.how, on: TODAY }; save(); close(); render(); toast(`${x.name} booked in (${{ 'CC email': 'CC’d email', 'Phone call': 'phone call', 'Booked by us': 'booked by Reds10' }[el.dataset.how]})`); return; }
-  if (a === 'undo') { const x = find(id); x.booked = null; save(); render(); toast(`${x.name} moved back to “not booked in”`); return; }
+  if (a === 'confirm') { const x = find(id); x.booked = { how: el.dataset.how, on: TODAY }; if (el.dataset.how === 'Booked by us') x.booked.email = ourEmail(x, TODAY); save(); close(); render(); toast(`${x.name} booked in (${{ 'CC email': 'CC’d email', 'Phone call': 'phone call', 'Booked by us': 'booked by Reds10' }[el.dataset.how]})`); return; }
+  if (a === 'undo') { const x = find(id); x.booked = null; save(); close(); render(); toast(`${x.name} moved back to “not booked in”`); return; }
   if (a === 'reset') {
     if (el.dataset.sure) { S = seed(); save(); close(); render(); toast('Demo data reset'); return; }
     modal(`<h3>Reset demo data?</h3><div class="sub">Your changes will be lost.</div><div class="mrow"><button class="btn" data-act="close">Cancel</button><button class="btn red" data-act="reset" data-sure="1">Reset</button></div>`);
   }
 });
 document.addEventListener('submit', e => {
-  if (e.target.id !== 'add') return;
+  const fm = e.target;
+  if (fm.id === 'ccf' || fm.id === 'callf') {
+    e.preventDefault();
+    const x = find(fm.dataset.id), f = new FormData(fm), g = k => String(f.get(k) || '').trim();
+    if (fm.id === 'ccf') x.booked = { how: 'CC email', on: TODAY, email: { from: g('from'), to: `Guardroom bookings <${GUARDROOM}>`, cc: `Reds10 Logistics <${REDS10_CC}>`, at: g('at') || fmt(TODAY), subject: g('subject'), body: g('body') } };
+    else { x.booked = { how: 'Phone call', on: TODAY, call: { spokeTo: g('spokeTo'), phone: g('phone'), takenBy: g('takenBy'), at: g('at'), notes: g('notes') } }; try { localStorage.setItem(KEY + '-me', g('takenBy')); } catch (err) { /* ignore */ } }
+    save(); close(); render(); toast(fm.id === 'ccf' ? `${x.name} booked in – email attached` : `${x.name} booked in – spoke to ${g('spokeTo')}`);
+    return;
+  }
+  if (fm.id !== 'add') return;
   e.preventDefault();
   const f = new FormData(e.target), kind = f.get('kind');
   const reps = f.get('weekly') ? 4 : 1;
