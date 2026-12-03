@@ -507,7 +507,7 @@ function render() {
   document.getElementById('v-history').hidden = view !== 'history';
   document.getElementById('seg-range').hidden = view !== 'bookings';
   document.getElementById('h-title').textContent = view === 'history' ? 'Delivery history' : 'Guardroom bookings';
-  document.getElementById('h-sub').textContent = view === 'history' ? 'Past deliveries since project began on 3rd November 2026' : 'All personnel and deliveries must be arranged with the guardroom at least 24 hours prior to arrival.';
+  document.getElementById('h-sub').textContent = view === 'history' ? 'Record of all deliveries since the project commenced on 3 November 2026.' : 'All personnel and deliveries must be arranged with the guardroom at least 24 hours prior to arrival.';
   if (view === 'history') renderHistory();
   const end = addDays(TODAY, range);
   const window_ = S.items.filter(x => x.date >= TODAY && x.date <= end);
