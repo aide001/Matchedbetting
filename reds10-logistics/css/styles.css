@@ -487,3 +487,10 @@ body.portal-mode #view { max-width: 980px; margin: 0 auto; padding: 0 16px 48px;
   .g-row { grid-template-columns: 150px 1fr; }
   .g-label { padding: 6px 8px; }
 }
+
+/* Guardroom booking proof */
+.mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: .95em; word-break: break-all; }
+.txt-bad { color: var(--bad); }
+.txt-amber { color: #B25E00; }
+.cc-rule b.mono, .cc-rule .mono { color: #fff; }
+.cc-rule { align-items: center; }

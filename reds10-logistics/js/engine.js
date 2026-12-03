@@ -1,5 +1,7 @@
-/* State, persistence and the rules engine behind the "AI" analysis.
- * Everything is deterministic and runs in the browser – the AI is simulated. */
+/* State, persistence and the rules engine.
+ * Focus: every operative and every delivery must be booked in with the guardroom by the
+ * subcontractor, and Reds10 must hold PROOF of that booking – the booking email with Reds10
+ * CC'd (mandatory), or a logged confirmation call. Bookings without proof count as NOT booked. */
 'use strict';
 
 const STORE_KEY = 'reds10-logistics-intelligence';
@@ -21,7 +23,7 @@ function resetState() { S = buildSeed(U.iso(new Date())); saveState(); }
 
 function today() { return U.add(U.iso(new Date()), S.clockOffset || 0); }
 function horizon(n) { return U.add(today(), n); }
-const WEEK = 7; // "next 7 days" window = today .. today+7
+const WEEK = 7;
 
 /* ---------- Lookups ---------- */
 const sub = id => S.subcontractors.find(s => s.id === id);
@@ -35,21 +37,22 @@ const personnelOf = id => S.personnel.filter(p => p.subId === id);
 const deliveriesOf = id => S.deliveries.filter(d => d.subId === id);
 const activitiesOf = id => S.activities.filter(a => a.subId === id);
 const emailsOf = id => S.emails.filter(e => e.subId === id);
+const rec = (kind, id) => (kind === 'person' ? per(id) : del(id));
 
-const ACCESS = ['Not submitted', 'Awaiting confirmation', 'Approved', 'Rejected', 'Expired'];
+const GSTAT = ['Not booked', 'Booked', 'Approved', 'Rejected', 'Expired'];
 const INDUCTION = ['Not booked', 'Requested', 'Booked', 'Completed'];
 const CSCS = ['Valid', 'Pending', 'Expired', 'N/A'];
 const DSTATUS = ['Proposed', 'Awaiting confirmation', 'Confirmed', 'Arrived', 'Completed', 'Cancelled', 'Failed delivery'];
-const GUARD = ['Not booked', 'Requested', 'Booked'];
+const GUARD = ['Not booked', 'Booked'];
 const VEHICLES = ['Van (3.5t)', 'Rigid 7.5t', 'Rigid 18t', 'Rigid 18t (HIAB)', 'Rigid 26t', 'Rigid 26t (HIAB)', 'Tipper 26t', 'Articulated (16.5m)', 'Low loader'];
 const UNLOADING = ['Manual', 'Pallet truck', 'Forklift', 'Telehandler', 'Tipped', 'Crane'];
 const ACTIVE_D = ['Proposed', 'Awaiting confirmation', 'Confirmed'];
 
 function statusClass(s) {
   const map = {
-    green: ['Approved', 'Confirmed', 'Completed', 'Booked', 'Responded', 'Valid', 'Done', 'Available', 'On track', 'Ready', 'Sent ✓', 'Internal ✓'],
-    amber: ['Awaiting confirmation', 'Pending', 'Proposed', 'Requested', 'Sent', 'Awaiting response', 'Draft', 'Approved – not sent', 'At risk', 'Partial', 'In service', 'On hire request', 'Medium'],
-    red: ['Not submitted', 'Rejected', 'Expired', 'Failed delivery', 'Not booked', 'Overdue', 'Escalated', 'Action required', 'Workforce outstanding', 'High', 'Delay risk'],
+    green: ['Approved', 'Confirmed', 'Completed', 'Booked', 'Responded', 'Valid', 'Done', 'Available', 'Ready', 'Matched'],
+    amber: ['Awaiting confirmation', 'Pending', 'Proposed', 'Requested', 'Sent', 'Awaiting response', 'Draft', 'Approved – not sent', 'At risk', 'Partial', 'Medium', 'Unverified'],
+    red: ['Not booked', 'Rejected', 'Expired', 'Failed delivery', 'Overdue', 'Escalated', 'Action required', 'Workforce outstanding', 'High', 'Not confirmed', 'Unmatched'],
     blue: ['Arrived', 'In progress', 'Low'],
     grey: ['Cancelled', 'N/A', 'Not started', 'Complete'],
   };
@@ -58,446 +61,393 @@ function statusClass(s) {
 }
 const pill = (s, label) => `<span class="pill ${statusClass(s)}">${esc(label || s)}</span>`;
 
-/* ---------- Activities & subcontractor readiness ---------- */
+/* ---------- Booking proof ---------- */
+function proofOf(r) { return r && r.proof && r.proof.method ? r.proof : null; }
+function pState(p) {
+  if (p.access === 'Rejected') return { key: 'rejected', label: 'Rejected by guardroom', cls: 'red' };
+  if (p.access === 'Expired') return { key: 'expired', label: 'Access expired', cls: 'red' };
+  if (p.access === 'Not booked') return { key: 'notbooked', label: 'Not booked', cls: 'red' };
+  if (!proofOf(p)) return { key: 'unverified', label: 'Unverified – no CC or call', cls: 'amber' };
+  return { key: 'confirmed', label: p.access === 'Approved' ? 'Approved' : 'Booked – confirmed', cls: 'green' };
+}
+function dState(d) {
+  if (!ACTIVE_D.includes(d.status)) return { key: 'closed', label: d.status, cls: statusClass(d.status) };
+  if (d.guardroom !== 'Booked') return { key: 'notbooked', label: 'Not booked', cls: 'red' };
+  if (!proofOf(d)) return { key: 'unverified', label: 'Unverified – no CC or call', cls: 'amber' };
+  return { key: 'confirmed', label: 'Booked – confirmed', cls: 'green' };
+}
+const stateOf = x => (x.kind === 'person' ? pState(x.rec) : dState(x.rec));
+function proofBadge(r) {
+  const p = proofOf(r);
+  if (!p) return '<span class="t-sub" style="color:var(--bad);font-weight:600">No proof held</span>';
+  return `<span class="t-sub">${p.method === 'CC email' ? '✉ CC’d email' : '☎ Phone call'} · ${U.short(p.date)}</span>`;
+}
+function statePill(st) { return `<span class="pill ${st.cls}">${esc(st.label)}</span>`; }
+
+/** Hours from "now" (demo clock) to an arrival date/time. */
+function hoursTo(date, time) {
+  const tgt = U.parse(date);
+  const [h, m] = String(time || '07:30').split(':').map(Number);
+  tgt.setHours(h || 0, m || 0, 0, 0);
+  const now = new Date(Date.now() + (S.clockOffset || 0) * 864e5);
+  return (tgt - now) / 36e5;
+}
+function deadlineLeft(date, time) { return hoursTo(date, time) - S.settings.bookingDeadlineHours; }
+function fmtLeft(h) {
+  if (h <= 0) return 'booking deadline passed';
+  if (h < 24) return Math.round(h) + 'h to booking deadline';
+  return Math.floor(h / 24) + 'd ' + Math.round(h % 24) + 'h to booking deadline';
+}
+
+/** Everything due through the gate in a window: new operatives (first day) and deliveries. */
+function arrivals(days = WEEK, from) {
+  const t = from || today(), h = U.add(today(), days);
+  const people = S.personnel.filter(p => p.firstDay >= t && p.firstDay <= h).map(p => ({ kind: 'person', rec: p, id: p.id, subId: p.subId, date: p.firstDay, time: '07:30' }));
+  const dels = S.deliveries.filter(d => ACTIVE_D.includes(d.status) && d.date >= t && d.date <= h).map(d => ({ kind: 'delivery', rec: d, id: d.id, subId: d.subId, date: d.date, time: d.time }));
+  return people.concat(dels).map(x => Object.assign(x, { state: stateOf(x) })).sort((a, b) => (a.date + a.time).localeCompare(b.date + b.time));
+}
+function needsConfirmation(days = 14) {
+  return arrivals(days).filter(x => x.state.key !== 'confirmed').map(x => {
+    const left = deadlineLeft(x.date, x.time);
+    return Object.assign(x, { left, sev: left <= 24 || ['rejected', 'expired'].includes(x.state.key) ? 'red' : 'amber' });
+  });
+}
+function itemName(x) {
+  const r = x.rec || rec(x.kind, x.id);
+  if (!r) return '(removed)';
+  return x.kind === 'person' ? `${r.name} (${r.trade})` : `${r.label} – ${r.vehicle}${r.reg && r.reg !== 'TBC' ? ' ' + r.reg : ''}`;
+}
+
+/** Record proof of a guardroom booking against one or more records. */
+function applyProof(items, method, ref, note) {
+  const t = today();
+  let n = 0;
+  items.forEach(it => {
+    const r = rec(it.kind, it.id);
+    if (!r) return;
+    r.proof = { method, date: t, ref: ref || '', note: note || '' };
+    if (it.kind === 'person') { if (['Not booked', 'Expired', 'Rejected'].includes(r.access)) r.access = 'Booked'; }
+    else {
+      r.guardroom = 'Booked';
+      if (r.internalApproved && ['Proposed', 'Awaiting confirmation'].includes(r.status)) r.status = 'Confirmed';
+      else if (r.status === 'Proposed') r.status = 'Awaiting confirmation';
+    }
+    n++;
+  });
+  // a chase is answered once every item it asked about is confirmed
+  S.emails.filter(e => ['Sent', 'Escalated'].includes(e.status) && e.items && e.items.length).forEach(e => {
+    if (e.items.every(i => { const r = rec(i.kind, i.id); return !r || (i.kind === 'person' ? pState(r) : dState(r)).key === 'confirmed' || (i.kind === 'delivery' && !ACTIVE_D.includes(r.status)); })) { e.status = 'Responded'; e.responseAt = t; }
+  });
+  return n;
+}
+
+/* ---------- Subcontractors ---------- */
 function activityState(a) {
   const t = today();
   if (a.end < t) return 'Complete';
   if (a.start <= t) return 'In progress';
   return 'Not started';
 }
-
-function subReadiness(s) {
-  const ppl = personnelOf(s.id);
-  const approved = ppl.filter(p => p.access === 'Approved').length;
-  const pending = ppl.filter(p => p.access !== 'Approved').length;
-  const missing = Math.max(0, (s.operatives || 0) - ppl.length);
-  let status = 'Approved';
-  if (missing > 0 && ppl.length === 0) status = 'Workforce outstanding';
-  else if (missing > 0) status = 'Partial';
-  else if (ppl.some(p => ['Rejected', 'Expired', 'Not submitted'].includes(p.access))) status = 'Action required';
-  else if (pending > 0) status = 'Awaiting confirmation';
-  return { approved, pending, missing, registered: ppl.length, status };
-}
-
 function nextActivity(subId) {
   const t = today();
   return activitiesOf(subId).filter(a => a.end >= t).sort((a, b) => a.start.localeCompare(b.start))[0];
 }
+function subReadiness(s) {
+  const ppl = personnelOf(s.id);
+  const st = ppl.map(pState);
+  const confirmed = st.filter(x => x.key === 'confirmed').length;
+  const unverified = st.filter(x => x.key === 'unverified').length;
+  const notbooked = st.length - confirmed - unverified;
+  const missing = Math.max(0, (s.operatives || 0) - ppl.length);
+  let status = 'Approved';
+  if (missing > 0 && ppl.length === 0) status = 'Workforce outstanding';
+  else if (notbooked) status = 'Not booked';
+  else if (unverified) status = 'Unverified';
+  else if (missing) status = 'Partial';
+  return { approved: confirmed, confirmed, unverified, notbooked, missing, registered: ppl.length, pending: unverified + notbooked, status };
+}
+const statusLabel = s => ({ 'Approved': 'All confirmed', 'Workforce outstanding': 'Names outstanding', 'Not booked': 'Not booked', 'Unverified': 'Unverified', 'Partial': 'Names outstanding' }[s] || s);
+
+/** CC compliance: share of bookings for which Reds10 was CC'd (the mandatory route). */
+function ccCompliance(subId) {
+  const recs = S.personnel.filter(p => (!subId || p.subId === subId) && ['Booked', 'Approved'].includes(p.access))
+    .concat(S.deliveries.filter(d => (!subId || d.subId === subId) && d.guardroom === 'Booked' && d.status !== 'Cancelled'));
+  if (!recs.length) return null;
+  return pct(recs.filter(r => proofOf(r) && proofOf(r).method === 'CC email').length, recs.length);
+}
 
 function activityRisks(a) {
-  const t = today();
-  const reasons = [];
-  if (a.end < t || !a.subId) return reasons;
+  const t = today(), out = [];
+  if (a.end < t || !a.subId) return out;
   const s = sub(a.subId);
-  if (!s) return reasons;
+  if (!s) return out;
   const lead = U.diff(t, a.start);
-  if (lead > 21) return reasons;
+  if (lead > 21) return out;
   const r = subReadiness(s);
-  if (r.missing > 0 && a.start >= t) reasons.push({ sev: lead <= 7 ? 'red' : 'amber', text: `${r.missing} of ${s.operatives} operatives not yet named` });
-  const ppl = personnelOf(s.id).filter(p => p.firstDay <= a.end && p.firstDay >= U.add(a.start, -1) && p.access !== 'Approved');
-  if (ppl.length) reasons.push({ sev: lead <= S.settings.accessLeadDays ? 'red' : 'amber', text: `${plural(ppl.length, 'operative')} without approved access` });
-  const ind = personnelOf(s.id).filter(p => p.firstDay >= t && p.firstDay <= a.end && p.induction !== 'Completed' && p.induction !== 'Booked');
-  if (ind.length) reasons.push({ sev: 'amber', text: `${plural(ind.length, 'induction')} not booked` });
-  S.deliveries.filter(d => d.activityId === a.id && ACTIVE_D.includes(d.status)).forEach(d => {
-    const f = deliveryFlags(d).filter(x => x.sev === 'red');
-    if (f.length) reasons.push({ sev: 'red', text: `${d.label}: ${f[0].text}` });
-  });
-  (a.materials || []).forEach(mat => {
-    if (!S.deliveries.some(d => d.activityId === a.id && d.status !== 'Cancelled')) reasons.push({ sev: 'amber', text: `No delivery booked for ${mat.toLowerCase()}` });
-  });
-  const em = S.emails.filter(e => e.subId === s.id && ['Sent', 'Escalated'].includes(e.status) && e.dueAt < t);
-  if (em.length) reasons.push({ sev: 'amber', text: 'Subcontractor response overdue' });
-  return reasons;
+  if (r.missing > 0 && a.start >= t) out.push({ sev: lead <= 7 ? 'red' : 'amber', text: `${r.missing} of ${s.operatives} operatives not named – cannot be booked in` });
+  const ppl = personnelOf(s.id).filter(p => p.firstDay >= U.add(t, -1) && p.firstDay <= a.end && pState(p).key !== 'confirmed');
+  if (ppl.length) out.push({ sev: lead <= S.settings.accessLeadDays ? 'red' : 'amber', text: `${plural(ppl.length, 'operative')} without confirmed guardroom booking` });
+  S.deliveries.filter(d => d.activityId === a.id && ACTIVE_D.includes(d.status) && d.date >= t && dState(d).key !== 'confirmed')
+    .forEach(d => out.push({ sev: deadlineLeft(d.date, d.time) <= 24 ? 'red' : 'amber', text: `${d.label}: ${dState(d).label.toLowerCase()}` }));
+  return out;
 }
 function activityRAG(a) {
   if (activityState(a) === 'Complete') return 'grey';
   const r = activityRisks(a);
   if (r.some(x => x.sev === 'red')) return 'red';
-  if (r.length) return 'amber';
-  return 'green';
+  return r.length ? 'amber' : 'green';
 }
 
 /* ---------- Deliveries ---------- */
 function deliveryFlags(d) {
   const flags = [];
   if (!ACTIVE_D.includes(d.status)) return flags;
-  const t = today();
-  const daysTo = U.diff(t, d.date);
+  const t = today(), st = dState(d), left = deadlineLeft(d.date, d.time);
   if (d.date < t) flags.push({ code: 'past', sev: 'red', text: 'Delivery date has passed – update status' });
-  if (/Articulated|Low loader/.test(d.vehicle)) flags.push({ code: 'oversize', sev: 'amber', text: 'Oversized vehicle – route, turning & escort check' });
-  if (/Articulated|Low loader/.test(d.vehicle) && !d.escort) flags.push({ code: 'escort', sev: 'red', text: 'Escort not arranged for oversized vehicle' });
-  if (d.requiredDate && U.diff(d.date, d.requiredDate) > 3) flags.push({ code: 'early', sev: 'amber', text: `Arrives ${U.diff(d.date, d.requiredDate)} days before materials are needed` });
-  if (!d.unloadConfirmed || (!d.unloadBy && d.unloading !== 'Tipped')) flags.push({ code: 'unload', sev: daysTo <= WEEK ? 'red' : 'amber', text: 'Unloading arrangements require confirmation' });
-  if (d.equipmentId) {
-    const e = equip(d.equipmentId);
-    if (e && e.status !== 'Available' && e.type !== 'Pallet truck') flags.push({ code: 'equip', sev: 'red', text: `${e.name} not available (${e.status.toLowerCase()})` });
-    const clash = S.deliveries.find(o => o.id !== d.id && ACTIVE_D.includes(o.status) && o.date === d.date && o.equipmentId === d.equipmentId && d.equipmentId !== 'PT1' && Math.abs(U.mins(o.time) - U.mins(d.time)) < 90);
-    if (clash) flags.push({ code: 'equipclash', sev: 'red', text: `${(e || {}).type || 'Plant'} double-booked with ${clash.id} (${clash.time})` });
-  } else if (['Forklift', 'Telehandler'].includes(d.unloading)) {
-    flags.push({ code: 'noequip', sev: 'red', text: `No ${d.unloading.toLowerCase()} allocated` });
-  }
-  const a = area(d.storage);
-  if (a) {
-    const used = areaUsage(a);
-    if (used > a.capacity) flags.push({ code: 'storage', sev: 'amber', text: `Insufficient space in ${a.name.split(' – ')[0]} (${used}/${a.capacity}m²)` });
-  } else if (d.footprint > 0) flags.push({ code: 'nostorage', sev: 'amber', text: 'No storage / laydown area allocated' });
-  const conflict = S.deliveries.find(o => o.id !== d.id && ACTIVE_D.includes(o.status) && o.date === d.date && Math.abs(U.mins(o.time) - U.mins(d.time)) < 45);
-  if (conflict) flags.push({ code: 'conflict', sev: 'amber', text: `Gate slot conflict with ${conflict.id} (${conflict.label}, ${conflict.time})` });
-  if (d.guardroom !== 'Booked') {
-    const hrs = daysTo * 24 + (U.mins(d.time) - 8 * 60) / 60;
-    if (hrs < S.settings.bookingDeadlineHours && d.date >= t) flags.push({ code: 'deadline', sev: 'red', text: `Guardroom booking deadline (${S.settings.bookingDeadlineHours}h) missed` });
-    else if (daysTo <= WEEK && d.date >= t) flags.push({ code: 'guard', sev: 'amber', text: 'Guardroom booking outstanding' });
-  }
-  if (!d.reg || d.reg === 'TBC') if (daysTo <= WEEK && d.date >= t) flags.push({ code: 'reg', sev: 'amber', text: 'Vehicle registration not provided' });
+  if (st.key === 'notbooked') flags.push({ code: 'notbooked', sev: left <= 24 ? 'red' : 'amber', text: left <= 0 ? 'Not booked with guardroom – booking deadline passed' : 'Not booked with guardroom' });
+  if (st.key === 'unverified') flags.push({ code: 'unverified', sev: left <= 24 ? 'red' : 'amber', text: 'Booking not proven – no CC’d email or call' });
+  if (!d.reg || d.reg === 'TBC') flags.push({ code: 'reg', sev: U.diff(t, d.date) <= 3 ? 'red' : 'amber', text: 'Vehicle registration not provided' });
+  if (/Articulated|Low loader/.test(d.vehicle) && !d.escort) flags.push({ code: 'escort', sev: 'red', text: 'Oversized vehicle – escort not arranged' });
+  const clash = S.deliveries.find(o => o.id !== d.id && ACTIVE_D.includes(o.status) && o.date === d.date && Math.abs(U.mins(o.time) - U.mins(d.time)) < 45);
+  if (clash) flags.push({ code: 'conflict', sev: 'amber', text: `Gate slot clash with ${clash.id} (${clash.time})` });
   return flags;
 }
-function areaUsage(a) {
-  const t = today(), h = horizon(14);
-  return a.base + S.deliveries.filter(d => d.storage === a.id && ['Proposed', 'Awaiting confirmation', 'Confirmed', 'Arrived'].includes(d.status) && d.date >= U.add(t, -2) && d.date <= h)
-    .reduce((s, d) => s + (Number(d.footprint) || 0), 0);
-}
 function deliveryRAG(d) {
-  if (['Completed', 'Arrived'].includes(d.status)) return d.status === 'Arrived' ? 'blue' : 'green';
+  if (d.status === 'Completed') return 'green';
+  if (d.status === 'Arrived') return 'blue';
   if (d.status === 'Cancelled') return 'grey';
   if (d.status === 'Failed delivery') return 'red';
   const f = deliveryFlags(d);
   if (f.some(x => x.sev === 'red')) return 'red';
-  if (d.status === 'Confirmed' && !f.length) return 'green';
-  return 'amber';
+  return dState(d).key === 'confirmed' && !f.length ? 'green' : 'amber';
 }
 
 /* ---------- Personnel ---------- */
 function personnelActions(p) {
-  const out = [];
-  const t = today();
-  if (!p.idSubmitted) out.push('Submit ID via approved guardroom process');
-  if (p.access === 'Awaiting confirmation') out.push('Awaiting guardroom confirmation');
-  if (p.access === 'Rejected') out.push('Resolve rejection with guardroom');
-  if (p.access === 'Expired') out.push('Renew site access');
-  if (p.induction === 'Not booked') out.push('Book site induction');
-  if (p.induction === 'Requested') out.push('Confirm induction slot');
-  if (p.cscs === 'Expired') out.push('CSCS card expired – renew');
-  if (p.cscs === 'Pending') out.push('CSCS evidence pending');
-  if (p.access === 'Approved' && p.expiry && p.expiry >= t && U.diff(t, p.expiry) <= 14) out.push(`Access expires ${U.short(p.expiry)}`);
+  const out = [], t = today(), st = pState(p);
+  if (st.key === 'notbooked') out.push('Subcontractor to book with guardroom (CC Reds10)');
+  if (st.key === 'unverified') out.push('Obtain CC’d booking email or confirmation call');
+  if (st.key === 'rejected') out.push('Resolve rejection with guardroom');
+  if (st.key === 'expired') out.push('Re-book access (CC Reds10)');
+  if (p.access === 'Approved' && p.expiry && p.expiry >= t && U.diff(t, p.expiry) <= 14) out.push(`Access expires ${U.short(p.expiry)} – renewal booking needed`);
   return out;
 }
 function personnelAtRisk(p) {
-  const t = today();
-  return p.firstDay <= horizon(WEEK) && p.access !== 'Approved' && (p.firstDay >= U.add(t, -14));
-}
-function onSiteOn(day) {
-  // operatives expected on site on a given day: first day reached and their subcontractor has an active activity
-  return S.personnel.filter(p => p.firstDay <= day && activitiesOf(p.subId).some(a => a.start <= day && a.end >= day));
+  return p.firstDay <= horizon(WEEK) && p.firstDay >= U.add(today(), -14) && pState(p).key !== 'confirmed';
 }
 
 /* ---------- Metrics ---------- */
 function metrics() {
-  const t = today(), h = horizon(WEEK);
-  const weekSubs = S.subcontractors.filter(s => activitiesOf(s.id).some(a => U.overlaps(a.start, a.end, t, h)));
-  const weekPeople = S.personnel.filter(p => weekSubs.some(s => s.id === p.subId) && p.firstDay <= h);
-  const expected = weekSubs.reduce((sum, s) => sum + Math.max(s.operatives || 0, personnelOf(s.id).filter(p => p.firstDay <= h).length), 0);
-  const approved = weekPeople.filter(p => p.access === 'Approved');
-  const awaiting = weekPeople.filter(p => ['Not submitted', 'Awaiting confirmation'].includes(p.access));
-  const inductions = S.personnel.filter(p => p.firstDay <= horizon(14) && p.firstDay >= U.add(t, -7) && p.induction !== 'Completed');
-  const weekDel = S.deliveries.filter(d => d.date >= t && d.date <= h && d.status !== 'Cancelled');
-  const confirmedDel = weekDel.filter(d => ['Confirmed', 'Arrived', 'Completed'].includes(d.status));
-  const outstandingDel = weekDel.filter(d => ['Proposed', 'Awaiting confirmation'].includes(d.status) || (ACTIVE_D.includes(d.status) && d.guardroom !== 'Booked'));
-  const starts = S.activities.filter(a => a.start > t && a.start <= horizon(14));
-  const delays = S.activities.filter(a => activityRAG(a) === 'red');
-  const openActions = S.actions.filter(a => !a.done);
-  const missingWorkforce = weekSubs.reduce((s, x) => s + subReadiness(x).missing, 0);
-  return { weekSubs, weekPeople, expected, approved, awaiting, inductions, weekDel, confirmedDel, outstandingDel, starts, delays, openActions, missingWorkforce };
+  const arr = arrivals(WEEK);
+  const people = arr.filter(x => x.kind === 'person'), dels = arr.filter(x => x.kind === 'delivery');
+  const k = (list, key) => list.filter(x => key === 'notbooked' ? !['confirmed', 'unverified'].includes(x.state.key) : x.state.key === key);
+  const t = today();
+  const weekSubs = S.subcontractors.filter(s => activitiesOf(s.id).some(a => a.start >= t && a.start <= horizon(WEEK)));
+  const missing = weekSubs.filter(s => subReadiness(s).missing > 0);
+  return {
+    arr, people, dels,
+    pConf: k(people, 'confirmed'), pUnv: k(people, 'unverified'), pNot: k(people, 'notbooked'),
+    dConf: k(dels, 'confirmed'), dUnv: k(dels, 'unverified'), dNot: k(dels, 'notbooked'),
+    ccPending: S.ccInbox.filter(c => !c.processed),
+    chase: chaseList(),
+    missing, missingCount: missing.reduce((s, x) => s + subReadiness(x).missing, 0),
+    cc: ccCompliance(),
+    openActions: S.actions.filter(a => !a.done),
+  };
 }
-
 function readiness() {
   const m = metrics();
-  const pPeople = m.expected ? (m.approved.length / m.expected) * 100 : 100;
-  const pDel = m.weekDel.length ? (m.weekDel.filter(d => ['Confirmed', 'Arrived', 'Completed'].includes(d.status) && deliveryRAG(d) !== 'red').length / m.weekDel.length) * 100 : 100;
-  const indPeople = S.personnel.filter(p => p.firstDay <= horizon(WEEK) && p.firstDay >= U.add(today(), -7));
-  const pInd = indPeople.length ? (indPeople.filter(p => ['Completed', 'Booked'].includes(p.induction)).length / indPeople.length) * 100 : 100;
-  const sent = S.emails.filter(e => e.sentAt);
-  const pResp = sent.length ? (sent.filter(e => e.status === 'Responded').length / sent.length) * 100 : 100;
-  const score = Math.round(pPeople * 0.4 + pDel * 0.3 + pInd * 0.15 + pResp * 0.15);
-  return { score, pPeople: Math.round(pPeople), pDel: Math.round(pDel), pInd: Math.round(Math.max(0, pInd)), pResp: Math.round(pResp) };
+  const pP = m.people.length + m.missingCount ? (m.pConf.length / (m.people.length + m.missingCount)) * 100 : 100;
+  const pD = m.dels.length ? (m.dConf.length / m.dels.length) * 100 : 100;
+  const score = Math.round(pP * 0.5 + pD * 0.5);
+  return { score, pPeople: Math.round(pP), pDel: Math.round(pD), cc: m.cc == null ? 100 : m.cc };
+}
+
+/* ---------- Chasing ---------- */
+function chaseList() {
+  const items = needsConfirmation(S.settings.chaseDays);
+  const by = {};
+  items.forEach(x => { (by[x.subId] = by[x.subId] || []).push(x); });
+  S.subcontractors.forEach(s => {
+    const na = nextActivity(s.id), r = subReadiness(s);
+    if (na && na.start >= today() && U.diff(today(), na.start) <= S.settings.chaseDays && r.missing > 0) by[s.id] = by[s.id] || [];
+  });
+  return Object.keys(by).filter(id => sub(id)).map(subId => {
+    const list = by[subId], r = subReadiness(sub(subId));
+    const open = S.emails.find(e => e.subId === subId && e.type === 'chase' && ['Draft', 'Approved – not sent', 'Sent', 'Escalated'].includes(e.status));
+    const minLeft = list.length ? Math.min(...list.map(x => x.left)) : deadlineLeft((nextActivity(subId) || {}).start || today(), '07:30');
+    return { subId, items: list, missing: r.missing, open, minLeft, sev: minLeft <= 24 ? 'red' : 'amber' };
+  }).sort((a, b) => a.minLeft - b.minLeft);
 }
 
 /* ---------- Issues / priority alerts ---------- */
 function issues() {
   const t = today(), out = [];
   const push = o => out.push(Object.assign({ sev: 'amber', due: t }, o));
+  const when = d => (d <= t ? 'today' : U.rel(d, t));
 
   S.subcontractors.forEach(s => {
-    const na = nextActivity(s.id);
-    const r = subReadiness(s);
+    const na = nextActivity(s.id), r = subReadiness(s);
     if (na && na.start >= t && U.diff(t, na.start) <= 14 && r.missing > 0) {
-      push({
-        id: 'wf-' + s.id, sev: U.diff(t, na.start) <= WEEK ? 'red' : 'amber', cat: 'Workforce', subId: s.id, due: na.start, link: '#/subcontractors/' + s.id,
-        title: `<b>${esc(s.name)}</b>: ${r.missing === s.operatives ? plural(s.operatives, 'operative') + ' scheduled' : r.missing + ' of ' + s.operatives + ' operatives scheduled'} to start ${U.rel(na.start, t)} but workforce details outstanding.`,
-        meta: `${na.name} · ${s.trade}`, fix: { label: 'Request details', action: 'draftEmail', id: s.id, extra: na.id },
-      });
+      push({ id: 'wf-' + s.id, sev: U.diff(t, na.start) <= WEEK ? 'red' : 'amber', cat: 'Names outstanding', subId: s.id, due: na.start, link: '#/subcontractors/' + s.id,
+        title: `<b>${esc(s.name)}</b>: ${r.missing === s.operatives ? plural(s.operatives, 'operative') : r.missing + ' of ' + s.operatives + ' operatives'} due to start ${when(na.start)} – names not received, so they can’t be booked in with the guardroom.`,
+        meta: na.name, fix: { label: 'Chase', action: 'draftChase', id: s.id } });
     }
-    const pending = personnelOf(s.id).filter(personnelAtRisk);
-    if (pending.length) {
-      const first = pending.map(p => p.firstDay).sort()[0];
-      const before = first <= t ? 'who are due on site now' : 'before ' + U.rel(first, t);
-      const awaitingOnly = pending.every(p => ['Not submitted', 'Awaiting confirmation'].includes(p.access));
-      push({
-        id: 'acc-' + s.id, sev: U.diff(t, first) <= S.settings.accessLeadDays ? 'red' : 'amber', cat: 'Site access', subId: s.id, due: first, link: '#/personnel?sub=' + s.id,
-        title: `<b>${esc(s.name)}</b>: ${plural(pending.length, 'operative')} ${awaitingOnly ? 'awaiting access approval' : 'without approved access'} ${before}.`,
-        meta: pending.map(p => `${p.name} (${p.access.toLowerCase()})`).join(', '), fix: { label: 'View operatives', href: '#/personnel?sub=' + s.id },
-      });
+    const ppl = personnelOf(s.id).filter(p => p.firstDay >= t && p.firstDay <= horizon(10));
+    const nb = ppl.filter(p => ['notbooked', 'rejected', 'expired'].includes(pState(p).key));
+    const uv = ppl.filter(p => pState(p).key === 'unverified');
+    if (nb.length) {
+      const first = nb.map(p => p.firstDay).sort()[0];
+      push({ id: 'nb-' + s.id, sev: deadlineLeft(first, '07:30') <= 24 ? 'red' : 'amber', cat: 'Personnel', subId: s.id, due: first, link: '#/personnel?sub=' + s.id,
+        title: `<b>${esc(s.name)}</b>: ${plural(nb.length, 'operative')} starting ${when(first)} ${nb.length === 1 ? 'is' : 'are'} not booked in with the guardroom.`,
+        meta: nb.map(p => p.name).join(', '), fix: { label: 'Chase', action: 'draftChase', id: s.id } });
     }
-    const ind = personnelOf(s.id).filter(p => p.firstDay >= t && p.firstDay <= horizon(10) && ['Not booked', 'Requested'].includes(p.induction));
-    if (ind.length) {
-      const first = ind.map(p => p.firstDay).sort()[0];
-      push({
-        id: 'ind-' + s.id, sev: U.diff(t, first) <= S.settings.inductionLeadDays + 3 ? 'red' : 'amber', cat: 'Inductions', subId: s.id, due: first, link: '#/personnel?sub=' + s.id,
-        title: `<b>${esc(s.name)}</b>: ${plural(ind.length, 'new operative')} require${ind.length === 1 ? 's' : ''} site inductions.`,
-        meta: `First starter ${U.rel(first, t)} · ${ind.map(p => p.name).join(', ')}`, fix: { label: 'Book inductions', action: 'bookInductions', id: s.id },
-      });
+    if (uv.length) {
+      const first = uv.map(p => p.firstDay).sort()[0];
+      push({ id: 'uv-' + s.id, sev: deadlineLeft(first, '07:30') <= 24 ? 'red' : 'amber', cat: 'No proof', subId: s.id, due: first, link: '#/personnel?sub=' + s.id,
+        title: `<b>${esc(s.name)}</b>: ${plural(uv.length, 'operative')} reported as booked for ${when(first)}, but no CC’d email or call received.`,
+        meta: uv.map(p => p.name).join(', '), fix: { label: 'Record proof', action: 'recordProof', id: s.id } });
     }
   });
 
-  S.deliveries.filter(d => ACTIVE_D.includes(d.status) && d.date <= horizon(14)).forEach(d => {
-    const f = deliveryFlags(d);
-    if (!f.length) return;
-    const top = f.find(x => x.code === 'unload') || f.find(x => x.sev === 'red') || f[0];
-    const sev = f.some(x => x.sev === 'red') && U.diff(t, d.date) <= WEEK ? 'red' : 'amber';
+  S.deliveries.filter(d => ACTIVE_D.includes(d.status) && d.date >= t && d.date <= horizon(10) && dState(d).key !== 'confirmed').forEach(d => {
+    const st = dState(d), left = deadlineLeft(d.date, d.time);
     const veh = /Articulated/.test(d.vehicle) ? 'Articulated lorry' : d.vehicle;
-    push({
-      id: 'del-' + d.id, sev, cat: 'Delivery', subId: d.subId, due: d.date, link: '#/deliveries?id=' + d.id,
-      title: `<b>${esc(d.label)}</b>: ${esc(veh)} arriving ${U.rel(d.date, t)} ${d.time}; ${esc(top.text.charAt(0).toLowerCase() + top.text.slice(1))}.`,
-      meta: `${subName(d.subId)} · ${d.supplier}${f.length > 1 ? ` · +${f.length - 1} more issue${f.length > 2 ? 's' : ''}` : ''}`, fix: { label: 'Resolve', action: 'editDelivery', id: d.id },
-    });
+    push({ id: 'd-' + d.id, sev: left <= 24 ? 'red' : 'amber', cat: 'Delivery', subId: d.subId, due: d.date, link: '#/deliveries?id=' + d.id,
+      title: `<b>${esc(d.label)}</b>: ${esc(veh)} arriving ${when(d.date)} ${d.time} – ${st.key === 'notbooked' ? 'not booked in with the guardroom' : 'guardroom booking not proven (no CC’d email or call)'}.`,
+      meta: `${subName(d.subId)} · ${d.supplier} · ${fmtLeft(left)}`, fix: st.key === 'notbooked' ? { label: 'Chase', action: 'draftChase', id: d.subId } : { label: 'Record proof', action: 'recordProof', id: d.subId, extra: 'delivery:' + d.id } });
   });
 
-  S.skips.filter(k => !k.booked && k.due <= horizon(WEEK)).forEach(k => {
-    push({
-      id: 'skip-' + k.id, sev: U.diff(t, k.due) <= 3 ? 'red' : 'amber', cat: 'Waste', subId: 'S06', due: k.due, link: '#/resources',
-      title: `<b>Waste contractor</b>: ${k.service === 'Exchange' ? 'skip exchange' : 'skip placement'} (${esc(k.type)}) has not been booked.`,
-      meta: `Due ${U.rel(k.due, t)} · ${k.location} · ${k.fill}% full`, fix: { label: 'Book now', action: 'bookSkip', id: k.id },
-    });
-  });
+  const pend = S.ccInbox.filter(c => !c.processed);
+  if (pend.length) push({ id: 'cc', sev: 'amber', cat: 'CC inbox', due: t, link: '#/confirmations', title: `<b>${plural(pend.length, 'CC’d guardroom email')}</b> waiting to be matched to bookings.`, meta: pend.map(c => c.fromName).join(' · '), fix: { label: 'Review', href: '#/confirmations' } });
 
   S.emails.filter(e => ['Sent', 'Escalated'].includes(e.status) && e.dueAt < t).forEach(e => {
-    push({
-      id: 'em-' + e.id, sev: e.status === 'Escalated' ? 'red' : 'amber', cat: 'Communication', subId: e.subId, due: e.dueAt, link: '#/comms?tab=reminders',
-      title: `<b>${esc(subName(e.subId))}</b>: response to logistics request overdue${e.reminders ? ` (${plural(e.reminders, 'reminder')} sent)` : ''}.`,
-      meta: e.subject, fix: { label: e.status === 'Escalated' ? 'Call contact' : 'Send reminder', action: e.status === 'Escalated' ? 'openSub' : 'sendReminder', id: e.status === 'Escalated' ? e.subId : e.id },
-    });
+    push({ id: 'em-' + e.id, sev: e.status === 'Escalated' ? 'red' : 'amber', cat: 'Chasing', subId: e.subId, due: e.dueAt, link: '#/chasing?tab=reminders',
+      title: `<b>${esc(subName(e.subId))}</b>: no reply to ${e.type === 'chase' ? 'booking chase' : 'booking request'}${e.reminders ? ` after ${plural(e.reminders, 'reminder')}` : ''} – call ${esc((sub(e.subId) || {}).contact)}.`,
+      meta: e.subject, fix: { label: 'Log call', action: 'recordProof', id: e.subId } });
   });
 
   S.personnel.filter(p => p.access === 'Approved' && p.expiry && p.expiry >= t && U.diff(t, p.expiry) <= 14).forEach(p => {
-    push({ id: 'exp-' + p.id, sev: 'amber', cat: 'Site access', subId: p.subId, due: p.expiry, link: '#/personnel?q=' + encodeURIComponent(p.name), title: `<b>${esc(p.name)}</b> (${esc(subName(p.subId))}): site access expires ${U.rel(p.expiry, t)}.`, meta: 'Renewal must be arranged through the approved guardroom process', fix: { label: 'View', href: '#/personnel?q=' + encodeURIComponent(p.name) } });
+    push({ id: 'exp-' + p.id, sev: 'amber', cat: 'Renewal', subId: p.subId, due: p.expiry, link: '#/personnel?q=' + encodeURIComponent(p.name),
+      title: `<b>${esc(p.name)}</b> (${esc(subName(p.subId))}): guardroom access expires ${U.rel(p.expiry, t)} – renewal booking needed.`, meta: 'Subcontractor to re-book and CC Reds10', fix: { label: 'Chase', action: 'draftChase', id: p.subId } });
   });
-
-  // Trade sequencing conflicts (same area, overlapping dates)
-  sequencingConflicts().forEach(c => push({ id: 'seq-' + c.a.id + c.b.id, sev: 'amber', cat: 'Programme', due: c.from, link: '#/programme', title: `<b>Programme clash</b>: ${esc(c.a.name)} overlaps ${esc(c.b.name)} in ${esc(c.areaName)}.`, meta: `${U.fmt(c.from)} – ${U.fmt(c.to)} · confirm sequencing and protection`, fix: { label: 'View programme', href: '#/programme' } }));
-
   const order = { red: 0, amber: 1 };
   return out.sort((a, b) => order[a.sev] - order[b.sev] || a.due.localeCompare(b.due));
 }
 
-function levelsOf(areaTxt) {
-  const m = String(areaTxt).replace(/–/g, '-').match(/levels?\s*(\d)(?:\s*-\s*(\d))?/i);
-  if (!m) return [];
-  const a = +m[1], b = m[2] ? +m[2] : a, out = [];
-  for (let i = a; i <= b; i++) out.push(i);
-  return out;
-}
-function sequencingConflicts() {
-  const t = today(), out = [];
-  const acts = S.activities.filter(a => a.end >= t && a.subId !== 'S06');
-  for (let i = 0; i < acts.length; i++) for (let j = i + 1; j < acts.length; j++) {
-    const a = acts[i], b = acts[j];
-    if (a.subId === b.subId) continue;
-    const pair = [sub(a.subId), sub(b.subId)].map(s => s && s.trade);
-    const finishing = pair.includes('Flooring') && (pair.includes('Decorating') || pair.includes('Suspended ceilings') || pair.includes('Furniture installation'));
-    if (!finishing) continue;
-    const common = levelsOf(a.area).filter(l => levelsOf(b.area).includes(l));
-    const shared = common.length > 0;
-    if (!shared || !U.overlaps(a.start, a.end, b.start, b.end)) continue;
-    const from = a.start > b.start ? a.start : b.start, to = a.end < b.end ? a.end : b.end;
-    out.push({ a, b, from, to, areaName: common.length > 1 ? `Levels ${common[0]}–${common[common.length - 1]}` : `Level ${common[0]}` });
-  }
-  return out;
-}
-
 /* ---------- Programme analysis (simulated AI) ---------- */
 function analyseProgramme() {
-  const t = today(), h14 = horizon(14), h21 = horizon(21);
+  const t = today(), h21 = horizon(21);
   const upcoming = S.activities.filter(a => a.start <= h21 && a.end >= t && a.subId).sort((a, b) => a.start.localeCompare(b.start));
-  const commencing = upcoming.filter(a => a.start >= t && a.start <= h21);
-  const findings = { commencing: [], contact: [], deliveries: [], access: [], inductions: [], confirmations: [], conflicts: [] };
+  const f = { commencing: [], contact: [], names: [], people: [], deliveries: [], proof: [], cc: [] };
   const proposed = [];
-  const addAction = (text, subId, due, priority, kind, ref) => { if (!proposed.some(p => p.text === text)) proposed.push({ text, subId, due, priority, kind, ref }); };
-
-  commencing.forEach(a => {
-    const s = sub(a.subId);
-    findings.commencing.push(`${s.name} – ${a.name} starts ${U.fmt(a.start)}`);
-    const lastOut = S.emails.filter(e => e.subId === s.id && e.activityId === a.id && e.sentAt).sort((x, y) => y.sentAt.localeCompare(x.sentAt))[0];
-    if (!lastOut) {
-      findings.contact.push(`${s.name} (${s.contact}) – no logistics request issued for ${a.name}`);
-      addAction(`Send logistics information request to ${s.name} for ${a.name}`, s.id, U.add(a.start, -10) < t ? t : U.add(a.start, -10), U.diff(t, a.start) <= 10 ? 'High' : 'Medium', 'email', a.id);
-    } else if (lastOut.status !== 'Responded') {
-      findings.contact.push(`${s.name} – request sent ${U.short(lastOut.sentAt)}, no response yet`);
-      findings.confirmations.push(`${s.name}: awaiting reply to "${lastOut.subject.replace('Action required: ', '')}"`);
-      addAction(`Chase ${s.name} for response (sent ${U.short(lastOut.sentAt)})`, s.id, t, 'High', 'reminder', lastOut.id);
-    }
-  });
+  const add = (text, subId, due, priority, kind, ref) => { if (!proposed.some(p => p.text === text)) proposed.push({ text, subId, due: due < t ? t : due, priority, kind, ref }); };
   upcoming.forEach(a => {
-    const s = sub(a.subId);
-    const r = subReadiness(s);
-    if (r.missing > 0 && a.start >= t) {
-      findings.access.push(`${s.name}: ${r.missing} of ${s.operatives} operatives not yet registered`);
-      addAction(`Obtain workforce details from ${s.name} (${r.missing} operatives)`, s.id, U.add(a.start, -S.settings.accessLeadDays) < t ? t : U.add(a.start, -S.settings.accessLeadDays), 'High', 'email', a.id);
-    }
-    const pend = personnelOf(s.id).filter(p => p.access !== 'Approved' && p.firstDay <= a.end && p.firstDay >= U.add(t, -14));
-    if (pend.length) {
-      findings.access.push(`${s.name}: ${pend.length} operative(s) – ${[...new Set(pend.map(p => p.access.toLowerCase()))].join(' / ')}`);
-      addAction(`Confirm guardroom access status for ${pend.length} ${s.name} operative(s)`, s.id, U.add(pend.map(p => p.firstDay).sort()[0], -2) < t ? t : U.add(pend.map(p => p.firstDay).sort()[0], -2), 'High', 'access', s.id);
-    }
-    const ind = personnelOf(s.id).filter(p => p.firstDay >= t && p.firstDay <= h21 && !['Completed', 'Booked'].includes(p.induction));
-    if (ind.length) {
-      findings.inductions.push(`${s.name}: ${ind.length} induction(s) needed by ${U.fmt(ind.map(p => p.firstDay).sort()[0])}`);
-      addAction(`Book site inductions for ${ind.length} ${s.name} operative(s)`, s.id, U.add(ind.map(p => p.firstDay).sort()[0], -S.settings.inductionLeadDays) < t ? t : U.add(ind.map(p => p.firstDay).sort()[0], -S.settings.inductionLeadDays), 'High', 'induction', s.id);
-    }
-    const dels = S.deliveries.filter(d => d.activityId === a.id && d.status !== 'Cancelled' && d.date >= U.add(t, -1));
-    if (!dels.length && a.start >= t) {
-      const mats = (a.materials && a.materials.length ? a.materials : (a.logistics || []).filter(l => /deliver/i.test(l)));
-      if (mats.length) {
-        findings.deliveries.push(`${a.name}: ${mats.join(', ')} – no booking yet`);
-        addAction(`Request delivery booking from ${s.name} (${mats[0]})`, s.id, U.add(a.start, -5) < t ? t : U.add(a.start, -5), 'Medium', 'delivery', a.id);
-      }
-    }
-    dels.filter(d => ACTIVE_D.includes(d.status)).forEach(d => {
-      findings.deliveries.push(`${d.label} – ${U.fmt(d.date)} ${d.time}, ${d.vehicle} (${d.status.toLowerCase()})`);
-      if (d.status !== 'Confirmed') findings.confirmations.push(`${d.label} (${d.id}) – ${d.status.toLowerCase()}, guardroom ${d.guardroom.toLowerCase()}`);
-      deliveryFlags(d).forEach(f => {
-        if (['oversize', 'storage', 'conflict', 'equipclash', 'early', 'equip', 'noequip'].includes(f.code)) findings.conflicts.push(`${d.label}: ${f.text}`);
-        if (f.sev === 'red') addAction(`${d.label}: ${f.text}`, d.subId, d.date <= t ? t : U.add(d.date, -2) < t ? t : U.add(d.date, -2), 'High', 'deliveryfix', d.id);
-      });
-    });
+    const s = sub(a.subId), r = subReadiness(s);
+    if (a.start >= t) f.commencing.push(`${s.name} – ${a.name} starts ${U.fmt(a.start)}`);
+    const sent = S.emails.find(e => e.subId === s.id && e.activityId === a.id && e.sentAt);
+    if (a.start >= t && !sent) { f.contact.push(`${s.name} – no booking request sent for ${a.name}`); add(`Send guardroom booking request to ${s.name} for ${a.name}`, s.id, U.add(a.start, -10), U.diff(t, a.start) <= 10 ? 'High' : 'Medium', 'email', a.id); }
+    if (r.missing > 0 && a.start >= t) { f.names.push(`${s.name}: ${r.missing} of ${s.operatives} operatives not named`); add(`Get operative names from ${s.name} so they can book in (${r.missing} outstanding)`, s.id, U.add(a.start, -S.settings.accessLeadDays), 'High', 'chase', s.id); }
   });
-  sequencingConflicts().forEach(c => {
-    findings.conflicts.push(`${c.a.name} overlaps ${c.b.name} (${c.areaName}, ${U.short(c.from)}–${U.short(c.to)})`);
-    addAction(`Confirm sequencing between ${subName(c.a.subId)} and ${subName(c.b.subId)} in ${c.areaName}`, '', t, 'Medium', 'manual', '');
+  needsConfirmation(21).forEach(x => {
+    const s = sub(x.subId), nm = itemName(x);
+    if (x.state.key === 'unverified') { f.proof.push(`${nm} – ${s.name}, ${U.fmt(x.date)}: no CC or call`); add(`Obtain CC’d email or call from ${s.name} confirming ${x.kind === 'person' ? 'operative bookings' : 'vehicle bookings'}`, s.id, U.add(x.date, -2), x.sev === 'red' ? 'High' : 'Medium', 'chase', s.id); }
+    else if (x.kind === 'person') { f.people.push(`${nm} – ${s.name}, first day ${U.fmt(x.date)}: ${x.state.label.toLowerCase()}`); add(`Chase ${s.name} to book ${x.state.key === 'expired' ? 'renewed access' : 'operatives'} with the guardroom (CC Reds10)`, s.id, U.add(x.date, -S.settings.accessLeadDays), 'High', 'chase', s.id); }
+    else { f.deliveries.push(`${nm} – ${U.fmt(x.date)} ${x.time}: not booked`); add(`Chase ${s.name} to book ${x.rec.label.toLowerCase()} with the guardroom (CC Reds10)`, s.id, U.add(x.date, -2), x.sev === 'red' ? 'High' : 'Medium', 'chase', s.id); }
   });
-  S.skips.filter(k => !k.booked && k.due <= h14).forEach(k => {
-    findings.conflicts.push(`Skip ${k.service.toLowerCase()} (${k.type}) due ${U.fmt(k.due)} – not booked`);
-    addAction(`Book ${k.type} ${k.service.toLowerCase()} with GreenCycle for ${U.fmt(k.due)}`, 'S06', U.add(k.due, -2) < t ? t : U.add(k.due, -2), 'High', 'skip', k.id);
-  });
-  const labourShort = S.labour.find(l => l.available.some((v, i) => v < l.demand[i]));
-  if (labourShort) findings.conflicts.push(`${labourShort.role}: demand exceeds availability on ${l2days(labourShort)}`);
-
-  Object.keys(findings).forEach(k => { findings[k] = [...new Set(findings[k])]; });
-  const prioOrder = { High: 0, Medium: 1, Low: 2 };
-  proposed.sort((a, b) => prioOrder[a.priority] - prioOrder[b.priority] || a.due.localeCompare(b.due));
-  return { ranAt: t, ranTime: new Date().toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' }), activities: upcoming.length, findings, proposed };
-}
-function l2days(l) {
-  const mon = U.add(today(), ((8 - U.dow(today())) % 7) || 7);
-  return l.available.map((v, i) => (v < l.demand[i] ? U.wd(U.add(mon, i)) : null)).filter(Boolean).join(', ');
+  S.ccInbox.filter(c => !c.processed).forEach(c => { f.cc.push(`${c.fromName}: ${c.subject}`); add(`Match CC’d email from ${c.fromName} to bookings`, c.subId, t, 'Medium', 'cc', c.id); });
+  Object.keys(f).forEach(k => { f[k] = [...new Set(f[k])]; });
+  const po = { High: 0, Medium: 1, Low: 2 };
+  proposed.sort((a, b) => po[a.priority] - po[b.priority] || a.due.localeCompare(b.due));
+  return { ranAt: t, ranTime: new Date().toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' }), activities: upcoming.length, findings: f, proposed };
 }
 
-/* ---------- Email generation (simulated AI drafting) ---------- */
+/* ---------- Emails ---------- */
 function portalLink(subId) {
   const base = location.href.split('#')[0];
   return `${base}#/portal/${subId}?token=DEMO-${subId}-${(S.seededOn || '').replace(/-/g, '')}`;
 }
+function ccRuleText() {
+  return `MANDATORY: copy (CC) ${S.settings.ccAddress} on every guardroom booking email – operatives and vehicles. If you book by phone or in person, call the Reds10 logistics team on ${S.settings.logisticsPhone} to confirm. Bookings we have no CC or call for are treated as NOT booked, and operatives or vehicles may be refused at the gate.`;
+}
 function generateEmail(subId, activityId) {
-  const s = sub(subId);
-  const a = act(activityId) || nextActivity(subId);
-  const r = subReadiness(s);
-  const dels = deliveriesOf(subId).filter(d => ACTIVE_D.includes(d.status));
+  const s = sub(subId), a = act(activityId) || nextActivity(subId), r = subReadiness(s);
   const due = U.add(today(), S.settings.responseDays);
   const first = (s.contact || '').split(' ')[0] || 'there';
   const actName = a ? a.name : s.works;
-  const plannedMats = a ? ((a.materials && a.materials.length) ? a.materials : (a.logistics || []).filter(l => /deliver/i.test(l))) : [];
   const lines = [
-    `Dear ${first},`,
-    '',
-    `Our four-week lookahead programme shows ${s.name} ${a && a.start <= today() ? 'currently working on' : 'commencing'} ${actName}${a ? ` in ${a.area}` : ''}${a ? ` from ${U.fmtLong(a.start)} (planned completion ${U.fmt(a.end)})` : ''}.`,
-    '',
-    `To make sure your operatives, materials and vehicles can access site without delay, please confirm the following by ${U.fmtLong(due)}:`,
-    '',
-    `1. Number of operatives attending (programme allowance: ${s.operatives}; currently registered with us: ${r.registered}).`,
-    `2. Proposed start date${a ? ` (programme date: ${U.fmt(a.start)})` : ''}.`,
-    `3. Confirmation of access arrangements – each operative must submit identification through the approved guardroom process. Please do not send identification documents by email or through the portal.${r.pending ? ` We currently show ${plural(r.pending, 'operative')} without confirmed access.` : ''}`,
-    `4. Site induction requirements – how many operatives are new to site and preferred induction dates.`,
-    `5. Planned material deliveries${plannedMats.length ? ` (we anticipate: ${plannedMats.join(', ').toLowerCase()})` : ''}${dels.length ? `. We hold ${plural(dels.length, 'delivery booking')}: ${dels.map(d => `${d.label} on ${U.fmt(d.date)}`).join('; ')}` : ''}.`,
-    `6. Vehicle details for each delivery – vehicle type, size and registration. Articulated or oversized vehicles need an escort and must be agreed in advance.`,
-    `7. Unloading requirements – equipment needed (forklift, telehandler, pallet truck) and who will unload.`,
-    '',
-    'You can provide all of this in a few minutes using your secure subcontractor portal:',
-    portalLink(subId),
-    '',
-    `Deliveries must be booked at least ${S.settings.bookingDeadlineHours} hours in advance. Vehicles without a booking may be turned away at the gate.`,
-    '',
-    'Many thanks,',
-    '',
-    S.settings.managerName,
-    'Logistics Manager – HMS Collingwood Accommodation Project (demo)',
-    'Reds10 Logistics Intelligence · simulated message – not sent',
+    `Dear ${first},`, '',
+    `Our four-week lookahead shows ${s.name} ${a && a.start <= today() ? 'working on' : 'starting'} ${actName}${a ? ` from ${U.fmtLong(a.start)}` : ''}.`, '',
+    'Every operative and every delivery vehicle must be booked in with the guardroom before arrival. Please:', '',
+    `1. Send us the names of all operatives attending (programme allowance ${s.operatives}; we hold ${r.registered}).`,
+    `2. Book each operative with the guardroom through the approved process at least ${S.settings.accessLeadDays} working days before their first day.`,
+    `3. Book every delivery vehicle (date, time, vehicle type and registration) at least ${S.settings.bookingDeadlineHours} hours before arrival.`,
+    '', ccRuleText(), '',
+    `Please send the names and delivery details by ${U.fmtLong(due)} through your portal:`, portalLink(subId), '',
+    'Do not send identification documents to Reds10 – these go to the guardroom only.', '',
+    'Many thanks,', '', S.settings.managerName, 'Logistics Manager – HMS Collingwood Accommodation Project (demo)', 'Simulated message – not sent',
   ];
-  return {
-    subject: `Action required: ${actName} – workforce, access & delivery details`,
-    body: lines.join('\n'),
-    dueAt: due,
-  };
+  return { subject: `Guardroom booking required: ${actName}`, body: lines.join('\n'), dueAt: due };
 }
-function reminderBody(e) {
-  const s = sub(e.subId);
-  return `Dear ${(s.contact || '').split(' ')[0]},\n\nThis is a reminder that we have not yet received your response to our request of ${U.fmtLong(e.sentAt)} ("${e.subject}").\n\nWithout this information we cannot confirm site access or delivery slots, which may delay your start. Please respond today using your portal link:\n${portalLink(e.subId)}\n\nKind regards,\n${S.settings.managerName}\nLogistics Manager (demo – not sent)`;
+function generateChase(subId) {
+  const s = sub(subId);
+  const c = chaseList().find(x => x.subId === subId) || { items: needsConfirmation(21).filter(x => x.subId === subId), missing: subReadiness(s).missing };
+  const due = U.add(today(), 1);
+  const first = (s.contact || '').split(' ')[0] || 'there';
+  const nb = c.items.filter(x => x.state.key !== 'unverified'), uv = c.items.filter(x => x.state.key === 'unverified');
+  const line = x => `• ${itemName(x)} – ${x.kind === 'person' ? 'first day' : 'arriving'} ${U.fmt(x.date)}${x.kind === 'delivery' ? ' ' + x.time : ''}`;
+  const lines = [`Dear ${first},`, '', `We do not yet hold confirmed guardroom bookings for the following ${s.name} arrivals:`, ''];
+  if (nb.length) lines.push('NOT BOOKED – please book with the guardroom now:', ...nb.map(line), '');
+  if (uv.length) lines.push('YOU HAVE TOLD US THESE ARE BOOKED, BUT WE HAVE NO PROOF – please forward the guardroom booking email with us in CC, or call us to confirm:', ...uv.map(line), '');
+  if (c.missing) lines.push(`OPERATIVE NAMES OUTSTANDING: ${c.missing} operative(s) on the programme have not been named, so they cannot be booked in.`, '');
+  if (!nb.length && !uv.length && !c.missing) lines.push('Please confirm that all upcoming operatives and vehicles are booked in.', '');
+  lines.push(ccRuleText(), '', `Please action by ${U.fmtLong(due)}. Without confirmation these operatives or vehicles may be refused at the gate, which could delay your works.`, '', `Portal: ${portalLink(subId)}`, '', 'Thanks,', S.settings.managerName, `Logistics Manager · ${S.settings.logisticsPhone}`, 'Simulated message – not sent');
+  const n = c.items.length + (c.missing ? 1 : 0);
+  return { subject: `Guardroom booking confirmation needed – ${s.name}${n ? ' – ' + plural(n, 'item') : ''}`, body: lines.join('\n'), dueAt: due, items: c.items.map(x => ({ kind: x.kind, id: x.id })) };
 }
 
-/* ---------- Upcoming communications needed ---------- */
 function commsCandidates() {
   const t = today();
   return S.activities.filter(a => a.subId && a.start >= U.add(t, -3) && a.start <= horizon(21) && a.subId !== 'S06')
-    .filter(a => !S.emails.some(e => e.activityId === a.id && e.status !== 'Discarded'))
+    .filter(a => !S.emails.some(e => e.activityId === a.id))
     .sort((a, b) => a.start.localeCompare(b.start));
 }
-
 function reminderQueue() {
   const t = today();
-  return S.emails.filter(e => e.status === 'Sent' && e.dueAt < t)
-    .map(e => ({ e, escalate: e.reminders >= S.settings.escalateAfter, overdueDays: U.diff(e.dueAt, t) }));
+  return S.emails.filter(e => e.status === 'Sent' && e.dueAt < t).map(e => ({ e, escalate: e.reminders >= S.settings.escalateAfter, overdueDays: U.diff(e.dueAt, t) }));
 }
-
 function logComm(subId, dir, channel, subject) {
   S.comms.push({ id: 'C' + Date.now() + Math.floor(Math.random() * 1000), subId, date: today(), dir, channel, subject });
 }
 
 /* ---------- Report data ---------- */
 function currentWeekStats() {
-  const m = metrics(), r = readiness(), t = today();
+  const t = today();
   const wkStart = U.mondayOf(t), wkEnd = U.add(wkStart, 6);
   const inWeek = d => d >= wkStart && d <= wkEnd;
+  const ppl = S.personnel.filter(p => p.firstDay >= U.add(t, -28) && p.firstDay <= U.add(t, 1));
+  const approved = ppl.length ? pct(ppl.filter(p => pState(p).key === 'confirmed').length, ppl.length) : 100;
+  const dl = S.deliveries.filter(d => d.date >= U.add(t, -14) && d.date <= U.add(t, 2) && d.status !== 'Cancelled');
+  const booked = dl.length ? pct(dl.filter(d => d.guardroom === 'Booked' && proofOf(d)).length, dl.length) : 100;
   const failed = S.deliveries.filter(d => d.status === 'Failed delivery' && inWeek(d.date)).length;
-  const starters = S.personnel.filter(p => p.firstDay >= U.add(t, -28) && p.firstDay <= U.add(t, 1));
-  const approvedBefore = starters.length ? pct(starters.filter(p => p.access === 'Approved').length, starters.length) : 100;
-  // deliveries whose booking deadline has already passed – were they booked in time?
-  const recent = S.deliveries.filter(d => d.date >= U.add(t, -14) && d.date <= U.add(t, Math.ceil(S.settings.bookingDeadlineHours / 24)) && d.status !== 'Cancelled');
-  const bookedAdv = recent.length ? pct(recent.filter(d => d.guardroom === 'Booked').length, recent.length) : 100;
-  const accessFail = S.personnel.filter(p => ['Rejected', 'Expired'].includes(p.access) && p.firstDay <= horizon(WEEK)).length;
-  const lostHours = failed * 6 + accessFail * 8 + m.awaiting.filter(p => p.firstDay <= t).length * 8;
-  const responses = S.emails.filter(e => ['Sent', 'Escalated'].includes(e.status)).length;
+  const accessFail = S.personnel.filter(p => ['Rejected', 'Expired'].includes(p.access) && p.firstDay <= horizon(WEEK) && p.firstDay >= U.add(t, -7)).length;
+  const lostHours = failed * 6 + accessFail * 8;
   return {
-    week: wkStart, approved: approvedBefore, booked: bookedAdv, failed, accessFail, lostHours, readiness: r.score, responses,
+    week: wkStart, approved, booked, failed, accessFail, lostHours, readiness: readiness().score, cc: ccCompliance() || 0,
+    responses: S.emails.filter(e => ['Sent', 'Escalated'].includes(e.status)).length,
     cost: lostHours * S.settings.labourRate + failed * S.settings.failedDeliveryCost + accessFail * 120,
   };
 }
 function compliance() {
   return S.subcontractors.map(s => {
-    const ppl = personnelOf(s.id);
-    const pAcc = ppl.length ? pct(ppl.filter(p => p.access === 'Approved').length, ppl.length) : (s.operatives ? 0 : 100);
-    const dels = deliveriesOf(s.id).filter(d => d.status !== 'Cancelled');
-    const pDel = dels.length ? pct(dels.filter(d => d.guardroom === 'Booked' && d.status !== 'Failed delivery').length, dels.length) : 100;
-    const em = emailsOf(s.id).filter(e => e.sentAt);
-    const pResp = em.length ? pct(em.filter(e => e.status === 'Responded').length, em.length) : 100;
+    const ppl = personnelOf(s.id).filter(p => p.firstDay >= U.add(today(), -60));
+    const dl = deliveriesOf(s.id).filter(d => d.status !== 'Cancelled');
+    const pAcc = ppl.length ? pct(ppl.filter(p => pState(p).key === 'confirmed').length, ppl.length) : (s.operatives ? 0 : 100);
+    const pDel = dl.length ? pct(dl.filter(d => d.guardroom === 'Booked' && proofOf(d) && d.status !== 'Failed delivery').length, dl.length) : 100;
+    const cc = ccCompliance(s.id);
     const r = subReadiness(s);
     const pWf = s.operatives ? pct(Math.min(r.registered, s.operatives), s.operatives) : 100;
-    return { s, pAcc, pDel, pResp, pWf, score: Math.round(pAcc * 0.35 + pDel * 0.25 + pResp * 0.2 + pWf * 0.2) };
+    const pCc = cc == null ? 100 : cc;
+    return { s, pAcc, pDel, pCc, pWf, score: Math.round(pAcc * 0.35 + pDel * 0.25 + pCc * 0.25 + pWf * 0.15) };
   }).sort((a, b) => b.score - a.score);
 }

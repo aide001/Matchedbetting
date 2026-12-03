@@ -3,7 +3,7 @@
  * so that the four-week lookahead is always current. No real MOD, personnel or site data. */
 'use strict';
 
-const DATA_VERSION = 3;
+const DATA_VERSION = 4;
 
 function buildSeed(T) {
   const d = n => U.add(T, n);
@@ -173,7 +173,8 @@ function buildSeed(T) {
   ];
 
   const emails = [
-    { id: 'EM-001', subId: 'S03', activityId: 'A02', subject: 'Action required: Electrical second fix – Block A L3 – workforce & access details', body: '', status: 'Sent', created: d(-5), sentAt: d(-4), dueAt: d(-2), reminders: 1, lastReminder: d(-1), responseAt: '' },
+
+    { id: 'EM-001', subId: 'S03', activityId: 'A02', subject: 'Action required: Electrical second fix – Block A L3 – workforce & access details', body: '', status: 'Sent', created: d(-5), sentAt: d(-4), dueAt: d(-2), reminders: 1, lastReminder: d(-1), responseAt: '', type: 'request' },
     { id: 'EM-002', subId: 'S01', activityId: 'A05', subject: 'Action required: Partitions & internal fit-out – start confirmation', body: '', status: 'Responded', created: d(-6), sentAt: d(-5), dueAt: d(-3), reminders: 0, responseAt: d(-3) },
     { id: 'EM-003', subId: 'S02', activityId: 'A06', subject: 'Action required: Carpet installation – Level 1 – workforce & delivery details', body: '', status: 'Sent', created: d(-3), sentAt: d(-3), dueAt: d(-1), reminders: 0, responseAt: '' },
     { id: 'EM-004', subId: 'S05', activityId: 'A09', subject: 'Action required: Furniture installation – Level 1 – delivery & unloading', body: '', status: 'Sent', created: d(-1), sentAt: d(-1), dueAt: d(1), reminders: 0, responseAt: '' },
@@ -212,22 +213,67 @@ function buildSeed(T) {
   const hist = {
     approved: [68, 71, 66, 74, 82, 88, 91, 93], booked: [61, 64, 60, 70, 79, 85, 89, 92],
     failed: [4, 3, 5, 3, 2, 1, 1, 1], accessFail: [6, 5, 7, 4, 3, 2, 1, 1], lostHours: [52, 44, 61, 38, 24, 15, 9, 8],
-    readiness: [64, 67, 62, 71, 80, 86, 90, 92], responses: [9, 8, 10, 7, 5, 4, 3, 4],
+    readiness: [64, 67, 62, 71, 80, 86, 90, 92], responses: [9, 8, 10, 7, 5, 4, 3, 4], cc: [38, 41, 40, 52, 70, 79, 85, 89],
   };
   for (let i = 0; i < 8; i++) {
     const wk = U.add(U.mondayOf(T), -7 * (8 - i));
     weeks.push({
       week: wk, approved: hist.approved[i], booked: hist.booked[i], failed: hist.failed[i], accessFail: hist.accessFail[i],
-      lostHours: hist.lostHours[i], readiness: hist.readiness[i], responses: hist.responses[i],
+      lostHours: hist.lostHours[i], readiness: hist.readiness[i], responses: hist.responses[i], cc: hist.cc[i],
       cost: hist.lostHours[i] * 45 + hist.failed[i] * 350 + hist.accessFail[i] * 120,
     });
   }
 
+
+  /* ---- Guardroom booking model ----
+   * Subcontractors book their own operatives and vehicles with the guardroom.
+   * Reds10 only counts a booking as confirmed when there is proof: the guardroom
+   * booking email with Reds10 CC'd (mandatory), or a logged confirmation call. */
+  const accessMap = { 'Not submitted': 'Not booked', 'Awaiting confirmation': 'Booked' };
+  const noProof = ['Tomasz Nowak', 'Callum Reid', 'Connor Blake', 'Nathan Price', 'Imran Shah', 'Luke Adeyemi', 'Gemma Platt'];
+  const byCall = ['Andrew Kemp', 'Stuart Lowe', 'Gary Fenwick', 'Shane Doyle'];
+  personnel.forEach(p => {
+    p.access = accessMap[p.access] || p.access;
+    p.proof = null;
+    if (['Booked', 'Approved', 'Expired'].includes(p.access) && !noProof.includes(p.name)) {
+      const when = U.add(p.firstDay < d(-10) ? p.firstDay : p.firstDay, -4);
+      p.proof = byCall.includes(p.name)
+        ? { method: 'Phone call', date: when, ref: 'Call – ' + (subcontractors.find(s => s.id === p.subId) || {}).contact, note: '' }
+        : { method: 'CC email', date: when, ref: 'CC from ' + (subcontractors.find(s => s.id === p.subId) || {}).email, note: '' };
+    }
+    p.chases = 0;
+  });
+  personnel.find(p => p.name === 'Jordan Hayes').access = 'Booked';
+  personnel.find(p => p.name === 'Mohammed Akhtar').access = 'Booked';
+  deliveries.forEach(x => {
+    if (x.guardroom === 'Requested') x.guardroom = 'Booked';
+    x.proof = null;
+    x.chases = 0;
+    if (x.guardroom === 'Booked' && !['DEL-002', 'DEL-005'].includes(x.id)) {
+      x.proof = x.id === 'DEL-004'
+        ? { method: 'Phone call', date: d(-6), ref: 'Call – Priya Natarajan', note: 'Guardroom ref quoted on call' }
+        : { method: 'CC email', date: U.add(x.date, -3) < d(0) ? U.add(x.date, -3) : d(-1), ref: 'CC from ' + x.supplier, note: '' };
+    }
+    if (['Awaiting confirmation', 'Confirmed'].includes(x.status) && x.guardroom === 'Booked' && !x.proof) x.status = 'Awaiting confirmation';
+  });
+
+  const pidOf = n => personnel.find(p => p.name === n).id;
+  const ccInbox = [
+    { id: 'CC-001', subId: 'S01', from: 'bookings@panelform.example', fromName: 'Panelform Systems (supplier to Apteriors)', date: d(0), time: '08:12', subject: `Vehicle booking – GN70 PFS – ${U.fmt(m(0))} 08:30 – HMS Collingwood accommodation project`, body: `To: Guardroom vehicle bookings (fictional)\nCc: ${'guardroom-cc@reds10-logistics.example'}\n\nPlease book the following vehicle:\n\nDate: ${U.fmtLong(m(0))}\nArrival: 08:30\nVehicle: Rigid 18t, registration GN70 PFS\nDriver: details submitted via the approved process\nDestination: Reds10 contractor compound – Laydown Area B\nLoad: partition panels for Apteriors\n\nRegards,\nPanelform Transport`, matches: [{ kind: 'delivery', id: 'DEL-002' }], processed: false },
+    { id: 'CC-002', subId: 'S05', from: 'tom@havenoffice.example', fromName: 'Tom Ellery – Haven Office Interiors', date: d(0), time: '09:40', subject: `Personnel booking – J. Morrow, D. Shaw – from ${U.fmt(m(3))}`, body: `To: Guardroom pass office (fictional)\nCc: guardroom-cc@reds10-logistics.example\n\nPlease find booking for two operatives attending from ${U.fmtLong(m(3))}:\n\n1. Jake Morrow – furniture installer\n2. Dylan Shaw – furniture installer\n\nIdentification has been submitted through the approved process.\n\nThanks,\nTom`, matches: [{ kind: 'person', id: pidOf('Jake Morrow') }, { kind: 'person', id: pidOf('Dylan Shaw') }], processed: false },
+    { id: 'CC-003', subId: 'S11', from: 'c.barnes@vertexceilings.example', fromName: 'Chloe Barnes – Vertex Ceilings', date: d(-1), time: '16:05', subject: `Guardroom booking – Vertex Ceilings – 3 operatives from ${U.fmt(m(4))}`, body: `To: Guardroom pass office (fictional)\nCc: guardroom-cc@reds10-logistics.example\n\nBooking request for:\n• Freya Collins\n• Harry Bishop\n• Nathan Price\n\nStarting ${U.fmtLong(m(4))}, Block A Level 3.\n\nKind regards,\nChloe`, matches: [{ kind: 'person', id: pidOf('Freya Collins') }, { kind: 'person', id: pidOf('Harry Bishop') }, { kind: 'person', id: pidOf('Nathan Price') }], processed: false },
+    { id: 'CC-004', subId: 'S02', from: 'transport@northgateflooring.example', fromName: 'Northgate Flooring Supplies – transport', date: d(0), time: '10:22', subject: 'Delivery booking – NF70 KRT', body: `To: Guardroom vehicle bookings (fictional)\nCc: guardroom-cc@reds10-logistics.example\n\nVehicle NF70 KRT (rigid 18t) booked for carpet delivery, ${U.fmtLong(m(1))} 08:45.\n\nNorthgate Transport`, matches: [], hint: 'Delivery DEL-003 (Carpet tile delivery, ' + U.fmt(m(1)) + ' 08:45) has registration "TBC" – check and match manually.', processed: false },
+  ];
+  const calls = [
+    { id: 'CL-001', subId: 'S04', date: d(-6), caller: 'Priya Natarajan', items: [{ kind: 'delivery', id: 'DEL-004' }], ref: 'Guardroom ref quoted', note: 'Confirmed AHU vehicle booked with guardroom for ' + U.fmt(m(1)) + ' 09:00.' },
+    { id: 'CL-002', subId: 'S07', date: d(-3), caller: 'Gary Fenwick', items: personnel.filter(p => p.subId === 'S07').slice(0, 2).map(p => ({ kind: 'person', id: p.id })), ref: '', note: 'Confirmed decorators booked in.' },
+  ];
+
   return {
     version: DATA_VERSION, seededOn: T, clockOffset: 0,
-    settings: { responseDays: 2, reminderIntervalDays: 1, escalateAfter: 2, bookingDeadlineHours: 48, accessLeadDays: 5, inductionLeadDays: 2, labourRate: 45, failedDeliveryCost: 350, managerName: 'Alex Morgan', autoReminders: false },
+    settings: { responseDays: 2, reminderIntervalDays: 1, escalateAfter: 2, bookingDeadlineHours: 48, accessLeadDays: 5, inductionLeadDays: 2, labourRate: 45, failedDeliveryCost: 350, managerName: 'Alex Morgan', autoReminders: false, ccAddress: 'guardroom-cc@reds10-logistics.example', logisticsPhone: '023 9200 0100', chaseDays: 7 },
     programme: { source: 'Demonstration programme (preloaded)', windowStart: d(W0), loadedOn: T },
     subcontractors, activities, personnel, deliveries, areas, equipment, skips, banksmen, labour, housekeeping,
-    emails, inbox, comms, actions, weeks, analysis: null, chat: [],
+    emails, inbox, comms, actions, weeks, ccInbox, calls, analysis: null, chat: [],
   };
 }
