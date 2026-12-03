@@ -295,15 +295,15 @@ function seed() {
     ['d', 'Air handling units', 'Rigid 26t HIAB · WX21 MMS', 'MM', 2, '09:00', 'call'],
     ['p', 'Andrew Kemp', 'Pipefitter', 'MM', 2, '07:30', 'call'],
     ['d', 'Carpet tiles', 'Rigid 18t · NF70 KRT', 'SF', 2, '08:45', ''],
-    ['p', 'Jordan Hayes', 'Electrician', 'BE', 3, '07:30', ''],
+    ['p', 'Jordan Hayes', 'Electrician', 'BE', 3, '07:30', 'cc'],
     ['p', 'Mohammed Akhtar', 'Electrician', 'BE', 3, '07:30', 'cc'],
-    ['p', 'Connor Blake', 'Electrician’s mate', 'BE', 3, '07:30', ''],
+    ['p', 'Connor Blake', 'Electrician’s mate', 'BE', 3, '07:30', 'call'],
     ['p', 'Jake Morrow', 'Furniture installer', 'HO', 4, '07:30', 'cc'],
     ['p', 'Dylan Shaw', 'Furniture installer', 'HO', 4, '07:30', 'cc'],
     ['d', 'Bedroom furniture', 'Articulated 16.5m · reg TBC', 'HO', 4, '07:00', ''],
     ['p', 'Freya Collins', 'Ceiling fixer', 'VC', 5, '07:30', 'cc'],
     ['p', 'Harry Bishop', 'Ceiling fixer', 'VC', 5, '07:30', 'cc'],
-    ['p', 'Nathan Price', 'Ceiling fixer', 'VC', 5, '07:30', ''],
+    ['p', 'Nathan Price', 'Ceiling fixer', 'VC', 5, '07:30', 'cc'],
     ['d', 'Ceiling grid', 'Rigid 7.5t · YK19 VTX', 'VC', 5, '14:00', ''],
     ['p', 'Gemma Platt', 'Decorator', 'CD', 6, '07:30', 'call'],
     ['p', 'Shane Doyle', 'Decorator', 'CD', 6, '07:30', 'call'],
@@ -346,12 +346,12 @@ function seed() {
     items.push({ id: 'I' + (++n), kind: 'routine', name: 'Welfare supplies – toiletries & cleaning', detail: 'Van 3.5t · reg TBC', co: 'WS', date: thu, time: '10:00', booked: null, chased: null });
   }
   items.push({ id: 'I' + (++n), kind: 'routine', name: 'Skip collection – plasterboard waste', detail: 'Skip lorry · reg TBC', co: 'GW', date: workday(8), time: '13:00', booked: null, chased: null });
-  return { v: 5, seeded: TODAY, items };
+  return { v: 6, seeded: TODAY, items };
 }
 const KEY = 'reds10-guardroom-simple';
 let S = null, range = 7, type = 'all';
 try { S = JSON.parse(localStorage.getItem(KEY)); } catch (e) { S = null; }
-if (!S || S.v !== 5 || !Array.isArray(S.items) || S.seeded !== TODAY && diff(S.seeded || TODAY, TODAY) > 6) S = seed();
+if (!S || S.v !== 6 || !Array.isArray(S.items) || S.seeded !== TODAY && diff(S.seeded || TODAY, TODAY) > 6) S = seed();
 try { range = +localStorage.getItem(KEY + '-range') === 28 ? 28 : 7; } catch (e) { range = 7; }
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); localStorage.setItem(KEY + '-range', String(range)); } catch (e) { /* storage unavailable */ } };
 
