@@ -191,7 +191,6 @@ label.f input, label.f select { display: block; width: 100%; margin-top: 4px; pa
   </div>
   <div class="toolbar" id="toolbar">
     <div class="tb-grp"><span class="tb-l">Add</span><button class="btn" data-act="add" data-kind="delivery">+ Delivery</button><button class="btn" data-act="add" data-kind="person">+ Personnel</button><button class="btn" data-act="add" data-kind="routine">+ Reds10 order</button></div>
-    <div class="tb-grp"><span class="tb-l">Send</span><button class="btn outline" data-act="chaseall" id="tb-chase">Chase emails</button><button class="btn outline" data-act="bookall" id="tb-book">Book Reds10 orders</button></div>
   </div>
   <div class="rule"><b>Book at least 24 hours in advance</b> – with Reds10 CC’d or a call to confirm.</div>
   <div class="types" id="types"></div>
@@ -360,9 +359,6 @@ function render() {
   const window_ = S.items.filter(x => x.date >= TODAY && x.date <= end);
   const chip = (key, label) => { const n = window_.filter(x => (key === 'all' || x.kind === key) && !x.booked).length; return `<button class="${type === key ? 'on' : ''}" data-type="${key}">${label}${n ? `<span class="tc">${n}</span>` : ''}</button>`; };
   document.getElementById('types').innerHTML = chip('all', 'All') + chip('person', svg('person') + 'Personnel') + chip('delivery', svg('delivery') + 'Deliveries') + chip('routine', svg('routine') + 'Reds10 orders');
-  const nc = chaseCos().filter(id => openFor(id).some(i => i.chased !== TODAY)).length, no = openOrders().length;
-  document.getElementById('tb-chase').innerHTML = svg('mail') + 'Chase emails' + (nc ? `<span class="tb-n">${nc}</span>` : '');
-  document.getElementById('tb-book').innerHTML = svg('routine') + 'Book Reds10 orders' + (no ? `<span class="tb-n">${no}</span>` : '');
   const inRange = window_.filter(x => type === 'all' || x.kind === type).sort((a, b) => (a.date + a.time).localeCompare(b.date + b.time) || a.name.localeCompare(b.name));
   const bad = inRange.filter(x => !x.booked), ok = inRange.filter(x => x.booked);
   document.getElementById('today').textContent = fmt(TODAY);
