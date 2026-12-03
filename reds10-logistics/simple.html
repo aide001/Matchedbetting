@@ -36,6 +36,18 @@ button { font: inherit; cursor: pointer; }
 .mark { width: 30px; height: 30px; background: #D6102D; clip-path: polygon(0 0, 100% 0, 100% 70%, 70% 100%, 0 100%); flex: none; }
 .bn { font: 800 26px/1 "Barlow Condensed", Barlow, sans-serif; letter-spacing: -.01em; }
 .bl { font: 600 13px/1 Barlow, sans-serif; text-transform: uppercase; letter-spacing: .18em; color: #6B737D; padding-left: 10px; border-left: 1px solid #D5D9DF; }
+.user { display: flex; align-items: center; gap: 10px; padding-left: 14px; margin-left: 4px; border-left: 1px solid #D5D9DF; font-size: 13.5px; color: #4A525C; }
+.user b { color: #1E2227; }
+.av { width: 30px; height: 30px; border-radius: 50%; background: #1E2227; color: #fff; display: grid; place-items: center; font-weight: 700; font-size: 14px; flex: none; }
+.signout { border: 1px solid #D5D9DF; background: #fff; color: #1E2227; border-radius: 8px; padding: 5px 10px; font: 600 12.5px Barlow, sans-serif; cursor: pointer; }
+.signout:hover { border-color: #1E2227; }
+.so-wrap { position: fixed; inset: 0; z-index: 30; background: #1E2227; display: grid; place-items: center; padding: 16px; }
+.so-card { background: #fff; color: #1E2227; border-radius: 14px; padding: 28px 24px; width: 100%; max-width: 380px; text-align: center; border-top: 8px solid #D6102D; }
+.so-card h2 { font: 800 28px/1.1 "Barlow Condensed", Barlow, sans-serif; margin: 10px 0 6px; }
+.so-card p { color: #5B636D; margin: 0 0 18px; font-size: 14px; }
+.so-card .mark { display: block; width: 40px; height: 40px; margin: 0 auto; }
+.so-card .btn { width: 100%; padding: 11px; font-size: 15px; justify-content: center; }
+@media (max-width: 560px) { .lia, .concept { display: none; } .user { margin-left: auto; padding-left: 0; border-left: 0; } }
 .concept { margin-left: auto; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .1em; color: #D6102D; border: 1.5px solid #D6102D; border-radius: 4px; padding: 3px 8px; }
 .hero { background: linear-gradient(112deg, #1E2227 0 64%, #D6102D 64% 66.5%, #2A2F35 66.5%); color: #fff; }
 .hero-in { max-width: 1100px; margin: 0 auto; padding: 30px 16px 74px; display: flex; align-items: flex-end; gap: 16px; flex-wrap: wrap; }
@@ -211,7 +223,7 @@ label.f input, label.f select { display: block; width: 100%; margin-top: 4px; pa
 <body>
 
 <div class="banner"><b>CONCEPT PROTOTYPE</b>Unofficial · fictional data · no emails are sent · supports, does not replace, MOD access procedures</div>
-<div class="topbar"><div class="tb-in"><div class="brand"><span class="mark" aria-hidden="true"></span><span class="bn">Logistics</span></div><span class="concept">Unofficial concept</span></div></div>
+<div class="topbar"><div class="tb-in"><div class="brand"><span class="mark" aria-hidden="true"></span><span class="bn">Logistics</span></div><span class="concept">Unofficial concept</span><div class="user"><span class="av" aria-hidden="true">A</span><span class="who-l"><span class="lia">Logged in as </span><b>Adrian</b></span><button class="signout" data-act="signout">Sign out</button></div></div></div>
 <section class="hero"><div class="hero-in">
   <div><div class="eyebrow">Harbour Point accommodation (fictional) · <span id="today"></span></div><h1>Guardroom bookings</h1><p>All personnel and deliveries must be arranged with the guardroom at least 24 hours prior to arrival.</p></div>
   <div class="seg" role="tablist"><button data-range="7">Next 7 days</button><button data-range="28">Next 4 weeks</button></div>
@@ -268,7 +280,7 @@ const svg = k => `<svg viewBox="0 0 24 24" aria-hidden="true">${SVG[k]}</svg>`;
 const KINDS = { person: { label: 'Personnel' }, delivery: { label: 'Delivery' }, routine: { label: 'Our order' } };
 const GUARDROOM = 'guardroom-bookings@site.example';
 const REDS10_CC = 'logistics@logistics-demo.example';
-const REDS10_STAFF = 'Alex Reid';
+const REDS10_STAFF = 'Adrian';
 function ccEmail(x, on) {
   const c = co(x.co), person = x.kind === 'person';
   return { from: `${c.contact} <${c.email}>`, to: `Guardroom bookings <${GUARDROOM}>`, cc: `Site Logistics <${REDS10_CC}>`, at: `${fmt(on)} 14:12`,
@@ -346,12 +358,12 @@ function seed() {
     items.push({ id: 'I' + (++n), kind: 'routine', name: 'Welfare supplies – toiletries & cleaning', detail: 'Van 3.5t · reg TBC', co: 'WS', date: thu, time: '10:00', booked: null, chased: null });
   }
   items.push({ id: 'I' + (++n), kind: 'routine', name: 'Skip collection – plasterboard waste', detail: 'Skip lorry · reg TBC', co: 'GW', date: workday(8), time: '13:00', booked: null, chased: null });
-  return { v: 6, seeded: TODAY, items };
+  return { v: 7, seeded: TODAY, items };
 }
 const KEY = 'reds10-guardroom-simple';
 let S = null, range = 7, type = 'all';
 try { S = JSON.parse(localStorage.getItem(KEY)); } catch (e) { S = null; }
-if (!S || S.v !== 6 || !Array.isArray(S.items) || S.seeded !== TODAY && diff(S.seeded || TODAY, TODAY) > 6) S = seed();
+if (!S || S.v !== 7 || !Array.isArray(S.items) || S.seeded !== TODAY && diff(S.seeded || TODAY, TODAY) > 6) S = seed();
 try { range = +localStorage.getItem(KEY + '-range') === 28 ? 28 : 7; } catch (e) { range = 7; }
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); localStorage.setItem(KEY + '-range', String(range)); } catch (e) { /* storage unavailable */ } };
 
@@ -495,7 +507,7 @@ function ccForm(id) {
 }
 function callForm(id) {
   const x = find(id), c = co(x.co), now = new Date();
-  let me = REDS10_STAFF; try { me = localStorage.getItem(KEY + '-me') || me; } catch (e) { /* ignore */ }
+  const me = REDS10_STAFF;
   modal(`<h3>Log phone call</h3><div class="sub">${esc(x.name)} · ${esc(c.name)} · ${esc(fmt(x.date))}</div><form id="callf" data-id="${id}">
     <label class="f">Who did you speak to? (${esc(c.name)})<input name="spokeTo" required value="${esc(c.contact)}" placeholder="Name of the person who called"></label>
     <label class="f">Their phone number<input name="phone" value="${esc(c.phone)}"></label>
@@ -561,6 +573,8 @@ document.addEventListener('click', e => {
   if (a === 'ccform') return ccForm(id);
   if (a === 'callform') return callForm(id);
   if (a === 'proof') return proof(id);
+  if (a === 'signout') { close(); const w = document.createElement('div'); w.className = 'so-wrap'; w.id = 'signedout'; w.innerHTML = `<div class="so-card" role="dialog" aria-modal="true"><span class="mark" aria-hidden="true"></span><h2>You’ve signed out</h2><p>Demo only – no real accounts or passwords are used.</p><button class="btn red" data-act="signin">Sign in as Adrian</button></div>`; document.body.appendChild(w); return; }
+  if (a === 'signin') { const w = document.getElementById('signedout'); if (w) w.remove(); toast('Signed in as Adrian'); return; }
   if (a === 'viewchase') return viewChase(id);
   if (a === 'mailapp') return;
   if (a === 'add') return addForm(el.dataset.kind ? { kind: el.dataset.kind } : {});
