@@ -1,0 +1,307 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Guardroom Bookings</title>
+<style>
+:root {
+  --bg: #F4F5F7; --card: #FFFFFF; --ink: #16191D; --muted: #636B75; --line: #E3E6EA;
+  --red: #D6102D; --red-bg: #FDECEE; --green: #13824A; --green-bg: #E7F5EE; --amber: #A85A00; --amber-bg: #FFF4E0;
+  --char: #1E2227; --shadow: 0 1px 2px rgba(16,24,40,.06), 0 1px 3px rgba(16,24,40,.08);
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #111418; --card: #1A1E23; --ink: #ECEEF1; --muted: #9AA3AD; --line: #2C3238;
+    --red: #FF4D63; --red-bg: #3A1A20; --green: #3CC27F; --green-bg: #15301F; --amber: #F0A43A; --amber-bg: #3A2A12;
+    --char: #0B0D10; --shadow: none;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #111418; --card: #1A1E23; --ink: #ECEEF1; --muted: #9AA3AD; --line: #2C3238;
+  --red: #FF4D63; --red-bg: #3A1A20; --green: #3CC27F; --green-bg: #15301F; --amber: #F0A43A; --amber-bg: #3A2A12;
+  --char: #0B0D10; --shadow: none;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 15px/1.45 -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Roboto, Arial, sans-serif; }
+button { font: inherit; cursor: pointer; }
+.banner { background: var(--char); color: #C9CED4; font-size: 12px; text-align: center; padding: 6px 16px; }
+.banner b { color: #fff; background: #D6102D; padding: 1px 6px; border-radius: 4px; margin-right: 6px; font-size: 11px; letter-spacing: .03em; }
+.wrap { max-width: 1100px; margin: 0 auto; padding: 20px 16px 40px; }
+header { display: flex; align-items: center; gap: 12px; margin-bottom: 18px; flex-wrap: wrap; }
+.logo { width: 40px; height: 40px; border-radius: 10px; background: #D6102D; color: #fff; display: grid; place-items: center; font-weight: 800; font-size: 20px; flex: none; }
+h1 { font-size: 22px; margin: 0; line-height: 1.2; }
+.sub { color: var(--muted); font-size: 13px; }
+.spacer { flex: 1; }
+.seg { display: inline-flex; background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 3px; box-shadow: var(--shadow); }
+.seg button { border: 0; background: none; color: var(--muted); padding: 8px 16px; border-radius: 7px; font-weight: 600; }
+.seg button.on { background: var(--ink); color: var(--card); }
+.stats { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 14px; }
+.stat { background: var(--card); border-radius: 14px; padding: 16px 18px; box-shadow: var(--shadow); border: 1px solid var(--line); border-top: 5px solid; }
+.stat.ok { border-top-color: var(--green); } .stat.bad { border-top-color: var(--red); }
+.stat .n { font-size: 40px; font-weight: 800; line-height: 1.1; }
+.stat.ok .n { color: var(--green); } .stat.bad .n { color: var(--red); }
+.stat .l { font-weight: 700; } .stat .s { color: var(--muted); font-size: 13px; }
+.rule { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 10px 14px; font-size: 13.5px; color: var(--muted); margin-bottom: 18px; }
+.rule b { color: var(--ink); }
+.cols { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; align-items: start; }
+.col { background: var(--card); border-radius: 14px; border: 1px solid var(--line); box-shadow: var(--shadow); overflow: hidden; }
+.col-h { display: flex; align-items: center; gap: 8px; padding: 14px 16px; border-bottom: 1px solid var(--line); }
+.col-h h2 { font-size: 16px; margin: 0; }
+.count { font-weight: 800; border-radius: 99px; padding: 1px 9px; font-size: 13px; }
+.bad .count { background: var(--red-bg); color: var(--red); } .ok .count { background: var(--green-bg); color: var(--green); }
+.grp { padding: 8px 16px 4px; font-size: 11.5px; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); background: var(--bg); border-bottom: 1px solid var(--line); }
+.item { display: flex; align-items: center; gap: 12px; padding: 11px 16px; border-bottom: 1px solid var(--line); }
+.item:last-child { border-bottom: 0; }
+.date { width: 46px; flex: none; text-align: center; font-size: 11px; color: var(--muted); line-height: 1.15; }
+.date b { display: block; font-size: 17px; color: var(--ink); }
+.date.soon b { color: var(--red); }
+.main { flex: 1; min-width: 0; }
+.nm { font-weight: 650; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.dt { color: var(--muted); font-size: 12.5px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tag { display: inline-block; font-size: 11.5px; font-weight: 600; padding: 1px 7px; border-radius: 99px; margin-top: 3px; }
+.tag.g { background: var(--green-bg); color: var(--green); } .tag.a { background: var(--amber-bg); color: var(--amber); }
+.acts { display: flex; gap: 6px; flex: none; }
+.btn { border: 1px solid var(--line); background: var(--card); color: var(--ink); border-radius: 8px; padding: 6px 11px; font-weight: 600; font-size: 13px; }
+.btn:hover { border-color: var(--muted); }
+.btn.red { background: #D6102D; border-color: #D6102D; color: #fff; }
+.btn.green { background: var(--green); border-color: var(--green); color: #fff; }
+.link { border: 0; background: none; color: var(--muted); font-size: 12px; text-decoration: underline; padding: 0; }
+.empty { padding: 26px 16px; text-align: center; color: var(--muted); }
+.foot { display: flex; gap: 10px; justify-content: space-between; align-items: center; margin-top: 18px; flex-wrap: wrap; color: var(--muted); font-size: 12px; }
+.modal-bg { position: fixed; inset: 0; background: rgba(10,12,15,.55); display: grid; place-items: center; padding: 16px; z-index: 10; }
+.modal { background: var(--card); color: var(--ink); border-radius: 14px; width: 100%; max-width: 520px; max-height: 90vh; overflow: auto; padding: 20px; }
+.modal h3 { margin: 0 0 4px; font-size: 18px; }
+.modal pre { white-space: pre-wrap; font-family: inherit; font-size: 13px; line-height: 1.5; background: var(--bg); border: 1px solid var(--line); border-radius: 10px; padding: 12px; margin: 12px 0; }
+.choices { display: grid; gap: 10px; margin: 16px 0 6px; }
+.choice { text-align: left; border: 1px solid var(--line); background: var(--bg); color: var(--ink); border-radius: 10px; padding: 12px 14px; }
+.choice b { display: block; font-size: 15px; }
+.choice span { color: var(--muted); font-size: 13px; }
+.choice:hover { border-color: var(--green); }
+.mrow { display: flex; gap: 8px; justify-content: flex-end; margin-top: 14px; flex-wrap: wrap; }
+label.f { display: block; font-size: 13px; font-weight: 600; margin-top: 10px; }
+label.f input, label.f select { display: block; width: 100%; margin-top: 4px; padding: 8px 10px; border: 1px solid var(--line); border-radius: 8px; background: var(--bg); color: var(--ink); font: inherit; }
+.toast { position: fixed; bottom: 18px; left: 50%; transform: translateX(-50%); background: var(--char); color: #fff; padding: 10px 16px; border-radius: 10px; font-size: 14px; z-index: 20; max-width: calc(100% - 32px); }
+@media (max-width: 760px) {
+  .cols { grid-template-columns: 1fr; }
+  .stat .n { font-size: 32px; }
+  .item { flex-wrap: wrap; }
+  .acts { width: 100%; padding-left: 58px; }
+  .seg button { padding: 8px 12px; }
+}
+</style>
+</head>
+<body>
+
+<div class="banner"><b>CONCEPT PROTOTYPE</b>Unofficial · fictional data · no emails are sent · supports, does not replace, MOD access procedures</div>
+<div class="wrap">
+  <header>
+    <div class="logo">R</div>
+    <div><h1>Guardroom bookings</h1><div class="sub">HMS Collingwood accommodation project (fictional) · <span id="today"></span></div></div>
+    <div class="spacer"></div>
+    <div class="seg" role="tablist"><button data-range="7">Next 7 days</button><button data-range="28">Next 4 weeks</button></div>
+  </header>
+  <div class="stats">
+    <div class="stat ok"><div class="n" id="n-ok">0</div><div class="l">Booked in</div><div class="s">Confirmed by CC’d email or call</div></div>
+    <div class="stat bad"><div class="n" id="n-bad">0</div><div class="l">Not booked in – chase</div><div class="s" id="s-bad"></div></div>
+  </div>
+  <div class="rule"><b>Rule:</b> subcontractors must <b>CC Reds10</b> on every guardroom booking email (or phone us if they booked by phone). No CC or call = <b>not booked in</b>.</div>
+  <div class="cols">
+    <section class="col bad"><div class="col-h"><h2>Not booked in – chase</h2><span class="count" id="c-bad">0</span></div><div id="list-bad"></div></section>
+    <section class="col ok"><div class="col-h"><h2>Booked in</h2><span class="count" id="c-ok">0</span></div><div id="list-ok"></div></section>
+  </div>
+  <div class="foot"><button class="btn" data-act="add">+ Add person or delivery</button><button class="link" data-act="reset">Reset demo data</button></div>
+</div>
+<div id="modal"></div>
+
+<script>
+'use strict';
+/* ---------- dates ---------- */
+const iso = d => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+const parse = s => { const [y, m, d] = s.split('-').map(Number); return new Date(y, m - 1, d); };
+const addDays = (s, n) => { const d = parse(s); d.setDate(d.getDate() + n); return iso(d); };
+const TODAY = iso(new Date());
+const DAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+const fmt = s => { const d = parse(s); return `${DAYS[d.getDay()]} ${d.getDate()} ${MONTHS[d.getMonth()]}`; };
+const diff = (a, b) => Math.round((parse(b) - parse(a)) / 864e5);
+const monday = s => { const d = parse(s); const k = (d.getDay() + 6) % 7; return addDays(s, -k); };
+const workday = n => { let s = TODAY, c = 0; for (;;) { const w = parse(s).getDay(); if (w && w < 6) { if (c === n) return s; c++; } s = addDays(s, 1); } };
+const esc = v => String(v == null ? '' : v).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+/* ---------- demo data (fictional) ---------- */
+const COMPANIES = [
+  { id: 'AP', name: 'Apteriors', contact: 'Sam Carter', phone: '07700 900101', email: 's.carter@apteriors.example' },
+  { id: 'SF', name: 'Solent Floorcraft', contact: 'Karen Whitlock', phone: '07700 900102', email: 'karen@solentfloorcraft.example' },
+  { id: 'BE', name: 'Brightline Electrical', contact: 'Dev Patel', phone: '07700 900103', email: 'dev@brightline.example' },
+  { id: 'MM', name: 'Meridian Mechanical', contact: 'Priya Natarajan', phone: '07700 900104', email: 'priya@meridianmech.example' },
+  { id: 'HO', name: 'Haven Office Interiors', contact: 'Tom Ellery', phone: '07700 900105', email: 'tom@havenoffice.example' },
+  { id: 'CD', name: 'Coastline Decorators', contact: 'Gary Fenwick', phone: '07700 900106', email: 'gary@coastlinedec.example' },
+  { id: 'PC', name: 'Portsdown Civils', contact: 'Lee Barratt', phone: '07700 900107', email: 'l.barratt@portsdowncivils.example' },
+  { id: 'VC', name: 'Vertex Ceilings', contact: 'Chloe Barnes', phone: '07700 900108', email: 'c.barnes@vertexceilings.example' },
+];
+const co = id => COMPANIES.find(c => c.id === id) || { name: id, contact: '', phone: '', email: '' };
+function seed() {
+  // [kind, name, detail, company, working-day offset, time, booked: 'cc' | 'call' | '']
+  const rows = [
+    ['p', 'Adam Novak', 'Groundworker', 'PC', 0, '07:30', ''],
+    ['d', 'Drainage pipes', 'Rigid 18t · reg TBC', 'PC', 0, '10:00', ''],
+    ['p', 'Ryan Hughes', 'Groundworker', 'PC', 0, '07:30', 'cc'],
+    ['d', 'Partition panels', 'Rigid 18t · GN70 PFS', 'AP', 1, '08:30', 'cc'],
+    ['p', 'Tomasz Nowak', 'Dryliner', 'AP', 1, '07:30', ''],
+    ['p', 'Callum Reid', 'Dryliner', 'AP', 1, '07:30', ''],
+    ['p', 'Mark Ellis', 'Dryliner', 'AP', 1, '07:30', 'cc'],
+    ['d', 'Air handling units', 'Rigid 26t HIAB · WX21 MMS', 'MM', 2, '09:00', 'call'],
+    ['p', 'Andrew Kemp', 'Pipefitter', 'MM', 2, '07:30', 'call'],
+    ['d', 'Carpet tiles', 'Rigid 18t · NF70 KRT', 'SF', 2, '08:45', ''],
+    ['p', 'Jordan Hayes', 'Electrician', 'BE', 3, '07:30', ''],
+    ['p', 'Mohammed Akhtar', 'Electrician', 'BE', 3, '07:30', 'cc'],
+    ['p', 'Connor Blake', 'Electrician’s mate', 'BE', 3, '07:30', ''],
+    ['p', 'Jake Morrow', 'Furniture installer', 'HO', 4, '07:30', 'cc'],
+    ['p', 'Dylan Shaw', 'Furniture installer', 'HO', 4, '07:30', 'cc'],
+    ['d', 'Bedroom furniture', 'Articulated 16.5m · reg TBC', 'HO', 4, '07:00', ''],
+    ['p', 'Freya Collins', 'Ceiling fixer', 'VC', 5, '07:30', 'cc'],
+    ['p', 'Harry Bishop', 'Ceiling fixer', 'VC', 5, '07:30', 'cc'],
+    ['p', 'Nathan Price', 'Ceiling fixer', 'VC', 5, '07:30', ''],
+    ['d', 'Ceiling grid', 'Rigid 7.5t · YK19 VTX', 'VC', 5, '14:00', ''],
+    ['p', 'Gemma Platt', 'Decorator', 'CD', 6, '07:30', 'call'],
+    ['p', 'Shane Doyle', 'Decorator', 'CD', 6, '07:30', 'call'],
+    ['p', 'Imran Shah', 'Floor layer', 'SF', 7, '07:30', ''],
+    ['p', 'Luke Adeyemi', 'Floor layer', 'SF', 7, '07:30', ''],
+    ['d', 'Vinyl flooring', 'Van 3.5t · reg TBC', 'SF', 8, '09:30', ''],
+    ['p', 'Owen Marsh', 'Electrician', 'BE', 9, '07:30', 'cc'],
+    ['d', 'Cable drums', 'Rigid 7.5t · BL22 ECT', 'BE', 10, '10:30', 'cc'],
+    ['p', 'Stuart Lowe', 'Ductwork fitter', 'MM', 11, '07:30', ''],
+    ['p', 'Ben Archer', 'Ductwork fitter', 'MM', 11, '07:30', ''],
+    ['d', 'Ductwork', 'Rigid 18t · reg TBC', 'MM', 12, '08:00', ''],
+    ['p', 'Kieran Doyle', 'Dryliner', 'AP', 13, '07:30', ''],
+    ['d', 'Plasterboard', 'Rigid 26t HIAB · reg TBC', 'AP', 14, '08:00', ''],
+    ['p', 'Ella Thompson', 'Decorator', 'CD', 15, '07:30', ''],
+    ['p', 'Sophie Grant', 'Furniture installer', 'HO', 16, '07:30', ''],
+    ['d', 'Wardrobes', 'Rigid 18t · reg TBC', 'HO', 17, '09:00', ''],
+    ['p', 'Paul Fisher', 'Groundworker', 'PC', 18, '07:30', ''],
+    ['d', 'Kerbs and paving', 'Tipper 26t · reg TBC', 'PC', 19, '08:30', ''],
+  ];
+  return {
+    v: 1, seeded: TODAY,
+    items: rows.map((r, i) => ({
+      id: 'I' + (i + 1), kind: r[0] === 'p' ? 'person' : 'delivery', name: r[1], detail: r[2], co: r[3], date: workday(r[4]), time: r[5],
+      booked: r[6] ? { how: r[6] === 'cc' ? 'CC email' : 'Phone call', on: addDays(TODAY, -(1 + (i % 3))) } : null,
+      chased: !r[6] && i % 5 === 0 ? addDays(TODAY, -1) : null,
+    })),
+  };
+}
+const KEY = 'reds10-guardroom-simple';
+let S = null, range = 7;
+try { S = JSON.parse(localStorage.getItem(KEY)); } catch (e) { S = null; }
+if (!S || S.v !== 1 || !Array.isArray(S.items) || S.seeded !== TODAY && diff(S.seeded || TODAY, TODAY) > 6) S = seed();
+try { range = +localStorage.getItem(KEY + '-range') === 28 ? 28 : 7; } catch (e) { range = 7; }
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); localStorage.setItem(KEY + '-range', String(range)); } catch (e) { /* storage unavailable */ } };
+
+/* ---------- render ---------- */
+function itemRow(x) {
+  const d = parse(x.date), days = diff(TODAY, x.date), c = co(x.co);
+  const when = days === 0 ? 'Today' : days === 1 ? 'Tmrw' : DAYS[d.getDay()];
+  const icon = x.kind === 'person' ? '👷' : '🚚';
+  const tag = x.booked
+    ? `<span class="tag g">${x.booked.how === 'CC email' ? '✉ CC’d' : '☎ Called'} ${esc(fmt(x.booked.on))}</span>`
+    : x.chased ? `<span class="tag a">Chased ${x.chased === TODAY ? 'today' : esc(fmt(x.chased))}</span>` : '';
+  const acts = x.booked
+    ? `<button class="link" data-act="undo" data-id="${x.id}">Undo</button>`
+    : `<button class="btn red" data-act="chase" data-id="${x.id}">Chase</button><button class="btn green" data-act="book" data-id="${x.id}">✓ Booked</button>`;
+  return `<div class="item"><div class="date ${!x.booked && days <= 1 ? 'soon' : ''}">${when}<b>${d.getDate()}</b>${MONTHS[d.getMonth()]}</div>
+    <div class="main"><div class="nm">${icon} ${esc(x.name)}</div><div class="dt">${esc(c.name)} · ${esc(x.detail)}${x.kind === 'delivery' ? ' · ' + esc(x.time) : ''}</div>${tag}</div>
+    <div class="acts">${acts}</div></div>`;
+}
+function grouped(list) {
+  let out = '', last = '';
+  list.forEach(x => {
+    let key, label;
+    if (range === 7) { key = x.date; const n = diff(TODAY, x.date); label = n === 0 ? 'Today' : n === 1 ? 'Tomorrow' : fmt(x.date); }
+    else { key = monday(x.date); const w = diff(monday(TODAY), key) / 7; label = w === 0 ? 'This week' : w === 1 ? 'Next week' : 'Week of ' + fmt(key); }
+    if (key !== last) { out += `<div class="grp">${label}</div>`; last = key; }
+    out += itemRow(x);
+  });
+  return out;
+}
+function render() {
+  const end = addDays(TODAY, range);
+  const inRange = S.items.filter(x => x.date >= TODAY && x.date <= end).sort((a, b) => (a.date + a.time).localeCompare(b.date + b.time) || a.name.localeCompare(b.name));
+  const bad = inRange.filter(x => !x.booked), ok = inRange.filter(x => x.booked);
+  document.getElementById('today').textContent = fmt(TODAY);
+  document.querySelectorAll('[data-range]').forEach(b => b.classList.toggle('on', +b.dataset.range === range));
+  document.getElementById('n-ok').textContent = ok.length;
+  document.getElementById('n-bad').textContent = bad.length;
+  document.getElementById('c-ok').textContent = ok.length;
+  document.getElementById('c-bad').textContent = bad.length;
+  const urgent = bad.filter(x => diff(TODAY, x.date) <= 1).length;
+  document.getElementById('s-bad').textContent = urgent ? `${urgent} due today or tomorrow` : 'No CC or call received yet';
+  document.getElementById('list-bad').innerHTML = grouped(bad) || '<div class="empty">✓ Everyone and everything is booked in.</div>';
+  document.getElementById('list-ok').innerHTML = grouped(ok) || '<div class="empty">Nothing confirmed yet.</div>';
+}
+
+/* ---------- modals ---------- */
+const modal = html => { document.getElementById('modal').innerHTML = `<div class="modal-bg" data-act="close"><div class="modal" role="dialog" aria-modal="true">${html}</div></div>`; };
+const close = () => { document.getElementById('modal').innerHTML = ''; };
+function toast(msg) { const t = document.createElement('div'); t.className = 'toast'; t.textContent = msg; document.body.appendChild(t); setTimeout(() => t.remove(), 2600); }
+const find = id => S.items.find(x => x.id === id);
+const openFor = coId => S.items.filter(i => i.co === coId && !i.booked && i.date >= TODAY && i.date <= addDays(TODAY, 28)).sort((a, b) => a.date.localeCompare(b.date));
+
+function chase(id) {
+  const x = find(id), c = co(x.co), list = openFor(x.co);
+  const body = `Hi ${c.contact.split(' ')[0]},\n\nWe have no confirmation that these are booked in with the guardroom:\n\n${list.map(i => `• ${i.name} (${i.detail}) – ${fmt(i.date)}${i.kind === 'delivery' ? ' ' + i.time : ''}`).join('\n')}\n\nPlease book them in and CC us on the guardroom booking email. If you book by phone, give us a call to confirm.\n\nWithout this they may be turned away at the gate.\n\nThanks,\nReds10 Logistics`;
+  modal(`<h3>Chase ${esc(c.name)}</h3><div class="sub">To ${esc(c.contact)} &lt;${esc(c.email)}&gt; · or call ${esc(c.phone)}</div>
+    <pre>${esc(body)}</pre><div class="sub">Demo – no email is actually sent.</div>
+    <div class="mrow"><button class="btn" data-act="close">Cancel</button><button class="btn" data-act="copy">Copy text</button><button class="btn red" data-act="chased" data-id="${id}">Mark ${list.length} as chased</button></div>`);
+  document.querySelector('.modal').dataset.body = body;
+}
+function book(id) {
+  const x = find(id), c = co(x.co);
+  modal(`<h3>Booked in: ${esc(x.name)}</h3><div class="sub">${esc(c.name)} · ${esc(fmt(x.date))}. How did they confirm it?</div>
+    <div class="choices"><button class="choice" data-act="confirm" data-how="CC email" data-id="${id}"><b>✉ CC’d booking email</b><span>We were copied in on the guardroom booking email</span></button>
+    <button class="choice" data-act="confirm" data-how="Phone call" data-id="${id}"><b>☎ Phone call</b><span>${esc(c.contact)} called to confirm they booked it</span></button></div>
+    <div class="mrow"><button class="btn" data-act="close">Cancel</button></div>`);
+}
+function addForm() {
+  modal(`<h3>Add person or delivery</h3><form id="add">
+    <label class="f">Type<select name="kind"><option value="person">👷 Person</option><option value="delivery">🚚 Delivery</option></select></label>
+    <label class="f">Name or delivery<input name="name" required placeholder="e.g. Jo Smith or Plasterboard"></label>
+    <label class="f">Trade or vehicle<input name="detail" placeholder="e.g. Dryliner or Rigid 18t · reg"></label>
+    <label class="f">Subcontractor<select name="co">${COMPANIES.map(c => `<option value="${c.id}">${esc(c.name)}</option>`).join('')}</select></label>
+    <label class="f">Date<input type="date" name="date" required value="${addDays(TODAY, 1)}"></label>
+    <label class="f">Time<input type="time" name="time" value="07:30"></label>
+    <div class="mrow"><button type="button" class="btn" data-act="close">Cancel</button><button class="btn red">Add</button></div></form>`);
+}
+
+/* ---------- events ---------- */
+document.addEventListener('click', e => {
+  const r = e.target.closest('[data-range]');
+  if (r) { range = +r.dataset.range; save(); render(); return; }
+  const el = e.target.closest('[data-act]');
+  if (!el) return;
+  const a = el.dataset.act, id = el.dataset.id;
+  if (a === 'close') { if (el.classList.contains('modal-bg') && e.target !== el) return; close(); return; }
+  if (a === 'chase') return chase(id);
+  if (a === 'book') return book(id);
+  if (a === 'add') return addForm();
+  if (a === 'copy') { const t = document.querySelector('.modal').dataset.body; try { navigator.clipboard.writeText(t).then(() => toast('Copied'), () => toast('Copy not available here')); } catch (_) { toast('Copy not available here'); } return; }
+  if (a === 'chased') { const x = find(id), list = openFor(x.co); list.forEach(i => { i.chased = TODAY; }); save(); close(); render(); toast(`${co(x.co).name}: ${list.length} marked as chased`); return; }
+  if (a === 'confirm') { const x = find(id); x.booked = { how: el.dataset.how, on: TODAY }; save(); close(); render(); toast(`${x.name} booked in (${el.dataset.how === 'CC email' ? 'CC’d email' : 'phone call'})`); return; }
+  if (a === 'undo') { const x = find(id); x.booked = null; save(); render(); toast(`${x.name} moved back to “not booked in”`); return; }
+  if (a === 'reset') {
+    if (el.dataset.sure) { S = seed(); save(); close(); render(); toast('Demo data reset'); return; }
+    modal(`<h3>Reset demo data?</h3><div class="sub">Your changes will be lost.</div><div class="mrow"><button class="btn" data-act="close">Cancel</button><button class="btn red" data-act="reset" data-sure="1">Reset</button></div>`);
+  }
+});
+document.addEventListener('submit', e => {
+  if (e.target.id !== 'add') return;
+  e.preventDefault();
+  const f = new FormData(e.target), kind = f.get('kind');
+  S.items.push({ id: 'I' + Date.now(), kind, name: f.get('name').trim(), detail: f.get('detail').trim() || (kind === 'person' ? 'Operative' : 'Vehicle'), co: f.get('co'), date: f.get('date'), time: f.get('time') || '07:30', booked: null, chased: null });
+  save(); close(); render(); toast('Added to “not booked in”');
+});
+document.addEventListener('keydown', e => { if (e.key === 'Escape') close(); });
+render();
+</script>
+</body>
+</html>

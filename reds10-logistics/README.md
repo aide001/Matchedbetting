@@ -4,6 +4,12 @@
 
 The app is a self-contained static web application: HTML, CSS and plain JavaScript, with no build step and no backend. Demonstration changes are saved in the browser's local storage.
 
+## Simple version (start here)
+
+`simple.html` is a single page with only what matters: **Booked in** and **Not booked in – chase**, for the next 7 days or the next 4 weeks. Each row has **Chase** (drafts a chase email to the subcontractor) and **✓ Booked** (record whether they confirmed by CC'd email or phone call). Open it straight in a browser.
+
+The fuller version (`index.html`) is kept below for reference.
+
 ## Run locally
 
 Open `index.html` in a browser, or serve the folder:
