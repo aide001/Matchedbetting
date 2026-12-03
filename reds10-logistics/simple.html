@@ -66,6 +66,17 @@ h1 { font-size: 22px; margin: 0; line-height: 1.2; }
 .stat.ok { border-top-color: var(--green); } .stat.bad { border-top-color: var(--red); }
 .stat .n { font-size: 40px; font-weight: 800; line-height: 1.1; }
 .stat.ok .n { color: var(--green); } .stat.bad .n { color: var(--red); }
+.stat { text-align: left; font: inherit; color: inherit; width: 100%; cursor: pointer; transition: transform .12s, box-shadow .12s; }
+.stat:hover { transform: translateY(-2px); box-shadow: 0 6px 18px rgba(16,24,40,.12); }
+.stat .go { margin-top: 8px; font-size: 13px; font-weight: 700; color: var(--muted); }
+.stat.ok .go { color: var(--green); } .stat.bad .go { color: var(--red); }
+.col { scroll-margin-top: 12px; }
+.col.flash { animation: flash 1.4s ease-out; }
+@keyframes flash { 0% { box-shadow: 0 0 0 4px #D6102D; } 100% { box-shadow: var(--shadow); } }
+.ok.col.flash { animation-name: flashg; }
+@keyframes flashg { 0% { box-shadow: 0 0 0 4px var(--green); } 100% { box-shadow: var(--shadow); } }
+.tag.r { background: var(--red-bg); color: var(--red); }
+.tag + .tag { margin-left: 4px; }
 .stat .l { font-weight: 700; } .stat .s { color: var(--muted); font-size: 13px; }
 .rule { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 10px 14px; font-size: 13.5px; color: var(--muted); margin-bottom: 18px; }
 .rule b { color: var(--ink); }
@@ -130,13 +141,13 @@ label.f input, label.f select { display: block; width: 100%; margin-top: 4px; pa
 </div></section>
 <div class="wrap">
   <div class="stats">
-    <div class="stat ok"><div class="n" id="n-ok">0</div><div class="l">Booked in</div><div class="s">Confirmed by CC’d email or call</div></div>
-    <div class="stat bad"><div class="n" id="n-bad">0</div><div class="l">Not booked in – chase</div><div class="s" id="s-bad"></div></div>
+    <button class="stat ok" data-go="sec-ok"><div class="n" id="n-ok">0</div><div class="l">Booked in</div><div class="s">Confirmed by CC’d email or call</div><div class="go">View list ↓</div></button>
+    <button class="stat bad" data-go="sec-bad"><div class="n" id="n-bad">0</div><div class="l">Not booked in – chase</div><div class="s" id="s-bad"></div><div class="go">View list ↓</div></button>
   </div>
-  <div class="rule"><b>Rule:</b> subcontractors must <b>CC Reds10</b> on every guardroom booking email (or phone us if they booked by phone). No CC or call = <b>not booked in</b>.</div>
+  <div class="rule"><div><b>Book well in advance:</b> every operative and delivery must be booked in with the guardroom <b>at least 24 hours before arrival</b> – earlier is better.</div><div style="margin-top:4px"><b>CC Reds10:</b> subcontractors must CC Reds10 on every guardroom booking email (or phone us if they booked by phone). No CC or call = <b>not booked in</b>.</div></div>
   <div class="cols">
-    <section class="col bad"><div class="col-h"><h2>Not booked in – chase</h2><span class="count" id="c-bad">0</span></div><div id="list-bad"></div></section>
-    <section class="col ok"><div class="col-h"><h2>Booked in</h2><span class="count" id="c-ok">0</span></div><div id="list-ok"></div></section>
+    <section class="col bad" id="sec-bad"><div class="col-h"><h2>Not booked in – chase</h2><span class="count" id="c-bad">0</span></div><div id="list-bad"></div></section>
+    <section class="col ok" id="sec-ok"><div class="col-h"><h2>Booked in</h2><span class="count" id="c-ok">0</span></div><div id="list-ok"></div></section>
   </div>
   <div class="foot"><button class="btn" data-act="add">+ Add person or delivery</button><button class="link" data-act="reset">Reset demo data</button></div>
   <div class="legal">Unofficial concept prototype created for an interview demonstration. Not affiliated with or endorsed by Reds10 or the Ministry of Defence. All names, companies and vehicles are fictional, no emails are sent, and it supports – does not replace – authorised MOD access procedures.</div>
@@ -156,6 +167,7 @@ const fmt = s => { const d = parse(s); return `${DAYS[d.getDay()]} ${d.getDate()
 const diff = (a, b) => Math.round((parse(b) - parse(a)) / 864e5);
 const monday = s => { const d = parse(s); const k = (d.getDay() + 6) % 7; return addDays(s, -k); };
 const workday = n => { let s = TODAY, c = 0; for (;;) { const w = parse(s).getDay(); if (w && w < 6) { if (c === n) return s; c++; } s = addDays(s, 1); } };
+const hoursTo = (date, time) => { const [h, m] = String(time || '07:30').split(':').map(Number); const t = parse(date); t.setHours(h || 0, m || 0, 0, 0); return (t - new Date()) / 36e5; };
 const esc = v => String(v == null ? '' : v).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
 /* ---------- demo data (fictional) ---------- */
@@ -234,7 +246,7 @@ function itemRow(x) {
   const icon = x.kind === 'person' ? '👷' : '🚚';
   const tag = x.booked
     ? `<span class="tag g">${x.booked.how === 'CC email' ? '✉ CC’d' : '☎ Called'} ${esc(fmt(x.booked.on))}</span>`
-    : x.chased ? `<span class="tag a">Chased ${x.chased === TODAY ? 'today' : esc(fmt(x.chased))}</span>` : '';
+    : (hoursTo(x.date, x.time) < 24 ? `<span class="tag r">⚠ Under 24 hours – urgent</span>` : '') + (x.chased ? `<span class="tag a">Chased ${x.chased === TODAY ? 'today' : esc(fmt(x.chased))}</span>` : '');
   const acts = x.booked
     ? `<button class="link" data-act="undo" data-id="${x.id}">Undo</button>`
     : `<button class="btn red" data-act="chase" data-id="${x.id}">Chase</button><button class="btn green" data-act="book" data-id="${x.id}">✓ Booked</button>`;
@@ -263,8 +275,8 @@ function render() {
   document.getElementById('n-bad').textContent = bad.length;
   document.getElementById('c-ok').textContent = ok.length;
   document.getElementById('c-bad').textContent = bad.length;
-  const urgent = bad.filter(x => diff(TODAY, x.date) <= 1).length;
-  document.getElementById('s-bad').textContent = urgent ? `${urgent} due today or tomorrow` : 'No CC or call received yet';
+  const urgent = bad.filter(x => hoursTo(x.date, x.time) < 24).length;
+  document.getElementById('s-bad').textContent = urgent ? `${urgent} arriving in under 24 hours` : 'No CC or call received yet';
   document.getElementById('list-bad').innerHTML = grouped(bad) || '<div class="empty">✓ Everyone and everything is booked in.</div>';
   document.getElementById('list-ok').innerHTML = grouped(ok) || '<div class="empty">Nothing confirmed yet.</div>';
 }
@@ -278,7 +290,7 @@ const openFor = coId => S.items.filter(i => i.co === coId && !i.booked && i.date
 
 function chase(id) {
   const x = find(id), c = co(x.co), list = openFor(x.co);
-  const body = `Hi ${c.contact.split(' ')[0]},\n\nWe have no confirmation that these are booked in with the guardroom:\n\n${list.map(i => `• ${i.name} (${i.detail}) – ${fmt(i.date)}${i.kind === 'delivery' ? ' ' + i.time : ''}`).join('\n')}\n\nPlease book them in and CC us on the guardroom booking email. If you book by phone, give us a call to confirm.\n\nWithout this they may be turned away at the gate.\n\nThanks,\nReds10 Logistics`;
+  const body = `Hi ${c.contact.split(' ')[0]},\n\nWe have no confirmation that these are booked in with the guardroom:\n\n${list.map(i => `• ${i.name} (${i.detail}) – ${fmt(i.date)}${i.kind === 'delivery' ? ' ' + i.time : ''}`).join('\n')}\n\nPlease book them in now – bookings must be made at least 24 hours before arrival – and CC us on the guardroom booking email. If you book by phone, give us a call to confirm.\n\nWithout this they may be turned away at the gate.\n\nThanks,\nReds10 Logistics`;
   modal(`<h3>Chase ${esc(c.name)}</h3><div class="sub">To ${esc(c.contact)} &lt;${esc(c.email)}&gt; · or call ${esc(c.phone)}</div>
     <pre>${esc(body)}</pre><div class="sub">Demo – no email is actually sent.</div>
     <div class="mrow"><button class="btn" data-act="close">Cancel</button><button class="btn" data-act="copy">Copy text</button><button class="btn red" data-act="chased" data-id="${id}">Mark ${list.length} as chased</button></div>`);
@@ -304,6 +316,8 @@ function addForm() {
 
 /* ---------- events ---------- */
 document.addEventListener('click', e => {
+  const g = e.target.closest('[data-go]');
+  if (g) { const sec = document.getElementById(g.dataset.go); sec.scrollIntoView({ behavior: 'smooth', block: 'start' }); sec.classList.remove('flash'); void sec.offsetWidth; sec.classList.add('flash'); return; }
   const r = e.target.closest('[data-range]');
   if (r) { range = +r.dataset.range; save(); render(); return; }
   const el = e.target.closest('[data-act]');
