@@ -168,6 +168,48 @@ h1 { font-size: 22px; margin: 0; line-height: 1.2; }
 .addbtn small { display: block; font-size: 11px; font-weight: 600; opacity: .7; text-transform: uppercase; letter-spacing: .06em; }
 .addbtn .plus { margin-left: auto; width: 22px; height: 22px; border-radius: 50%; background: #D6102D; color: #fff; display: grid; place-items: center; font-size: 17px; line-height: 1; flex: none; }
 @media (max-width: 560px) { .addbtn { flex-direction: column; align-items: flex-start; gap: 6px; position: relative; padding: 10px; font-size: 14px; } .addbtn .plus { position: absolute; top: 8px; right: 8px; } }
+[hidden] { display: none !important; }
+.tabs { background: #fff; border-bottom: 1px solid #E3E6EA; }
+.tabs-in { max-width: 1100px; margin: 0 auto; padding: 0 16px; display: flex; gap: 4px; }
+.tab { border: 0; background: none; font: 700 15px Barlow, sans-serif; color: #6B737D; padding: 12px 12px 10px; border-bottom: 4px solid transparent; cursor: pointer; }
+.tab:hover { color: #1E2227; }
+.tab.on { color: #1E2227; border-bottom-color: #D6102D; }
+.hcard { background: var(--card); border: 1px solid var(--line); border-radius: 14px; box-shadow: var(--shadow); overflow: hidden; margin-bottom: 16px; }
+.hcard .col-h { border-top: 8px solid var(--ink); }
+.hsum { display: grid; grid-template-columns: repeat(4, 1fr); border-bottom: 1px solid var(--line); }
+.hsum .sp b { font-size: 26px; }
+.sp.o-ok b { color: var(--green); } .sp.o-delay b { color: var(--amber); } .sp.o-rej b { color: var(--red); } .sp.o-rearr b { color: var(--muted); }
+.hcharge { display: flex; align-items: baseline; gap: 10px; padding: 12px 16px; border-bottom: 1px solid var(--line); background: var(--bg); font-size: 14px; color: var(--muted); flex-wrap: wrap; }
+.hcharge b { font: 800 26px/1 "Barlow Condensed", Barlow, sans-serif; color: var(--ink); }
+.htable { width: 100%; border-collapse: collapse; font-size: 14px; }
+.htable th { text-align: left; font-size: 11.5px; text-transform: uppercase; letter-spacing: .07em; color: var(--muted); font-weight: 700; padding: 10px 16px; border-bottom: 1px solid var(--line); background: var(--bg); }
+.htable td { padding: 12px 16px; border-bottom: 1px solid var(--line); vertical-align: top; }
+.htable tr:last-child td { border-bottom: 0; }
+.htable .num { text-align: right; white-space: nowrap; }
+.htable .co { font-weight: 700; }
+.htable .sm { color: var(--muted); font-size: 12.5px; }
+.htable .ico { margin-right: 8px; }
+.oc { display: inline-block; font-size: 12px; font-weight: 700; padding: 2px 8px; border-radius: 99px; white-space: nowrap; }
+.oc.o-ok { background: var(--green-bg); color: var(--green); } .oc.o-delay { background: var(--amber-bg); color: var(--amber); } .oc.o-rej { background: var(--red-bg); color: var(--red); } .oc.o-rearr { background: var(--bg); color: var(--muted); border: 1px solid var(--line); }
+.chg { font-weight: 700; } .chg.zero { color: var(--muted); font-weight: 400; }
+.htable tfoot td { font-weight: 800; background: var(--bg); border-top: 2px solid var(--line); }
+.hnote { font-size: 12.5px; color: var(--muted); padding: 10px 16px 14px; }
+@media (max-width: 700px) {
+  .hsum { grid-template-columns: repeat(2, 1fr); } .hsum .sp:nth-child(3) { border-left: 0; } .hsum .sp:nth-child(n+3) { border-top: 1px solid var(--line); }
+  .htable thead { display: none; }
+  .htable tbody tr { display: grid; grid-template-columns: 1fr auto; gap: 4px 12px; padding: 12px 16px; border-bottom: 1px solid var(--line); }
+  .htable tbody td { padding: 0; border: 0; }
+  .htable td.d { grid-column: 1 / -1; color: var(--muted); font-size: 12.5px; }
+  .htable td.w { grid-column: 1 / 2; }
+  .htable td.b { grid-column: 1 / 2; }
+  .htable td.o { grid-column: 2 / 3; grid-row: 2; text-align: right; }
+  .htable td.b { grid-column: 1 / -1; }
+  .htable td.num { grid-column: 1 / -1; display: flex; flex-direction: row-reverse; justify-content: space-between; align-items: baseline; gap: 12px; text-align: left; white-space: normal; margin-top: 4px; padding-top: 6px; border-top: 1px dashed var(--line); }
+  .htable td.num.nil { display: none; }
+  .htable tfoot tr { display: flex; justify-content: space-between; padding: 12px 16px; background: var(--bg); }
+  .htable tfoot td { padding: 0; border: 0; background: none; }
+  .htable tfoot td:empty { display: none; }
+}
 .tb-n { background: #D6102D; color: #fff; border-radius: 99px; padding: 0 7px; font-size: 11.5px; margin-left: 6px; }
 .clist { margin: 12px 0; border: 1px solid var(--line); border-radius: 10px; overflow: hidden; }
 .crow { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-top: 1px solid var(--line); }
@@ -224,11 +266,13 @@ label.f input, label.f select { display: block; width: 100%; margin-top: 4px; pa
 
 <div class="banner"><b>CONCEPT PROTOTYPE</b>Unofficial · fictional data · no emails are sent · supports, does not replace, MOD access procedures</div>
 <div class="topbar"><div class="tb-in"><div class="brand"><span class="mark" aria-hidden="true"></span><span class="bn">Logistics</span></div><span class="concept">Unofficial concept</span><div class="user"><span class="av" aria-hidden="true">A</span><span class="who-l"><span class="lia">Logged in as </span><b>Adrian</b></span><button class="signout" data-act="signout">Sign out</button></div></div></div>
+<nav class="tabs" aria-label="Pages"><div class="tabs-in"><button class="tab" data-view="bookings">Bookings</button><button class="tab" data-view="history">Delivery history</button></div></nav>
 <section class="hero"><div class="hero-in">
-  <div><div class="eyebrow">Harbour Point accommodation (fictional) · <span id="today"></span></div><h1>Guardroom bookings</h1><p>All personnel and deliveries must be arranged with the guardroom at least 24 hours prior to arrival.</p></div>
-  <div class="seg" role="tablist"><button data-range="7">Next 7 days</button><button data-range="28">Next 4 weeks</button></div>
+  <div><div class="eyebrow">Harbour Point accommodation (fictional) · <span id="today"></span></div><h1 id="h-title">Guardroom bookings</h1><p id="h-sub">All personnel and deliveries must be arranged with the guardroom at least 24 hours prior to arrival.</p></div>
+  <div class="seg" id="seg-range" role="tablist"><button data-range="7">Next 7 days</button><button data-range="28">Next 4 weeks</button></div>
 </div></section>
 <div class="wrap">
+  <div id="v-bookings">
   <div class="stats">
     <button class="stat ok" data-go="sec-ok"><div class="n" id="n-ok">0</div><div class="l">Confirmed bookings</div><div class="s">Booking confirmation received</div><div class="go">View list ↓</div></button>
     <button class="stat bad" data-go="sec-bad"><div class="n" id="n-bad">0</div><div class="l">Outstanding bookings</div><div class="s" id="s-bad"></div><div class="go">View list ↓</div></button>
@@ -241,6 +285,8 @@ label.f input, label.f select { display: block; width: 100%; margin-top: 4px; pa
     <section class="col bad" id="sec-bad"><div class="col-h"><h2>Outstanding bookings</h2><button class="count allpill" data-type="all" id="c-bad" title="Show all">0</button></div><div class="split bad" id="sp-bad"></div><div id="list-bad"></div></section>
     <section class="col ok" id="sec-ok"><div class="col-h"><h2>Confirmed bookings</h2><button class="count allpill" data-type="all" id="c-ok" title="Show all">0</button></div><div class="split ok" id="sp-ok"></div><div id="list-ok"></div></section>
   </div>
+  </div>
+  <div id="v-history" hidden></div>
   <div class="foot"><span></span><button class="link" data-act="reset">Reset demo data</button></div>
   <div class="legal">Unofficial concept prototype created for an interview demonstration. Not affiliated with or endorsed by any contractor or the Ministry of Defence. All names, companies and vehicles are fictional, no emails are sent, and it supports – does not replace – authorised MOD access procedures.</div>
 </div>
@@ -294,6 +340,38 @@ function ourEmail(x, on) {
     body: `To: Guardroom bookings (${GUARDROOM})\n\nPlease book the following vehicle for the Harbour Point accommodation project – ordered by Logistics:\n\n${x.name}\nSupplier: ${c.name}\nDate: ${fmt(x.date)}, arriving ${x.time}\nVehicle: ${x.detail}\n\nThanks,\nSite Logistics` };
 }
 const co = id => COMPANIES.find(c => c.id === id) || { name: id, contact: '', phone: '', email: '' };
+const OUTCOMES = { ok: 'Successful', delay: 'Delayed at gate', rej: 'Rejected at gate', rearr: 'Rearranged' };
+const pastWorkday = n => { let s = TODAY, c = 0; for (;;) { s = addDays(s, -1); const w = parse(s).getDay(); if (w && w < 6) { c++; if (c === n) return s; } } };
+function seedHistory() {
+  // [workdays ago, time, company, kind, delivery, vehicle, booking proof, outcome, charge £, charge note]
+  const rows = [
+    [1, '08:30', 'AP', 'delivery', 'Metal stud & track', 'Rigid 18t · GN70 PFS', 'CC email', 'ok', 0, ''],
+    [1, '07:45', 'GW', 'routine', 'Skip exchange – 8yd mixed waste', 'Skip lorry · SK21 WST', 'Booked by us', 'ok', 0, ''],
+    [2, '10:00', 'PC', 'delivery', 'Type 1 aggregate', 'Tipper 26t · reg not given', 'Not booked', 'rej', 150, 'Failed delivery – no guardroom booking'],
+    [2, '13:30', 'MM', 'delivery', 'Fan coil units', 'Rigid 18t · WX21 MMS', 'Phone call', 'ok', 0, ''],
+    [3, '09:00', 'HO', 'delivery', 'Desks & chairs', 'Articulated 16.5m · HV19 OFC', 'CC email', 'delay', 90, 'Waiting time – 2 hrs (wrong reg on booking)'],
+    [3, '10:00', 'WS', 'routine', 'Welfare supplies – toiletries & cleaning', 'Van 3.5t · HW70 SUP', 'Booked by us', 'ok', 0, ''],
+    [4, '08:00', 'SF', 'delivery', 'Carpet tiles', 'Rigid 18t · NF70 KRT', 'CC email', 'ok', 0, ''],
+    [5, '07:30', 'VC', 'delivery', 'Ceiling tiles', 'Rigid 7.5t · YK19 VTX', 'Not booked', 'rearr', 85, 'Redelivery – booked with under 24 hrs notice'],
+    [6, '09:30', 'BE', 'delivery', 'Cable tray', 'Van 3.5t · BL22 ECT', 'CC email', 'ok', 0, ''],
+    [6, '07:45', 'GW', 'routine', 'Skip exchange – 8yd mixed waste', 'Skip lorry · SK21 WST', 'Booked by us', 'ok', 0, ''],
+    [7, '11:00', 'AP', 'delivery', 'Plasterboard', 'Rigid 26t HIAB · reg not given', 'Not booked', 'rej', 150, 'Failed delivery – no guardroom booking'],
+    [8, '08:30', 'CD', 'delivery', 'Paint & sundries', 'Van 3.5t · CD68 DEC', 'Phone call', 'ok', 0, ''],
+    [9, '14:00', 'MM', 'delivery', 'Pipework & fittings', 'Rigid 7.5t · MM20 PIP', 'CC email', 'delay', 45, 'Waiting time – 1 hr (vehicle not on gate list)'],
+    [10, '08:00', 'PC', 'delivery', 'Drainage pipes', 'Rigid 18t · PC71 CIV', 'CC email', 'ok', 0, ''],
+    [11, '07:45', 'GW', 'routine', 'Skip exchange – 8yd mixed waste', 'Skip lorry · SK21 WST', 'Booked by us', 'ok', 0, ''],
+    [11, '09:00', 'HO', 'delivery', 'Bedroom furniture', 'Articulated 16.5m · HV19 OFC', 'CC email', 'ok', 0, ''],
+    [12, '10:30', 'SF', 'delivery', 'Vinyl flooring', 'Van 3.5t · reg not given', 'Not booked', 'rej', 150, 'Failed delivery – no guardroom booking'],
+    [13, '10:00', 'WS', 'routine', 'Welfare supplies – toiletries & cleaning', 'Van 3.5t · HW70 SUP', 'Booked by us', 'ok', 0, ''],
+    [14, '08:30', 'VC', 'delivery', 'Ceiling grid', 'Rigid 7.5t · YK19 VTX', 'Phone call', 'ok', 0, ''],
+    [15, '13:00', 'BE', 'delivery', 'Distribution boards', 'Rigid 7.5t · BL22 ECT', 'CC email', 'rearr', 0, 'Rearranged by supplier – no charge'],
+    [16, '07:45', 'GW', 'routine', 'Skip exchange – 8yd mixed waste', 'Skip lorry · SK21 WST', 'Booked by us', 'ok', 0, ''],
+    [17, '09:00', 'AP', 'delivery', 'Partition panels', 'Rigid 18t · GN70 PFS', 'CC email', 'ok', 0, ''],
+    [18, '08:00', 'MM', 'delivery', 'Air handling units', 'Rigid 26t HIAB · WX21 MMS', 'Phone call', 'delay', 45, 'Waiting time – 1 hr (crane escort late)'],
+    [19, '11:30', 'CD', 'delivery', 'Wall coverings', 'Van 3.5t · CD68 DEC', 'CC email', 'ok', 0, ''],
+  ];
+  return rows.map((r, i) => ({ id: 'H' + (i + 1), date: pastWorkday(r[0]), time: r[1], co: r[2], kind: r[3], name: r[4], detail: r[5], proof: r[6], outcome: r[7], charge: r[8], note: r[9] }));
+}
 function seed() {
   // [kind, name, detail, company, working-day offset, time, booked: 'cc' | 'call' | '']
   const rows = [
@@ -358,13 +436,13 @@ function seed() {
     items.push({ id: 'I' + (++n), kind: 'routine', name: 'Welfare supplies – toiletries & cleaning', detail: 'Van 3.5t · reg TBC', co: 'WS', date: thu, time: '10:00', booked: null, chased: null });
   }
   items.push({ id: 'I' + (++n), kind: 'routine', name: 'Skip collection – plasterboard waste', detail: 'Skip lorry · reg TBC', co: 'GW', date: workday(8), time: '13:00', booked: null, chased: null });
-  return { v: 7, seeded: TODAY, items };
+  return { v: 8, seeded: TODAY, items, history: seedHistory() };
 }
 const KEY = 'reds10-guardroom-simple';
-let S = null, range = 7, type = 'all';
+let S = null, range = 7, type = 'all', view = 'bookings', htype = 'all';
 try { S = JSON.parse(localStorage.getItem(KEY)); } catch (e) { S = null; }
-if (!S || S.v !== 7 || !Array.isArray(S.items) || S.seeded !== TODAY && diff(S.seeded || TODAY, TODAY) > 6) S = seed();
-try { range = +localStorage.getItem(KEY + '-range') === 28 ? 28 : 7; } catch (e) { range = 7; }
+if (!S || S.v !== 8 || !Array.isArray(S.items) || S.seeded !== TODAY && diff(S.seeded || TODAY, TODAY) > 6) S = seed();
+try { range = +localStorage.getItem(KEY + '-range') === 28 ? 28 : 7; view = localStorage.getItem(KEY + '-view') === 'history' ? 'history' : 'bookings'; } catch (e) { range = 7; }
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); localStorage.setItem(KEY + '-range', String(range)); } catch (e) { /* storage unavailable */ } };
 
 /* ---------- render ---------- */
@@ -397,7 +475,38 @@ function grouped(list) {
   });
   return out;
 }
+const money = n => '£' + n.toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+function renderHistory() {
+  const all = (S.history || []).slice().sort((a, b) => (b.date + b.time).localeCompare(a.date + a.time));
+  const list = all.filter(h => htype === 'all' || h.outcome === htype);
+  const n = k => all.filter(h => h.outcome === k).length;
+  const total = list.reduce((t, h) => t + h.charge, 0), allTotal = all.reduce((t, h) => t + h.charge, 0);
+  const box = (k, cls) => `<button class="sp ${cls}${htype === k ? ' on' : ''}" data-htype="${htype === k ? 'all' : k}"><span class="sp-l">${OUTCOMES[k]}</span><b>${n(k)}</b></button>`;
+  const proof = h => h.proof === 'Not booked' ? '<span class="tag r">Not booked</span>' : `<span class="sm">${h.proof === 'CC email' ? '✉ CC’d' : h.proof === 'Phone call' ? '☎ Called' : '✓ Booked by us'}</span>`;
+  const row = h => { const c = co(h.co); return `<tr>
+      <td class="d">${esc(fmt(h.date))} · ${esc(h.time)}</td>
+      <td class="w"><div class="co"><span class="ico" title="${KINDS[h.kind].label}">${svg(h.kind)}</span>${esc(c.name)}</div><div class="sm">${esc(h.name)} · ${esc(h.detail)}</div></td>
+      <td class="b">${proof(h)}</td>
+      <td class="o"><span class="oc o-${h.outcome}">${OUTCOMES[h.outcome]}</span></td>
+      <td class="num${!h.charge && !h.note ? ' nil' : ''}">${h.charge ? `<div class="chg">${money(h.charge)}</div><div class="sm">${esc(h.note)}</div>` : `<div class="chg zero">–</div>${h.note ? `<div class="sm">${esc(h.note)}</div>` : ''}`}</td></tr>`; };
+  document.getElementById('v-history').innerHTML = `<div class="hcard">
+    <div class="col-h"><h2>Delivery history</h2><button class="count allpill${htype === 'all' ? ' on' : ''}" data-htype="all" style="color:var(--ink);background:var(--bg)">All <b>${all.length}</b></button></div>
+    <div class="hsum">${box('ok', 'o-ok')}${box('delay', 'o-delay')}${box('rej', 'o-rej')}${box('rearr', 'o-rearr')}</div>
+    <div class="hcharge">Charges – last 4 weeks <b>${money(allTotal)}</b> <span>${n('rej')} rejected · ${n('delay')} delayed · ${all.filter(h => h.charge && h.outcome === 'rearr').length} short-notice rearranged</span></div>
+    <table class="htable"><thead><tr><th>Date</th><th>Company / delivery</th><th>Booking</th><th>Outcome</th><th class="num">Charges</th></tr></thead>
+    <tbody>${list.map(row).join('') || '<tr><td colspan="5" class="empty">No deliveries with this outcome.</td></tr>'}</tbody>
+    <tfoot><tr><td colspan="4">${htype === 'all' ? 'Total charges' : 'Total – ' + OUTCOMES[htype].toLowerCase()}</td><td class="num">${money(total)}</td></tr></tfoot></table>
+    <div class="hnote">Deliveries and our orders over the last 4 weeks, with what happened at the gate. Charges are the costs raised for failed deliveries, waiting time and short-notice redeliveries. All figures are fictional.</div>
+  </div>`;
+}
 function render() {
+  document.querySelectorAll('[data-view]').forEach(b => b.classList.toggle('on', b.dataset.view === view));
+  document.getElementById('v-bookings').hidden = view !== 'bookings';
+  document.getElementById('v-history').hidden = view !== 'history';
+  document.getElementById('seg-range').hidden = view !== 'bookings';
+  document.getElementById('h-title').textContent = view === 'history' ? 'Delivery history' : 'Guardroom bookings';
+  document.getElementById('h-sub').textContent = view === 'history' ? 'Past deliveries over the last 4 weeks – whether they got through the gate, and any charges.' : 'All personnel and deliveries must be arranged with the guardroom at least 24 hours prior to arrival.';
+  if (view === 'history') renderHistory();
   const end = addDays(TODAY, range);
   const window_ = S.items.filter(x => x.date >= TODAY && x.date <= end);
   const inRange = window_.filter(x => type === 'all' || x.kind === type).sort((a, b) => (a.date + a.time).localeCompare(b.date + b.time) || a.name.localeCompare(b.name));
@@ -557,6 +666,10 @@ function addForm(pre = {}) {
 document.addEventListener('click', e => {
   const g = e.target.closest('[data-go]');
   if (g) { const sec = document.getElementById(g.dataset.go); sec.scrollIntoView({ behavior: 'smooth', block: 'start' }); sec.classList.remove('flash'); void sec.offsetWidth; sec.classList.add('flash'); return; }
+  const vw = e.target.closest('[data-view]');
+  if (vw) { view = vw.dataset.view; try { localStorage.setItem(KEY + '-view', view); } catch (err) { /* ignore */ } render(); window.scrollTo(0, 0); return; }
+  const ht = e.target.closest('[data-htype]');
+  if (ht) { htype = ht.dataset.htype; render(); return; }
   const ty = e.target.closest('[data-type]');
   if (ty) { type = ty.dataset.type; render(); return; }
   const r = e.target.closest('[data-range]');
