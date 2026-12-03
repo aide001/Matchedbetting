@@ -85,9 +85,6 @@ h1 { font-size: 22px; margin: 0; line-height: 1.2; }
 .split { display: grid; grid-template-columns: repeat(3, 1fr); border-bottom: 1px solid var(--line); }
 .sp { border: 0; border-left: 1px solid var(--line); background: var(--card); color: var(--ink); padding: 10px 8px; display: flex; flex-direction: column; align-items: center; gap: 2px; font-family: inherit; cursor: pointer; }
 .sp:first-child { border-left: 0; }
-.fbar { grid-column: 1 / -1; display: flex; align-items: center; gap: 8px; padding: 8px 16px; border-top: 1px solid var(--line); background: var(--bg); font-size: 13px; color: var(--muted); }
-.fbar b { color: var(--ink); }
-.fbar .btn { margin-left: auto; padding: 4px 12px; font-size: 12.5px; }
 .sp svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; color: var(--muted); }
 .sp-l { font-size: 12px; white-space: nowrap; color: var(--muted); font-weight: 600; }
 .sp b { font-family: "Barlow Condensed", Barlow, sans-serif; font-size: 24px; line-height: 1; }
@@ -119,6 +116,11 @@ h1 { font-size: 22px; margin: 0; line-height: 1.2; }
 .col-h h2 { font-size: 16px; margin: 0; }
 .count { font-weight: 800; border-radius: 99px; padding: 1px 9px; font-size: 13px; }
 .bad .count { background: var(--red-bg); color: var(--red); } .ok .count { background: var(--green-bg); color: var(--green); }
+.allpill { margin-left: auto; border: 1.5px solid transparent; font-family: inherit; font-weight: 600; padding: 4px 12px; cursor: pointer; display: inline-flex; gap: 5px; align-items: baseline; }
+.allpill b { font-weight: 800; }
+.allpill.on { border-color: currentColor; }
+.allpill:not(.on) { background: var(--card) !important; color: var(--muted) !important; border-color: var(--line); }
+.allpill:not(.on):hover { color: var(--ink) !important; border-color: var(--muted); }
 .grp { padding: 8px 16px 4px; font-size: 11.5px; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); background: var(--bg); border-bottom: 1px solid var(--line); }
 .item { display: flex; align-items: center; gap: 12px; padding: 11px 16px; border-bottom: 1px solid var(--line); }
 .item:last-child { border-bottom: 0; }
@@ -212,8 +214,8 @@ label.f input, label.f select { display: block; width: 100%; margin-top: 4px; pa
     <div class="tb-grp"><span class="tb-l">Add</span><button class="btn" data-act="add" data-kind="delivery">+ Delivery</button><button class="btn" data-act="add" data-kind="person">+ Personnel</button><button class="btn" data-act="add" data-kind="routine">+ Our order</button></div>
   </div>
   <div class="cols">
-    <section class="col bad" id="sec-bad"><div class="col-h"><h2>Not booked in – chase</h2><span class="count" id="c-bad">0</span></div><div class="split bad" id="sp-bad"></div><div id="list-bad"></div></section>
-    <section class="col ok" id="sec-ok"><div class="col-h"><h2>Booked in</h2><span class="count" id="c-ok">0</span></div><div class="split ok" id="sp-ok"></div><div id="list-ok"></div></section>
+    <section class="col bad" id="sec-bad"><div class="col-h"><h2>Not booked in – chase</h2><button class="count allpill" data-type="all" id="c-bad" title="Show all">0</button></div><div class="split bad" id="sp-bad"></div><div id="list-bad"></div></section>
+    <section class="col ok" id="sec-ok"><div class="col-h"><h2>Booked in</h2><button class="count allpill" data-type="all" id="c-ok" title="Show all">0</button></div><div class="split ok" id="sp-ok"></div><div id="list-ok"></div></section>
   </div>
   <div class="foot"><span></span><button class="link" data-act="reset">Reset demo data</button></div>
   <div class="legal">Unofficial concept prototype created for an interview demonstration. Not affiliated with or endorsed by any contractor or the Ministry of Defence. All names, companies and vehicles are fictional, no emails are sent, and it supports – does not replace – authorised MOD access procedures.</div>
@@ -380,14 +382,13 @@ function render() {
   document.querySelectorAll('[data-range]').forEach(b => b.classList.toggle('on', +b.dataset.range === range));
   document.getElementById('n-ok').textContent = ok.length;
   document.getElementById('n-bad').textContent = bad.length;
-  document.getElementById('c-ok').textContent = ok.length;
-  document.getElementById('c-bad').textContent = bad.length;
+  const tot = booked => window_.filter(x => !!x.booked === booked).length;
+  [['c-ok', true], ['c-bad', false]].forEach(([id, bk]) => { const el = document.getElementById(id); el.innerHTML = `All <b>${tot(bk)}</b>`; el.classList.toggle('on', type === 'all'); });
   const urgent = bad.filter(x => hoursTo(x.date, x.time) < 24).length;
   document.getElementById('s-bad').textContent = urgent ? `${urgent} arriving in under 24 hours` : 'No CC or call received yet';
   const split = booked => ['person', 'delivery', 'routine'].map(k => { const n = window_.filter(x => (k === 'all' || x.kind === k) && !!x.booked === booked).length; if (k === 'all') return `<button class="sp${type === 'all' ? ' on' : ''}" data-type="all" title="Show all">${svg('all')}<span class="sp-l">All</span><b>${n}</b></button>`; return `<button class="sp${type === k ? ' on' : ''}" data-type="${type === k ? 'all' : k}" title="${type === k ? 'Show all' : 'Show only ' + KINDS[k].label.toLowerCase()}">${svg(k)}<span class="sp-l">${k === 'person' ? 'Personnel' : k === 'delivery' ? 'Deliveries' : 'Our orders'}</span><b>${n}</b></button>`; }).join('');
-  const fbar = type === 'all' ? '' : `<div class="fbar"><span>Showing <b>${type === 'person' ? 'personnel' : type === 'delivery' ? 'deliveries' : 'our orders'}</b> only</span><button class="btn" data-type="all">Show all</button></div>`;
-  document.getElementById('sp-bad').innerHTML = split(false) + fbar;
-  document.getElementById('sp-ok').innerHTML = split(true) + fbar;
+  document.getElementById('sp-bad').innerHTML = split(false);
+  document.getElementById('sp-ok').innerHTML = split(true);
   document.getElementById('list-bad').innerHTML = grouped(bad) || '<div class="empty">✓ Everyone and everything is booked in.</div>';
   document.getElementById('list-ok').innerHTML = grouped(ok) || '<div class="empty">Nothing confirmed yet.</div>';
 }
