@@ -207,6 +207,15 @@ h1 { font-size: 22px; margin: 0; line-height: 1.2; }
 .oc.o-ok { background: var(--green-bg); color: var(--green); } .oc.o-delay { background: var(--amber-bg); color: var(--amber); } .oc.o-rej { background: var(--red-bg); color: var(--red); } .oc.o-rearr { background: var(--bg); color: var(--muted); border: 1px solid var(--line); }
 .chg { font-weight: 700; } .chg.zero { color: var(--muted); font-weight: 400; }
 .htable tfoot td { font-weight: 800; background: var(--bg); border-top: 2px solid var(--line); }
+.addgrid.two { grid-template-columns: repeat(2, 1fr); }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.htable td.e { width: 1%; text-align: right; }
+.htable .tag, .htable td.b .sm { white-space: nowrap; }
+.hedit { border: 1px solid var(--line); background: var(--card); color: var(--ink); border-radius: 8px; padding: 5px 10px; font: inherit; font-size: 13px; font-weight: 700; cursor: pointer; white-space: nowrap; display: inline-flex; align-items: center; gap: 5px; }
+.hedit:hover { border-color: var(--ink); }
+.hedit svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.f2 { display: grid; grid-template-columns: 1fr 1fr; gap: 0 10px; }
+.mrow .btn.left { margin-right: auto; }
 .hnote { font-size: 12.5px; color: var(--muted); padding: 10px 16px 14px; }
 @media (max-width: 700px) {
   .hcharge { grid-template-columns: 1fr; gap: 16px; }
@@ -216,7 +225,8 @@ h1 { font-size: 22px; margin: 0; line-height: 1.2; }
   .htable thead { display: none; }
   .htable tbody tr { display: grid; grid-template-columns: 1fr auto; gap: 4px 12px; padding: 12px 16px; border-bottom: 1px solid var(--line); }
   .htable tbody td { padding: 0; border: 0; }
-  .htable td.d { grid-column: 1 / -1; color: var(--muted); font-size: 12.5px; }
+  .htable td.d { grid-column: 1 / 2; grid-row: 1; color: var(--muted); font-size: 12.5px; align-self: center; }
+  .htable td.e { grid-column: 2 / 3; grid-row: 1; width: auto; }
   .htable td.w { grid-column: 1 / 2; }
   .htable td.b { grid-column: 1 / 2; }
   .htable td.o { grid-column: 2 / 3; grid-row: 2; text-align: right; }
@@ -494,6 +504,24 @@ function grouped(list) {
   });
   return out;
 }
+const catOf = h => h.cat !== undefined ? h.cat : h.charge ? (h.outcome === 'delay' ? 'wait' : 'ours') : h.proof === 'Not booked' ? 'supp' : '';
+const CATS = { '': 'No charge', wait: 'Kept waiting at gate', ours: 'Our error', supp: 'No charge – supplier didn’t book' };
+function hForm(id, kind) {
+  const h = id ? S.history.find(x => x.id === id) : { kind: kind || 'delivery', date: addDays(TODAY, -1), time: '09:00', co: COMPANIES[0].id, name: '', detail: '', proof: kind === 'routine' ? 'Booked by us' : 'CC email', outcome: 'ok', charge: 0, note: '' };
+  const cat = id ? catOf(h) : '', sel = (a, b) => a === b ? ' selected' : '', opts = (o, v) => Object.entries(o).map(([k, l]) => `<option value="${esc(k)}"${sel(k, v)}>${esc(l)}</option>`).join('');
+  const what = h.kind === 'routine' ? 'our order' : 'delivery';
+  modal(`<h3>${id ? 'Edit ' + what : 'Add ' + what + ' to history'}</h3><form id="hform" data-id="${id || ''}">
+    <label class="f">Type<select name="kind">${opts({ delivery: 'Delivery (subcontractor books)', routine: 'Our order (we book)' }, h.kind)}</select></label>
+    <label class="f">Company<select name="co">${COMPANIES.map(c => `<option value="${c.id}"${sel(c.id, h.co)}>${esc(c.name)}</option>`).join('')}</select></label>
+    <label class="f">What was delivered<input name="name" required value="${esc(h.name)}" placeholder="e.g. Plasterboard"></label>
+    <label class="f">Vehicle<input name="detail" value="${esc(h.detail)}" placeholder="e.g. Rigid 18t · reg"></label>
+    <div class="f2"><label class="f">Date<input type="date" name="date" required min="${PROJECT_START}" max="${TODAY}" value="${h.date}"></label><label class="f">Time<input type="time" name="time" value="${h.time}"></label></div>
+    <div class="f2"><label class="f">Booking<select name="proof">${opts({ 'CC email': 'CC’d email', 'Phone call': 'Phone call', 'Booked by us': 'Booked by us', 'Not booked': 'Not booked' }, h.proof)}</select></label><label class="f">Outcome<select name="outcome">${opts(OUTCOMES, h.outcome)}</select></label></div>
+    <div class="f2"><label class="f">Charge<select name="cat">${opts(CATS, cat)}</select></label><label class="f" id="hf-amt"${cat === 'wait' || cat === 'ours' ? '' : ' hidden'}>Amount £<input type="number" name="charge" min="0" step="0.01" value="${h.charge ? h.charge.toFixed(2) : ''}" placeholder="0.00"></label></div>
+    <label class="f">Reason / notes<input name="note" value="${esc(h.note)}" placeholder="e.g. Kept waiting at gate 1 hr – our escort was late"></label>
+    <div class="mrow">${id ? `<button type="button" class="btn left" data-act="hremove" data-id="${id}">Remove</button>` : ''}<button type="button" class="btn" data-act="close">Cancel</button><button class="btn red">${id ? 'Save' : 'Add'}</button></div></form>`);
+}
+document.addEventListener('change', e => { if (e.target.name === 'cat' && e.target.form && e.target.form.id === 'hform') document.getElementById('hf-amt').hidden = !['wait', 'ours'].includes(e.target.value); });
 const money = n => '£' + n.toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
 function renderHistory() {
   const all = (S.history || []).slice().sort((a, b) => (b.date + b.time).localeCompare(a.date + a.time));
@@ -509,17 +537,20 @@ function renderHistory() {
       <td class="w"><div class="co"><span class="ico" title="${KINDS[h.kind].label}">${svg(h.kind)}</span>${esc(c.name)}</div><div class="sm">${esc(h.name)} · ${esc(h.detail)}</div></td>
       <td class="b">${proof(h)}</td>
       <td class="o"><span class="oc o-${h.outcome}">${OUTCOMES[h.outcome]}</span></td>
-      <td class="num${!h.charge && !h.note ? ' nil' : ''}">${h.charge ? `<div class="chg">${money(h.charge)}</div><div class="sm">${esc(h.note)}</div>` : `<div class="chg zero">–</div>${h.note ? `<div class="sm">${esc(h.note)}</div>` : ''}`}</td></tr>`; };
-  document.getElementById('v-history').innerHTML = `<div class="hcard">
+      <td class="num${!h.charge && !h.note ? ' nil' : ''}">${h.charge ? `<div class="chg">${money(h.charge)}</div><div class="sm">${esc(h.note)}</div>` : `<div class="chg zero">–</div>${h.note ? `<div class="sm">${esc(h.note)}</div>` : ''}`}</td>
+      <td class="e"><button class="hedit" data-act="hedit" data-id="${h.id}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M14 6l4 4"/></svg>Edit</button></td></tr>`; };
+  document.getElementById('v-history').innerHTML = `<div class="toolbar"><div class="tb-l">Add to delivery history</div>
+    <div class="addgrid two"><button class="addbtn" data-act="hadd" data-kind="delivery"><span class="ai"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 6h12v10H2z"/><path d="M14 9h4l4 4v3h-8"/><circle cx="6" cy="18" r="2"/><circle cx="18" cy="18" r="2"/></svg></span><span>Delivery</span><span class="plus" aria-hidden="true">+</span></button><button class="addbtn" data-act="hadd" data-kind="routine"><span class="ai"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17 2l3 3-3 3"/><path d="M4 11V9a4 4 0 0 1 4-4h12"/><path d="M7 22l-3-3 3-3"/><path d="M20 13v2a4 4 0 0 1-4 4H4"/></svg></span><span>Our order</span><span class="plus" aria-hidden="true">+</span></button></div></div>
+    <div class="hcard">
     <div class="col-h"><h2>Delivery history</h2><button class="count allpill${htype === 'all' ? ' on' : ''}" data-htype="all" style="color:var(--ink);background:var(--bg)">All <b>${all.length}</b></button></div>
     <div class="hsum">${box('ok', 'o-ok')}${box('delay', 'o-delay')}${box('rej', 'o-rej')}${box('rearr', 'o-rearr')}</div>
     <div class="hcharge">
       <div class="hc-total"><span class="hc-k">Total charges</span><b>${money(allTotal)}</b><span class="hc-s">since 3 November 2026</span></div>
-      <div class="hc-break">${crow('wait', 'Kept waiting at gate', all.filter(h => h.charge && h.outcome === 'delay'))}${crow('ours', 'Our error', all.filter(h => h.charge && h.outcome !== 'delay'))}${crow('nil', 'Supplier didn’t book', all.filter(h => !h.charge && h.proof === 'Not booked'))}</div>
+      <div class="hc-break">${crow('wait', 'Kept waiting at gate', all.filter(h => catOf(h) === 'wait'))}${crow('ours', 'Our error', all.filter(h => catOf(h) === 'ours'))}${crow('nil', 'Supplier didn’t book', all.filter(h => catOf(h) === 'supp'))}</div>
     </div>
-    <table class="htable"><thead><tr><th>Date</th><th>Company / delivery</th><th>Booking</th><th>Outcome</th><th class="num">Charges</th></tr></thead>
-    <tbody>${list.map(row).join('') || '<tr><td colspan="5" class="empty">No deliveries with this outcome.</td></tr>'}</tbody>
-    <tfoot><tr><td colspan="4">${htype === 'all' ? 'Total charges' : 'Total – ' + OUTCOMES[htype].toLowerCase()}</td><td class="num">${money(total)}</td></tr></tfoot></table>
+    <table class="htable"><thead><tr><th>Date</th><th>Company / delivery</th><th>Booking</th><th>Outcome</th><th class="num">Charges</th><th><span class="sr">Edit</span></th></tr></thead>
+    <tbody>${list.map(row).join('') || '<tr><td colspan="6" class="empty">No deliveries with this outcome.</td></tr>'}</tbody>
+    <tfoot><tr><td colspan="4">${htype === 'all' ? 'Total charges' : 'Total – ' + OUTCOMES[htype].toLowerCase()}</td><td class="num">${money(total)}</td><td></td></tr></tfoot></table>
     <div class="hnote">Deliveries and our orders since the project began on 3rd November 2026. Charges only apply when a driver is kept waiting at the gate or something went wrong on our side – e.g. we didn’t send the guardroom booking or changed the date at short notice. Suppliers can’t charge us when they didn’t book in with the guardroom themselves. All figures are fictional.</div>
   </div>`;
 }
@@ -714,6 +745,14 @@ document.addEventListener('click', e => {
   if (a === 'signin') { const w = document.getElementById('signedout'); if (w) w.remove(); toast('Signed in as Adrian'); return; }
   if (a === 'viewchase') return viewChase(id);
   if (a === 'mailapp') return;
+  if (a === 'hadd') return hForm(null, el.dataset.kind);
+  if (a === 'hedit') return hForm(id);
+  if (a === 'hremove') {
+    const h = S.history.find(x => x.id === id);
+    if (el.dataset.sure) { S.history = S.history.filter(x => x.id !== id); save(); close(); render(); toast(`${h.name} removed from history`); return; }
+    return modal(`<h3>Remove from history?</h3><div class="sub">${esc(h.name)} · ${esc(co(h.co).name)} · ${esc(fmt(h.date))} ${esc(h.time)}</div>
+      <div class="mrow"><button class="btn" data-act="hedit" data-id="${id}">Back</button><button class="btn red" data-act="hremove" data-sure="1" data-id="${id}">Remove</button></div>`);
+  }
   if (a === 'add') return addForm(el.dataset.kind ? { kind: el.dataset.kind } : {});
   if (a === 'chaseall') return chaseAll();
   if (a === 'bookall') return bookAll();
@@ -751,6 +790,15 @@ document.addEventListener('submit', e => {
     const x = find(fm.dataset.id), c = co(x.co);
     recordChase(x.co, document.querySelector('.modal').dataset.subject, String(new FormData(fm).get('body') || ''));
     save(); close(); render(); toast(`Chase sent to ${c.contact} (${c.name}) – simulated, demo mode`);
+    return;
+  }
+  if (fm.id === 'hform') {
+    e.preventDefault();
+    const f = new FormData(fm), g = k => String(f.get(k) || '').trim(), cat = g('cat'), paid = cat === 'wait' || cat === 'ours';
+    const rec = { kind: g('kind'), co: g('co'), name: g('name'), detail: g('detail') || 'Vehicle', date: g('date'), time: g('time') || '09:00', proof: g('proof'), outcome: g('outcome'), cat,
+      charge: paid ? Math.max(0, Math.round((parseFloat(g('charge')) || 0) * 100) / 100) : 0, note: g('note') || (cat ? CATS[cat] : '') };
+    if (fm.dataset.id) Object.assign(S.history.find(x => x.id === fm.dataset.id), rec); else S.history.push({ id: 'H' + Date.now(), ...rec });
+    save(); close(); render(); toast(fm.dataset.id ? `${rec.name} updated` : `${rec.name} added to delivery history`);
     return;
   }
   if (fm.id !== 'add') return;
