@@ -86,7 +86,7 @@ h1 { font-size: 22px; margin: 0; line-height: 1.2; }
 .k-person { background: #EEF0F3; color: #3D4550; } .k-delivery { background: #E8F0FD; color: #1F57C3; } .k-routine { background: #F3EAFB; color: #6A2BA8; }
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .k-person { background: #2C3238; color: #C9CED4; } :root:not([data-theme="light"]) .k-delivery, :root:not([data-theme="light"]) .tag.b { background: #1B2A44; color: #8FB4F5; } :root:not([data-theme="light"]) .k-routine { background: #2E2140; color: #C9A5F0; } }
 .note { background: var(--bg); border-radius: 8px; padding: 8px 10px; font-size: 13px; color: var(--muted); margin-top: 10px; }
-.ico { display: inline-grid; place-items: center; width: 24px; height: 24px; border-radius: 6px; flex: none; vertical-align: -6px; margin-right: 7px; }
+.ico { background: var(--bg); color: var(--ink); border: 1px solid var(--line); display: inline-grid; place-items: center; width: 24px; height: 24px; border-radius: 6px; flex: none; vertical-align: -6px; margin-right: 7px; }
 .ico svg, .types svg, .btn svg { width: 15px; height: 15px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 .btn svg { width: 14px; height: 14px; vertical-align: -2px; margin-right: 4px; }
 .types svg { width: 16px; height: 16px; }
@@ -123,6 +123,8 @@ h1 { font-size: 22px; margin: 0; line-height: 1.2; }
 #list-bad .acts { width: 100%; max-width: none; padding-left: 58px; justify-content: flex-start; }
 #list-bad .more { flex-basis: auto; margin: 0 0 0 auto; align-self: center; }
 .toolbar { display: flex; flex-wrap: wrap; gap: 10px 22px; background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 10px 14px; margin-bottom: 14px; }
+.dt { white-space: normal; }
+.dt .ty { color: var(--ink); font-weight: 600; }
 .tb-grp { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
 .tb-l { flex-basis: 100%; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); margin-right: 4px; }
 .tb-n { background: #D6102D; color: #fff; border-radius: 99px; padding: 0 7px; font-size: 11.5px; margin-left: 6px; }
@@ -338,9 +340,9 @@ function itemRow(x) {
     : routine
       ? `<button class="btn red" data-act="bookus" data-id="${x.id}">${svg('mail')}Book with guardroom</button>`
       : `<button class="btn outline" data-act="chase" data-id="${x.id}">${svg('mail')}Send chase</button><button class="btn green" data-act="book" data-id="${x.id}">${svg('check')}Mark as booked</button>`;
-  const icon = `<span class="ico k-${x.kind}" title="${k.label}">${svg(x.kind)}</span>`;
+  const icon = `<span class="ico" title="${k.label}">${svg(x.kind)}</span>`;
   return `<div class="item"><div class="date ${!x.booked && days <= 1 ? 'soon' : ''}">${when}<b>${d.getDate()}</b>${MONTHS[d.getMonth()]}</div>
-    <div class="main"><div class="nm">${icon}${esc(x.name)}<span class="kind k-${x.kind}">${k.label}</span></div><div class="dt">${esc(c.name)} · ${esc(x.detail)}${x.kind !== 'person' ? ' · ' + esc(x.time) : ''}</div>${tag}</div>
+    <div class="main"><div class="nm">${icon}${esc(x.name)}</div><div class="dt"><span class="ty">${k.label}</span> · ${esc(c.name)} · ${esc(x.detail)}${x.kind !== 'person' ? ' · ' + esc(x.time) : ''}</div>${tag}</div>
     <div class="acts">${acts}<span class="more"><button class="link rm" data-act="remove" data-id="${x.id}">Remove</button></span></div></div>`;
 }
 function grouped(list) {
