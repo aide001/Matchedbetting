@@ -341,36 +341,38 @@ function ourEmail(x, on) {
 }
 const co = id => COMPANIES.find(c => c.id === id) || { name: id, contact: '', phone: '', email: '' };
 const OUTCOMES = { ok: 'Successful', delay: 'Delayed at gate', rej: 'Rejected at gate', rearr: 'Rearranged' };
+const PROJECT_START = '2026-11-03';
 const pastWorkday = n => { let s = TODAY, c = 0; for (;;) { s = addDays(s, -1); const w = parse(s).getDay(); if (w && w < 6) { c++; if (c === n) return s; } } };
 function seedHistory() {
   // [workdays ago, time, company, kind, delivery, vehicle, booking proof, outcome, charge £, charge note]
   const rows = [
     [1, '08:30', 'AP', 'delivery', 'Metal stud & track', 'Rigid 18t · GN70 PFS', 'CC email', 'ok', 0, ''],
     [1, '07:45', 'GW', 'routine', 'Skip exchange – 8yd mixed waste', 'Skip lorry · SK21 WST', 'Booked by us', 'ok', 0, ''],
-    [2, '10:00', 'PC', 'delivery', 'Type 1 aggregate', 'Tipper 26t · reg not given', 'Not booked', 'rej', 150, 'Failed delivery – no guardroom booking'],
+    [2, '10:00', 'PC', 'delivery', 'Type 1 aggregate', 'Tipper 26t · reg not given', 'Not booked', 'rej', 0, 'No charge – supplier didn’t book with the guardroom'],
     [2, '13:30', 'MM', 'delivery', 'Fan coil units', 'Rigid 18t · WX21 MMS', 'Phone call', 'ok', 0, ''],
-    [3, '09:00', 'HO', 'delivery', 'Desks & chairs', 'Articulated 16.5m · HV19 OFC', 'CC email', 'delay', 90, 'Waiting time – 2 hrs (wrong reg on booking)'],
-    [3, '10:00', 'WS', 'routine', 'Welfare supplies – toiletries & cleaning', 'Van 3.5t · HW70 SUP', 'Booked by us', 'ok', 0, ''],
-    [4, '08:00', 'SF', 'delivery', 'Carpet tiles', 'Rigid 18t · NF70 KRT', 'CC email', 'ok', 0, ''],
-    [5, '07:30', 'VC', 'delivery', 'Ceiling tiles', 'Rigid 7.5t · YK19 VTX', 'Not booked', 'rearr', 85, 'Redelivery – booked with under 24 hrs notice'],
-    [6, '09:30', 'BE', 'delivery', 'Cable tray', 'Van 3.5t · BL22 ECT', 'CC email', 'ok', 0, ''],
-    [6, '07:45', 'GW', 'routine', 'Skip exchange – 8yd mixed waste', 'Skip lorry · SK21 WST', 'Booked by us', 'ok', 0, ''],
-    [7, '11:00', 'AP', 'delivery', 'Plasterboard', 'Rigid 26t HIAB · reg not given', 'Not booked', 'rej', 150, 'Failed delivery – no guardroom booking'],
-    [8, '08:30', 'CD', 'delivery', 'Paint & sundries', 'Van 3.5t · CD68 DEC', 'Phone call', 'ok', 0, ''],
-    [9, '14:00', 'MM', 'delivery', 'Pipework & fittings', 'Rigid 7.5t · MM20 PIP', 'CC email', 'delay', 45, 'Waiting time – 1 hr (vehicle not on gate list)'],
-    [10, '08:00', 'PC', 'delivery', 'Drainage pipes', 'Rigid 18t · PC71 CIV', 'CC email', 'ok', 0, ''],
-    [11, '07:45', 'GW', 'routine', 'Skip exchange – 8yd mixed waste', 'Skip lorry · SK21 WST', 'Booked by us', 'ok', 0, ''],
-    [11, '09:00', 'HO', 'delivery', 'Bedroom furniture', 'Articulated 16.5m · HV19 OFC', 'CC email', 'ok', 0, ''],
-    [12, '10:30', 'SF', 'delivery', 'Vinyl flooring', 'Van 3.5t · reg not given', 'Not booked', 'rej', 150, 'Failed delivery – no guardroom booking'],
-    [13, '10:00', 'WS', 'routine', 'Welfare supplies – toiletries & cleaning', 'Van 3.5t · HW70 SUP', 'Booked by us', 'ok', 0, ''],
-    [14, '08:30', 'VC', 'delivery', 'Ceiling grid', 'Rigid 7.5t · YK19 VTX', 'Phone call', 'ok', 0, ''],
-    [15, '13:00', 'BE', 'delivery', 'Distribution boards', 'Rigid 7.5t · BL22 ECT', 'CC email', 'rearr', 0, 'Rearranged by supplier – no charge'],
-    [16, '07:45', 'GW', 'routine', 'Skip exchange – 8yd mixed waste', 'Skip lorry · SK21 WST', 'Booked by us', 'ok', 0, ''],
-    [17, '09:00', 'AP', 'delivery', 'Partition panels', 'Rigid 18t · GN70 PFS', 'CC email', 'ok', 0, ''],
-    [18, '08:00', 'MM', 'delivery', 'Air handling units', 'Rigid 26t HIAB · WX21 MMS', 'Phone call', 'delay', 45, 'Waiting time – 1 hr (crane escort late)'],
-    [19, '11:30', 'CD', 'delivery', 'Wall coverings', 'Van 3.5t · CD68 DEC', 'CC email', 'ok', 0, ''],
+    [3, '09:00', 'HO', 'delivery', 'Desks & chairs', 'Articulated 16.5m · HV19 OFC', 'CC email', 'delay', 90, 'Kept waiting at gate 2 hrs – our escort wasn’t ready'],
+    [4, '10:00', 'WS', 'routine', 'Welfare supplies – toiletries & cleaning', 'Van 3.5t · HW70 SUP', 'Booked by us', 'ok', 0, ''],
+    [5, '08:00', 'SF', 'delivery', 'Carpet tiles', 'Rigid 18t · NF70 KRT', 'CC email', 'ok', 0, ''],
+    [6, '07:30', 'VC', 'delivery', 'Ceiling tiles', 'Rigid 7.5t · YK19 VTX', 'Not booked', 'rearr', 0, 'No charge – supplier didn’t book, rearranged for a later date'],
+    [7, '07:45', 'GW', 'routine', 'Skip exchange – 8yd mixed waste', 'Skip lorry · SK21 WST', 'Booked by us', 'rej', 150, 'Our error – we didn’t send the guardroom booking'],
+    [7, '09:30', 'BE', 'delivery', 'Cable tray', 'Van 3.5t · BL22 ECT', 'CC email', 'ok', 0, ''],
+    [8, '11:00', 'AP', 'delivery', 'Plasterboard', 'Rigid 26t HIAB · reg not given', 'Not booked', 'rej', 0, 'No charge – supplier didn’t book with the guardroom'],
+    [9, '08:30', 'CD', 'delivery', 'Paint & sundries', 'Van 3.5t · CD68 DEC', 'Phone call', 'ok', 0, ''],
+    [10, '14:00', 'MM', 'delivery', 'Pipework & fittings', 'Rigid 7.5t · MM20 PIP', 'CC email', 'delay', 45, 'Kept waiting at gate 1 hr – we left the vehicle off the gate list'],
+    [11, '08:00', 'PC', 'delivery', 'Drainage pipes', 'Rigid 18t · PC71 CIV', 'CC email', 'ok', 0, ''],
+    [12, '10:00', 'WS', 'routine', 'Welfare supplies – toiletries & cleaning', 'Van 3.5t · HW70 SUP', 'Booked by us', 'rearr', 85, 'Our error – we moved the date at short notice'],
+    [13, '09:00', 'HO', 'delivery', 'Bedroom furniture', 'Articulated 16.5m · HV19 OFC', 'CC email', 'ok', 0, ''],
+    [14, '10:30', 'SF', 'delivery', 'Vinyl flooring', 'Van 3.5t · reg not given', 'Not booked', 'rej', 0, 'No charge – supplier didn’t book with the guardroom'],
+    [15, '07:45', 'GW', 'routine', 'Skip exchange – 8yd mixed waste', 'Skip lorry · SK21 WST', 'Booked by us', 'ok', 0, ''],
+    [16, '08:30', 'VC', 'delivery', 'Ceiling grid', 'Rigid 7.5t · YK19 VTX', 'Phone call', 'ok', 0, ''],
+    [17, '13:00', 'BE', 'delivery', 'Distribution boards', 'Rigid 7.5t · BL22 ECT', 'CC email', 'rearr', 0, 'Rearranged by supplier – no charge'],
+    [18, '09:00', 'AP', 'delivery', 'Partition panels', 'Rigid 18t · GN70 PFS', 'CC email', 'ok', 0, ''],
+    [19, '08:00', 'MM', 'delivery', 'Air handling units', 'Rigid 26t HIAB · WX21 MMS', 'Phone call', 'delay', 45, 'Kept waiting at gate 1 hr – our crane escort was late'],
+    [20, '11:30', 'CD', 'delivery', 'Wall coverings', 'Van 3.5t · CD68 DEC', 'CC email', 'ok', 0, ''],
+    [21, '07:45', 'GW', 'routine', 'Skip delivery – 8yd mixed waste', 'Skip lorry · SK21 WST', 'Booked by us', 'ok', 0, ''],
+    [22, '08:00', 'WS', 'routine', 'Welfare cabins – first delivery to site', 'Rigid 26t HIAB · HW70 SUP', 'Booked by us', 'ok', 0, ''],
   ];
-  return rows.map((r, i) => ({ id: 'H' + (i + 1), date: pastWorkday(r[0]), time: r[1], co: r[2], kind: r[3], name: r[4], detail: r[5], proof: r[6], outcome: r[7], charge: r[8], note: r[9] }));
+  return rows.map((r, i) => ({ id: 'H' + (i + 1), date: pastWorkday(r[0]) < PROJECT_START ? PROJECT_START : pastWorkday(r[0]), time: r[1], co: r[2], kind: r[3], name: r[4], detail: r[5], proof: r[6], outcome: r[7], charge: r[8], note: r[9] }));
 }
 function seed() {
   // [kind, name, detail, company, working-day offset, time, booked: 'cc' | 'call' | '']
@@ -436,12 +438,12 @@ function seed() {
     items.push({ id: 'I' + (++n), kind: 'routine', name: 'Welfare supplies – toiletries & cleaning', detail: 'Van 3.5t · reg TBC', co: 'WS', date: thu, time: '10:00', booked: null, chased: null });
   }
   items.push({ id: 'I' + (++n), kind: 'routine', name: 'Skip collection – plasterboard waste', detail: 'Skip lorry · reg TBC', co: 'GW', date: workday(8), time: '13:00', booked: null, chased: null });
-  return { v: 8, seeded: TODAY, items, history: seedHistory() };
+  return { v: 9, seeded: TODAY, items, history: seedHistory() };
 }
 const KEY = 'reds10-guardroom-simple';
 let S = null, range = 7, type = 'all', view = 'bookings', htype = 'all';
 try { S = JSON.parse(localStorage.getItem(KEY)); } catch (e) { S = null; }
-if (!S || S.v !== 8 || !Array.isArray(S.items) || S.seeded !== TODAY && diff(S.seeded || TODAY, TODAY) > 6) S = seed();
+if (!S || S.v !== 9 || !Array.isArray(S.items) || S.seeded !== TODAY && diff(S.seeded || TODAY, TODAY) > 6) S = seed();
 try { range = +localStorage.getItem(KEY + '-range') === 28 ? 28 : 7; view = localStorage.getItem(KEY + '-view') === 'history' ? 'history' : 'bookings'; } catch (e) { range = 7; }
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); localStorage.setItem(KEY + '-range', String(range)); } catch (e) { /* storage unavailable */ } };
 
@@ -492,11 +494,11 @@ function renderHistory() {
   document.getElementById('v-history').innerHTML = `<div class="hcard">
     <div class="col-h"><h2>Delivery history</h2><button class="count allpill${htype === 'all' ? ' on' : ''}" data-htype="all" style="color:var(--ink);background:var(--bg)">All <b>${all.length}</b></button></div>
     <div class="hsum">${box('ok', 'o-ok')}${box('delay', 'o-delay')}${box('rej', 'o-rej')}${box('rearr', 'o-rearr')}</div>
-    <div class="hcharge">Charges – last 4 weeks <b>${money(allTotal)}</b> <span>${n('rej')} rejected · ${n('delay')} delayed · ${all.filter(h => h.charge && h.outcome === 'rearr').length} short-notice rearranged</span></div>
+    <div class="hcharge">Charges since 3rd November 2026 <b>${money(allTotal)}</b> <span>${all.filter(h => h.charge && h.outcome === 'delay').length} kept waiting at gate · ${all.filter(h => h.charge && h.outcome !== 'delay').length} our error</span></div>
     <table class="htable"><thead><tr><th>Date</th><th>Company / delivery</th><th>Booking</th><th>Outcome</th><th class="num">Charges</th></tr></thead>
     <tbody>${list.map(row).join('') || '<tr><td colspan="5" class="empty">No deliveries with this outcome.</td></tr>'}</tbody>
     <tfoot><tr><td colspan="4">${htype === 'all' ? 'Total charges' : 'Total – ' + OUTCOMES[htype].toLowerCase()}</td><td class="num">${money(total)}</td></tr></tfoot></table>
-    <div class="hnote">Deliveries and our orders over the last 4 weeks, with what happened at the gate. Charges are the costs raised for failed deliveries, waiting time and short-notice redeliveries. All figures are fictional.</div>
+    <div class="hnote">Deliveries and our orders since the project began on 3rd November 2026. Charges only apply when a driver is kept waiting at the gate or something went wrong on our side – e.g. we didn’t send the guardroom booking or changed the date at short notice. Suppliers can’t charge us when they didn’t book in with the guardroom themselves. All figures are fictional.</div>
   </div>`;
 }
 function render() {
@@ -505,7 +507,7 @@ function render() {
   document.getElementById('v-history').hidden = view !== 'history';
   document.getElementById('seg-range').hidden = view !== 'bookings';
   document.getElementById('h-title').textContent = view === 'history' ? 'Delivery history' : 'Guardroom bookings';
-  document.getElementById('h-sub').textContent = view === 'history' ? 'Past deliveries over the last 4 weeks – whether they got through the gate, and any charges.' : 'All personnel and deliveries must be arranged with the guardroom at least 24 hours prior to arrival.';
+  document.getElementById('h-sub').textContent = view === 'history' ? 'Past deliveries since project began on 3rd November 2026' : 'All personnel and deliveries must be arranged with the guardroom at least 24 hours prior to arrival.';
   if (view === 'history') renderHistory();
   const end = addDays(TODAY, range);
   const window_ = S.items.filter(x => x.date >= TODAY && x.date <= end);
