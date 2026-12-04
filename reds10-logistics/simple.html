@@ -207,6 +207,22 @@ h1 { font-size: 22px; margin: 0; line-height: 1.2; }
 .oc.o-ok { background: var(--green-bg); color: var(--green); } .oc.o-delay { background: var(--amber-bg); color: var(--amber); } .oc.o-rej { background: var(--red-bg); color: var(--red); } .oc.o-rearr { background: var(--bg); color: var(--muted); border: 1px solid var(--line); }
 .chg { font-weight: 700; } .chg.zero { color: var(--muted); font-weight: 400; }
 .htable tfoot td { font-weight: 800; background: var(--bg); border-top: 2px solid var(--line); }
+.hfilt { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 10px 12px; padding: 14px 16px; border-bottom: 1px solid var(--line); }
+.hf { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.hf > span { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .07em; color: var(--muted); }
+.hf input, .hf select { width: 100%; min-width: 0; padding: 8px 10px; border: 1px solid var(--line); border-radius: 8px; background: var(--bg); color: var(--ink); font: inherit; font-size: 14px; }
+.hf input:focus, .hf select:focus { outline: 2px solid var(--ink); outline-offset: -1px; }
+.hf.q { grid-column: span 3; }
+.hf-foot { grid-column: 1 / -1; display: flex; align-items: center; gap: 10px; flex-wrap: wrap; font-size: 13px; color: var(--muted); }
+.hf-foot b { color: var(--ink); }
+.hf-foot .link { color: var(--red); font-weight: 700; }
+.hf-more { display: none; }
+@media (max-width: 700px) {
+  .hfilt { grid-template-columns: 1fr 1fr; } .hf.q { grid-column: 1 / -1; }
+  .hf-more { display: flex; grid-column: 1 / -1; justify-content: space-between; align-items: center; border: 1px solid var(--line); background: var(--card); color: var(--ink); border-radius: 8px; padding: 9px 12px; font: inherit; font-weight: 700; font-size: 14px; cursor: pointer; }
+  .hf-more i { font-style: normal; background: #D6102D; color: #fff; border-radius: 99px; padding: 0 7px; font-size: 12px; margin-left: 6px; }
+  .hfilt:not(.open) .hf.x { display: none; }
+}
 .addgrid.two { grid-template-columns: repeat(2, 1fr); }
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 .htable td.e { width: 1%; text-align: right; }
@@ -399,7 +415,7 @@ function seedHistory() {
     [21, '07:45', 'GW', 'routine', 'Skip delivery – 8yd mixed waste', 'Skip lorry · SK21 WST', 'Booked by us', 'ok', 0, ''],
     [22, '08:00', 'WS', 'routine', 'Welfare cabins – first delivery to site', 'Rigid 26t HIAB · HW70 SUP', 'Booked by us', 'ok', 0, ''],
   ];
-  return rows.map((r, i) => ({ id: 'H' + (i + 1), date: pastWorkday(r[0]) < PROJECT_START ? PROJECT_START : pastWorkday(r[0]), time: r[1], co: r[2], kind: r[3], name: r[4], detail: r[5], proof: r[6], outcome: r[7], charge: r[8], note: r[9] }));
+  return rows.map((r, i) => ({ id: 'H' + (i + 1), date: r[0] === 22 || pastWorkday(r[0]) < PROJECT_START ? PROJECT_START : pastWorkday(r[0]), time: r[1], co: r[2], kind: r[3], name: r[4], detail: r[5], proof: r[6], outcome: r[7], charge: r[8], note: r[9] }));
 }
 function seed() {
   // [kind, name, detail, company, working-day offset, time, booked: 'cc' | 'call' | '']
@@ -469,6 +485,8 @@ function seed() {
 }
 const KEY = 'reds10-guardroom-simple';
 let S = null, range = 7, type = 'all', view = 'bookings', htype = 'all';
+const HF0 = { q: '', co: '', kind: '', proof: '', chg: '', from: '', to: '' };
+let hf = { ...HF0 }, hfOpen = false;
 try { S = JSON.parse(localStorage.getItem(KEY)); } catch (e) { S = null; }
 if (!S || S.v !== 9 || !Array.isArray(S.items) || S.seeded !== TODAY && diff(S.seeded || TODAY, TODAY) > 6) S = seed();
 try { range = +localStorage.getItem(KEY + '-range') === 28 ? 28 : 7; view = localStorage.getItem(KEY + '-view') === 'history' ? 'history' : 'bookings'; } catch (e) { range = 7; }
@@ -521,13 +539,44 @@ function hForm(id, kind) {
     <label class="f">Reason / notes<input name="note" value="${esc(h.note)}" placeholder="e.g. Kept waiting at gate 1 hr – our escort was late"></label>
     <div class="mrow">${id ? `<button type="button" class="btn left" data-act="hremove" data-id="${id}">Remove</button>` : ''}<button type="button" class="btn" data-act="close">Cancel</button><button class="btn red">${id ? 'Save' : 'Add'}</button></div></form>`);
 }
+document.addEventListener('input', e => {
+  if (e.target.dataset.hf !== 'q') return;
+  const pos = e.target.selectionStart; hf.q = e.target.value; render();
+  const q = document.getElementById('hf-q'); q.focus(); try { q.setSelectionRange(pos, pos); } catch (err) { /* ignore */ }
+});
+document.addEventListener('change', e => {
+  const k = e.target.dataset.hf; if (!k || k === 'q') return;
+  if (k === 'outcome') htype = e.target.value || 'all'; else hf[k] = e.target.value;
+  render();
+});
 document.addEventListener('change', e => { if (e.target.name === 'cat' && e.target.form && e.target.form.id === 'hform') document.getElementById('hf-amt').hidden = !['wait', 'ours'].includes(e.target.value); });
 const money = n => '£' + n.toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
 function renderHistory() {
   const all = (S.history || []).slice().sort((a, b) => (b.date + b.time).localeCompare(a.date + a.time));
-  const list = all.filter(h => htype === 'all' || h.outcome === htype);
-  const n = k => all.filter(h => h.outcome === k).length;
-  const total = list.reduce((t, h) => t + h.charge, 0), allTotal = all.reduce((t, h) => t + h.charge, 0);
+  const q = hf.q.toLowerCase();
+  const base = all.filter(h => (!q || [co(h.co).name, h.name, h.detail, h.note].join(' ').toLowerCase().includes(q))
+    && (!hf.co || h.co === hf.co) && (!hf.kind || h.kind === hf.kind) && (!hf.proof || h.proof === hf.proof)
+    && (!hf.chg || (hf.chg === 'any' ? h.charge > 0 : hf.chg === 'none' ? !h.charge : catOf(h) === hf.chg))
+    && (!hf.from || h.date >= hf.from) && (!hf.to || h.date <= hf.to));
+  const list = base.filter(h => htype === 'all' || h.outcome === htype);
+  const active = list.length !== all.length || htype !== 'all' || Object.values(hf).some(Boolean);
+  const n = k => base.filter(h => h.outcome === k).length;
+  const total = list.reduce((t, h) => t + h.charge, 0), allTotal = total;
+  const sel = (a, b) => a === b ? ' selected' : '', opt = (o, v) => Object.entries(o).map(([k, l]) => `<option value="${esc(k)}"${sel(k, v)}>${esc(l)}</option>`).join('');
+  const cos = COMPANIES.filter(c => all.some(h => h.co === c.id));
+  const nf = ['co', 'kind', 'proof', 'chg', 'from', 'to'].filter(k => hf[k]).length + (htype !== 'all' ? 1 : 0);
+  const filters = `<div class="hfilt${hfOpen ? ' open' : ''}">
+      <label class="hf q"><span>Search</span><input id="hf-q" type="search" data-hf="q" value="${esc(hf.q)}" placeholder="Company, delivery, reg or note" autocomplete="off"></label>
+      <button class="hf-more" data-act="hfmore" aria-expanded="${hfOpen}"><span>Filters${nf ? ` <i>${nf}</i>` : ''}</span><span aria-hidden="true">${hfOpen ? '▴' : '▾'}</span></button>
+      <label class="hf x"><span>From</span><input type="date" data-hf="from" min="${PROJECT_START}" max="${TODAY}" value="${hf.from}"></label>
+      <label class="hf x"><span>To</span><input type="date" data-hf="to" min="${PROJECT_START}" max="${TODAY}" value="${hf.to}"></label>
+      <label class="hf x"><span>Company</span><select data-hf="co"><option value="">All companies</option>${cos.map(c => `<option value="${c.id}"${sel(c.id, hf.co)}>${esc(c.name)}</option>`).join('')}</select></label>
+      <label class="hf x"><span>Type</span><select data-hf="kind">${opt({ '': 'All types', delivery: 'Deliveries', routine: 'Our orders' }, hf.kind)}</select></label>
+      <label class="hf x"><span>Booking</span><select data-hf="proof">${opt({ '': 'All bookings', 'CC email': 'CC’d email', 'Phone call': 'Phone call', 'Booked by us': 'Booked by us', 'Not booked': 'Not booked' }, hf.proof)}</select></label>
+      <label class="hf x"><span>Outcome</span><select data-hf="outcome">${opt({ all: 'All outcomes', ...OUTCOMES }, htype)}</select></label>
+      <label class="hf x"><span>Charge</span><select data-hf="chg">${opt({ '': 'All', any: 'Charged', wait: 'Kept waiting at gate', ours: 'Our error', none: 'No charge', supp: 'Supplier didn’t book' }, hf.chg)}</select></label>
+      <div class="hf-foot">${active ? `<span>Showing <b>${list.length}</b> of ${all.length} deliveries</span><button class="link" data-act="hfclear">Clear filters</button>` : `<span>Showing all <b>${all.length}</b> deliveries</span>`}</div>
+    </div>`;
   const crow = (cls, label, hs) => { const t = hs.reduce((a, h) => a + h.charge, 0), pl = hs.length === 1 ? 'delivery' : 'deliveries';
     return `<div class="hc-row ${cls}"><div class="hc-top"><span class="hc-l">${label}</span><span class="hc-n">${hs.length} ${pl}</span><b>${cls === 'nil' ? 'No charge' : money(t)}</b></div>${cls === 'nil' ? '' : `<div class="hc-bar"><i style="width:${allTotal ? Math.round(t / allTotal * 100) : 0}%"></i></div>`}</div>`; };
   const box = (k, cls) => `<button class="sp ${cls}${htype === k ? ' on' : ''}" data-htype="${htype === k ? 'all' : k}"><span class="sp-l">${OUTCOMES[k]}</span><b>${n(k)}</b></button>`;
@@ -542,16 +591,17 @@ function renderHistory() {
   document.getElementById('v-history').innerHTML = `<div class="toolbar"><div class="tb-l">Add to delivery history</div>
     <div class="addgrid two"><button class="addbtn" data-act="hadd" data-kind="delivery"><span class="ai"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 6h12v10H2z"/><path d="M14 9h4l4 4v3h-8"/><circle cx="6" cy="18" r="2"/><circle cx="18" cy="18" r="2"/></svg></span><span>Delivery</span><span class="plus" aria-hidden="true">+</span></button><button class="addbtn" data-act="hadd" data-kind="routine"><span class="ai"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17 2l3 3-3 3"/><path d="M4 11V9a4 4 0 0 1 4-4h12"/><path d="M7 22l-3-3 3-3"/><path d="M20 13v2a4 4 0 0 1-4 4H4"/></svg></span><span>Our order</span><span class="plus" aria-hidden="true">+</span></button></div></div>
     <div class="hcard">
-    <div class="col-h"><h2>Delivery history</h2><button class="count allpill${htype === 'all' ? ' on' : ''}" data-htype="all" style="color:var(--ink);background:var(--bg)">All <b>${all.length}</b></button></div>
+    <div class="col-h"><h2>Delivery history</h2><button class="count allpill${active ? '' : ' on'}" data-act="hfclear" title="Show all" style="color:var(--ink);background:var(--bg)">All <b>${all.length}</b></button></div>
+    ${filters}
     <div class="hsum">${box('ok', 'o-ok')}${box('delay', 'o-delay')}${box('rej', 'o-rej')}${box('rearr', 'o-rearr')}</div>
     <div class="hcharge">
-      <div class="hc-total"><span class="hc-k">Total charges</span><b>${money(allTotal)}</b><span class="hc-s">since 3 November 2026</span></div>
-      <div class="hc-break">${crow('wait', 'Kept waiting at gate', all.filter(h => catOf(h) === 'wait'))}${crow('ours', 'Our error', all.filter(h => catOf(h) === 'ours'))}${crow('nil', 'Supplier didn’t book', all.filter(h => catOf(h) === 'supp'))}</div>
+      <div class="hc-total"><span class="hc-k">Total charges</span><b>${money(allTotal)}</b><span class="hc-s">${active ? 'for the filtered deliveries' : 'since 3 November 2026'}</span></div>
+      <div class="hc-break">${crow('wait', 'Kept waiting at gate', list.filter(h => catOf(h) === 'wait'))}${crow('ours', 'Our error', list.filter(h => catOf(h) === 'ours'))}${crow('nil', 'Supplier didn’t book', list.filter(h => catOf(h) === 'supp'))}</div>
     </div>
     <table class="htable"><thead><tr><th>Date</th><th>Company / delivery</th><th>Booking</th><th>Outcome</th><th class="num">Charges</th><th><span class="sr">Edit</span></th></tr></thead>
-    <tbody>${list.map(row).join('') || '<tr><td colspan="6" class="empty">No deliveries with this outcome.</td></tr>'}</tbody>
-    <tfoot><tr><td colspan="4">${htype === 'all' ? 'Total charges' : 'Total – ' + OUTCOMES[htype].toLowerCase()}</td><td class="num">${money(total)}</td><td></td></tr></tfoot></table>
-    <div class="hnote">Deliveries and our orders since the project began on 3rd November 2026. Charges only apply when a driver is kept waiting at the gate or something went wrong on our side – e.g. we didn’t send the guardroom booking or changed the date at short notice. Suppliers can’t charge us when they didn’t book in with the guardroom themselves. All figures are fictional.</div>
+    <tbody>${list.map(row).join('') || '<tr><td colspan="6" class="empty">No deliveries match these filters.</td></tr>'}</tbody>
+    <tfoot><tr><td colspan="4">${active ? `Total charges – ${list.length} filtered` : 'Total charges'}</td><td class="num">${money(total)}</td><td></td></tr></tfoot></table>
+    <div class="hnote">Deliveries and our orders since the project began on 3 November 2026. Charges only apply when a driver is kept waiting at the gate or something went wrong on our side – e.g. we didn’t send the guardroom booking or changed the date at short notice. Suppliers can’t charge us when they didn’t book in with the guardroom themselves. All figures are fictional.</div>
   </div>`;
 }
 function render() {
@@ -745,6 +795,8 @@ document.addEventListener('click', e => {
   if (a === 'signin') { const w = document.getElementById('signedout'); if (w) w.remove(); toast('Signed in as Adrian'); return; }
   if (a === 'viewchase') return viewChase(id);
   if (a === 'mailapp') return;
+  if (a === 'hfmore') { hfOpen = !hfOpen; render(); return; }
+  if (a === 'hfclear') { hf = { ...HF0 }; htype = 'all'; render(); return; }
   if (a === 'hadd') return hForm(null, el.dataset.kind);
   if (a === 'hedit') return hForm(id);
   if (a === 'hremove') {
