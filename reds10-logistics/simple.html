@@ -312,7 +312,7 @@ label.f input, label.f select { display: block; width: 100%; margin-top: 4px; pa
 <div class="topbar"><div class="tb-in"><div class="brand"><span class="mark" aria-hidden="true"></span><span class="bn">Logistics</span></div><span class="concept">Unofficial concept</span><div class="user"><span class="av" aria-hidden="true">AR</span><span class="who-l"><span class="lia">Logged in as </span><b>Adrian<span class="ln"> Rochester</span></b></span><button class="signout" data-act="signout">Sign out</button></div></div></div>
 <nav class="tabs" aria-label="Pages"><div class="tabs-in"><button class="tab" data-view="bookings">Bookings</button><button class="tab" data-view="history">Delivery history</button></div></nav>
 <section class="hero"><div class="hero-in">
-  <div><div class="eyebrow">Harbour Point accommodation (fictional) · <span id="today"></span></div><h1 id="h-title">Guard Room bookings</h1><p id="h-sub">All personnel and deliveries must be arranged with the guardroom at least 24 hours prior to arrival.</p></div>
+  <div><div class="eyebrow">Harbour Point accommodation (fictional) · <span id="today"></span></div><h1 id="h-title">Guard Room Bookings</h1><p id="h-sub">All personnel and deliveries must be arranged with the guardroom at least 24 hours prior to arrival.</p></div>
   <div class="seg" id="seg-range" role="tablist"><button data-range="7">Next 7 days</button><button data-range="28">Next 4 weeks</button></div>
 </div></section>
 <div class="wrap">
@@ -610,7 +610,7 @@ function render() {
   document.getElementById('v-bookings').hidden = view !== 'bookings';
   document.getElementById('v-history').hidden = view !== 'history';
   document.getElementById('seg-range').hidden = view !== 'bookings';
-  document.getElementById('h-title').textContent = view === 'history' ? 'Delivery history' : 'Guard Room bookings';
+  document.getElementById('h-title').textContent = view === 'history' ? 'Delivery history' : 'Guard Room Bookings';
   document.getElementById('h-sub').textContent = view === 'history' ? 'Record of all deliveries since the project commenced on 3 November 2026.' : 'All personnel and deliveries must be arranged with the guardroom at least 24 hours prior to arrival.';
   if (view === 'history') renderHistory();
   const end = addDays(TODAY, range);
