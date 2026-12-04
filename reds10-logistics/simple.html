@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Guardroom Bookings</title>
+<title>Guard Room Bookings</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700;800&family=Barlow+Condensed:wght@600;700;800&display=swap" rel="stylesheet">
 <style>
@@ -38,7 +38,7 @@ button { font: inherit; cursor: pointer; }
 .bl { font: 600 13px/1 Barlow, sans-serif; text-transform: uppercase; letter-spacing: .18em; color: #6B737D; padding-left: 10px; border-left: 1px solid #D5D9DF; }
 .user { display: flex; align-items: center; gap: 10px; padding-left: 14px; margin-left: 4px; border-left: 1px solid #D5D9DF; font-size: 13.5px; color: #4A525C; }
 .user b { color: #1E2227; }
-.av { width: 30px; height: 30px; border-radius: 50%; background: #1E2227; color: #fff; display: grid; place-items: center; font-weight: 700; font-size: 14px; flex: none; }
+.av { width: 30px; height: 30px; border-radius: 50%; background: #1E2227; color: #fff; display: grid; place-items: center; font-weight: 700; font-size: 12px; letter-spacing: .02em; flex: none; }
 .signout { border: 1px solid #D5D9DF; background: #fff; color: #1E2227; border-radius: 8px; padding: 5px 10px; font: 600 12.5px Barlow, sans-serif; cursor: pointer; }
 .signout:hover { border-color: #1E2227; }
 .so-wrap { position: fixed; inset: 0; z-index: 30; background: #1E2227; display: grid; place-items: center; padding: 16px; }
@@ -47,6 +47,7 @@ button { font: inherit; cursor: pointer; }
 .so-card p { color: #5B636D; margin: 0 0 18px; font-size: 14px; }
 .so-card .mark { display: block; width: 40px; height: 40px; margin: 0 auto; }
 .so-card .btn { width: 100%; padding: 11px; font-size: 15px; justify-content: center; }
+@media (max-width: 430px) { .ln { display: none; } }
 @media (max-width: 560px) { .lia, .concept { display: none; } .user { margin-left: auto; padding-left: 0; border-left: 0; } }
 .concept { margin-left: auto; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .1em; color: #D6102D; border: 1.5px solid #D6102D; border-radius: 4px; padding: 3px 8px; }
 .hero { background: linear-gradient(112deg, #1E2227 0 64%, #D6102D 64% 66.5%, #2A2F35 66.5%); color: #fff; }
@@ -308,10 +309,10 @@ label.f input, label.f select { display: block; width: 100%; margin-top: 4px; pa
 <body>
 
 <div class="banner"><b>CONCEPT PROTOTYPE</b>Unofficial · fictional data · no emails are sent · supports, does not replace, MOD access procedures</div>
-<div class="topbar"><div class="tb-in"><div class="brand"><span class="mark" aria-hidden="true"></span><span class="bn">Logistics</span></div><span class="concept">Unofficial concept</span><div class="user"><span class="av" aria-hidden="true">A</span><span class="who-l"><span class="lia">Logged in as </span><b>Adrian</b></span><button class="signout" data-act="signout">Sign out</button></div></div></div>
+<div class="topbar"><div class="tb-in"><div class="brand"><span class="mark" aria-hidden="true"></span><span class="bn">Logistics</span></div><span class="concept">Unofficial concept</span><div class="user"><span class="av" aria-hidden="true">AR</span><span class="who-l"><span class="lia">Logged in as </span><b>Adrian<span class="ln"> Rochester</span></b></span><button class="signout" data-act="signout">Sign out</button></div></div></div>
 <nav class="tabs" aria-label="Pages"><div class="tabs-in"><button class="tab" data-view="bookings">Bookings</button><button class="tab" data-view="history">Delivery history</button></div></nav>
 <section class="hero"><div class="hero-in">
-  <div><div class="eyebrow">Harbour Point accommodation (fictional) · <span id="today"></span></div><h1 id="h-title">Guardroom bookings</h1><p id="h-sub">All personnel and deliveries must be arranged with the guardroom at least 24 hours prior to arrival.</p></div>
+  <div><div class="eyebrow">Harbour Point accommodation (fictional) · <span id="today"></span></div><h1 id="h-title">Guard Room bookings</h1><p id="h-sub">All personnel and deliveries must be arranged with the guardroom at least 24 hours prior to arrival.</p></div>
   <div class="seg" id="seg-range" role="tablist"><button data-range="7">Next 7 days</button><button data-range="28">Next 4 weeks</button></div>
 </div></section>
 <div class="wrap">
@@ -353,7 +354,7 @@ const esc = v => String(v == null ? '' : v).replace(/[&<>"']/g, c => ({ '&': '&a
 
 /* ---------- demo data (fictional) ---------- */
 const COMPANIES = [
-  { id: 'AP', name: 'Apteriors', contact: 'Sam Carter', phone: '07700 900101', email: 's.carter@apteriors.example' },
+  { id: 'AP', name: 'Interiors', contact: 'Sam Carter', phone: '07700 900101', email: 's.carter@interiors.example' },
   { id: 'SF', name: 'Solent Floorcraft', contact: 'Karen Whitlock', phone: '07700 900102', email: 'karen@solentfloorcraft.example' },
   { id: 'BE', name: 'Brightline Electrical', contact: 'Dev Patel', phone: '07700 900103', email: 'dev@brightline.example' },
   { id: 'MM', name: 'Meridian Mechanical', contact: 'Priya Natarajan', phone: '07700 900104', email: 'priya@meridianmech.example' },
@@ -369,7 +370,7 @@ const svg = k => `<svg viewBox="0 0 24 24" aria-hidden="true">${SVG[k]}</svg>`;
 const KINDS = { person: { label: 'Personnel' }, delivery: { label: 'Delivery' }, routine: { label: 'Our order' } };
 const GUARDROOM = 'guardroom-bookings@site.example';
 const REDS10_CC = 'logistics@logistics-demo.example';
-const REDS10_STAFF = 'Adrian';
+const REDS10_STAFF = 'Adrian Rochester';
 function ccEmail(x, on) {
   const c = co(x.co), person = x.kind === 'person';
   return { from: `${c.contact} <${c.email}>`, to: `Guardroom bookings <${GUARDROOM}>`, cc: `Site Logistics <${REDS10_CC}>`, at: `${fmt(on)} 14:12`,
@@ -481,14 +482,14 @@ function seed() {
     items.push({ id: 'I' + (++n), kind: 'routine', name: 'Welfare supplies – toiletries & cleaning', detail: 'Van 3.5t · reg TBC', co: 'WS', date: thu, time: '10:00', booked: null, chased: null });
   }
   items.push({ id: 'I' + (++n), kind: 'routine', name: 'Skip collection – plasterboard waste', detail: 'Skip lorry · reg TBC', co: 'GW', date: workday(8), time: '13:00', booked: null, chased: null });
-  return { v: 9, seeded: TODAY, items, history: seedHistory() };
+  return { v: 10, seeded: TODAY, items, history: seedHistory() };
 }
 const KEY = 'reds10-guardroom-simple';
 let S = null, range = 7, type = 'all', view = 'bookings', htype = 'all';
 const HF0 = { q: '', co: '', kind: '', proof: '', chg: '', from: '', to: '' };
 let hf = { ...HF0 }, hfOpen = false;
 try { S = JSON.parse(localStorage.getItem(KEY)); } catch (e) { S = null; }
-if (!S || S.v !== 9 || !Array.isArray(S.items) || S.seeded !== TODAY && diff(S.seeded || TODAY, TODAY) > 6) S = seed();
+if (!S || S.v !== 10 || !Array.isArray(S.items) || S.seeded !== TODAY && diff(S.seeded || TODAY, TODAY) > 6) S = seed();
 try { range = +localStorage.getItem(KEY + '-range') === 28 ? 28 : 7; view = localStorage.getItem(KEY + '-view') === 'history' ? 'history' : 'bookings'; } catch (e) { range = 7; }
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); localStorage.setItem(KEY + '-range', String(range)); } catch (e) { /* storage unavailable */ } };
 
@@ -609,7 +610,7 @@ function render() {
   document.getElementById('v-bookings').hidden = view !== 'bookings';
   document.getElementById('v-history').hidden = view !== 'history';
   document.getElementById('seg-range').hidden = view !== 'bookings';
-  document.getElementById('h-title').textContent = view === 'history' ? 'Delivery history' : 'Guardroom bookings';
+  document.getElementById('h-title').textContent = view === 'history' ? 'Delivery history' : 'Guard Room bookings';
   document.getElementById('h-sub').textContent = view === 'history' ? 'Record of all deliveries since the project commenced on 3 November 2026.' : 'All personnel and deliveries must be arranged with the guardroom at least 24 hours prior to arrival.';
   if (view === 'history') renderHistory();
   const end = addDays(TODAY, range);
@@ -791,8 +792,8 @@ document.addEventListener('click', e => {
   if (a === 'ccform') return ccForm(id);
   if (a === 'callform') return callForm(id);
   if (a === 'proof') return proof(id);
-  if (a === 'signout') { close(); const w = document.createElement('div'); w.className = 'so-wrap'; w.id = 'signedout'; w.innerHTML = `<div class="so-card" role="dialog" aria-modal="true"><span class="mark" aria-hidden="true"></span><h2>You’ve signed out</h2><p>Demo only – no real accounts or passwords are used.</p><button class="btn red" data-act="signin">Sign in as Adrian</button></div>`; document.body.appendChild(w); return; }
-  if (a === 'signin') { const w = document.getElementById('signedout'); if (w) w.remove(); toast('Signed in as Adrian'); return; }
+  if (a === 'signout') { close(); const w = document.createElement('div'); w.className = 'so-wrap'; w.id = 'signedout'; w.innerHTML = `<div class="so-card" role="dialog" aria-modal="true"><span class="mark" aria-hidden="true"></span><h2>You’ve signed out</h2><p>Demo only – no real accounts or passwords are used.</p><button class="btn red" data-act="signin">Sign in as Adrian Rochester</button></div>`; document.body.appendChild(w); return; }
+  if (a === 'signin') { const w = document.getElementById('signedout'); if (w) w.remove(); toast('Signed in as Adrian Rochester'); return; }
   if (a === 'viewchase') return viewChase(id);
   if (a === 'mailapp') return;
   if (a === 'hfmore') { hfOpen = !hfOpen; render(); return; }
