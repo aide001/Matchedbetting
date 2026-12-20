@@ -52,6 +52,7 @@ button { font: inherit; cursor: pointer; }
 .reg-steps li.on { color: var(--ink); border-top-color: #D6102D; }
 .reg-steps li.done { color: var(--green); border-top-color: var(--green); }
 .reg-card .btn.big { display: flex; width: 100%; justify-content: center; padding: 12px; font-size: 15.5px; font-weight: 700; margin-top: 18px; cursor: pointer; }
+.reg-card .btn.big[disabled] { opacity: .65; cursor: progress; }
 .reg-hint { font-size: 12.5px; color: var(--muted); margin-top: 5px; }
 .reg-err { color: var(--red); font-size: 13px; font-weight: 600; margin-top: 5px; }
 label.f input.bad { border-color: var(--red); background: var(--red-bg); }
@@ -827,7 +828,7 @@ document.addEventListener('click', e => {
   if (a === 'register') return openReg();
   if (a === 'regclose') return closeReg();
   if (a === 'regback') { reg.step = 1; reg.err = {}; return renderReg(); }
-  if (a === 'regresend') { const wait = Math.ceil((reg.resendAt - Date.now()) / 1000); if (wait > 0) return toast(`Please wait ${wait}s before asking for another code`); sendCode(); return toast('New code sent – simulated, no email sent'); }
+  if (a === 'regresend') { if (reg.busy) return; const wait = Math.ceil((reg.resendAt - Date.now()) / 1000); if (wait > 0) return toast(`Please wait ${wait}s before asking for another code`); reg.typed = ''; return regSend('code'); }
   if (a === 'regdone') { USER = { first: reg.first, last: reg.last, email: reg.email }; try { localStorage.setItem('reds10-guardroom-simple-user', JSON.stringify(USER)); } catch (err) { /* ignore */ } applyUser(); closeReg(); const so = document.getElementById('signedout'); if (so) so.remove(); toast(`Signed in as ${REDS10_STAFF}`); return; }
   if (a === 'hfmore') { hfOpen = !hfOpen; render(); return; }
   if (a === 'hfclear') { hf = { ...HF0 }; htype = 'all'; render(); return; }
@@ -897,18 +898,12 @@ document.addEventListener('submit', e => {
     else if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(reg.email)) reg.err.email = 'Enter a valid email address, like name@reds10.com';
     else if (!reg.email.endsWith('@' + REG_DOMAIN)) reg.err.email = `Only @${REG_DOMAIN} email addresses can register`;
     if (Object.keys(reg.err).length) return renderReg();
-    sendCode(); toast('Verification code sent – simulated, no email sent');
+    if (!reg.busy) regSend('email');
     return;
   }
   if (fm.id === 'regf2') {
     e.preventDefault();
-    const c = String(new FormData(fm).get('code') || '').replace(/\D/g, ''); reg.err = {};
-    if (Date.now() - reg.sentAt > 10 * 60 * 1000) reg.err.code = 'This code has expired. Use “Resend code” to get a new one.';
-    else if (reg.tries >= 5) reg.err.code = 'Too many attempts. Use “Resend code” to get a new one.';
-    else if (c.length !== 6) reg.err.code = 'Enter the 6-digit code from the email';
-    else if (c !== reg.code) { reg.tries++; const left = 5 - reg.tries; reg.err.code = left ? `That code doesn’t match. ${left} attempt${left === 1 ? '' : 's'} left.` : 'Too many attempts. Use “Resend code” to get a new one.'; }
-    if (reg.err.code) return renderReg();
-    reg.step = 3; renderReg();
+    if (!reg.busy) regVerify(String(new FormData(fm).get('code') || '').replace(/\D/g, ''));
     return;
   }
   if (fm.id !== 'add') return;
@@ -919,9 +914,44 @@ document.addEventListener('submit', e => {
   save(); close(); render(); toast(reps > 1 ? `Added ${reps} weekly bookings to “Outstanding bookings”` : 'Added to “Outstanding bookings”');
 });
 document.addEventListener('keydown', e => { if (e.key === 'Escape') close(); });
-/* ---------- registration (simulated – no email is sent) ---------- */
+/* ---------- registration ----------
+   REG_API = the Google Apps Script web app URL (see email-service/Code.gs). When set, a real
+   verification email is sent and the code is checked on the server. When empty, demo mode:
+   no email is sent and the would-be email is shown on screen. */
+const REG_API = '';
+const LIVE = !!REG_API;
 let reg = null;
 const REG_DOMAIN = 'reds10.com';
+const REG_ERR = { domain: `Only @${REG_DOMAIN} email addresses can register`, wait: 'Please wait 30 seconds before asking for another code', limit: 'Too many codes requested for this address. Try again in an hour.', quota: 'The daily email limit has been reached. Try again tomorrow.', expired: 'This code has expired. Use “Resend code” to get a new one.', tries: 'Too many attempts. Use “Resend code” to get a new one.', network: 'We couldn’t reach the email service. Check your connection and try again.', bad_request: 'Something went wrong. Please try again.' };
+async function regApi(body) {
+  try { const r = await fetch(REG_API, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(body) }); return await r.json(); }
+  catch (e) { return { ok: false, error: 'network' }; }
+}
+async function regSend(field) {
+  if (!LIVE) { sendCode(); toast('Verification code sent – demo mode, no email sent'); return; }
+  reg.busy = true; reg.err = {}; renderReg();
+  const res = await regApi({ action: 'send', email: reg.email, first: reg.first, last: reg.last });
+  reg.busy = false;
+  if (res.ok) { reg.sentAt = Date.now(); reg.resendAt = Date.now() + 30000; reg.typed = ''; reg.step = 2; renderReg(); toast(`Code sent to ${reg.email}`); return; }
+  reg.err[field] = REG_ERR[res.error] || REG_ERR.bad_request; renderReg();
+}
+async function regVerify(c) {
+  reg.typed = c; reg.err = {};
+  if (c.length !== 6) { reg.err.code = 'Enter the 6-digit code from the email'; return renderReg(); }
+  if (!LIVE) {
+    if (Date.now() - reg.sentAt > 10 * 60 * 1000) reg.err.code = REG_ERR.expired;
+    else if (reg.tries >= 5) reg.err.code = REG_ERR.tries;
+    else if (c !== reg.code) { reg.tries++; const left = 5 - reg.tries; reg.err.code = left ? `That code doesn’t match. ${left} attempt${left === 1 ? '' : 's'} left.` : REG_ERR.tries; }
+    if (!reg.err.code) reg.step = 3;
+    return renderReg();
+  }
+  reg.busy = true; renderReg();
+  const res = await regApi({ action: 'verify', email: reg.email, code: c });
+  reg.busy = false;
+  if (res.ok) reg.step = 3;
+  else reg.err.code = res.error === 'wrong' ? `That code doesn’t match. ${res.left} attempt${res.left === 1 ? '' : 's'} left.` : REG_ERR[res.error] || REG_ERR.bad_request;
+  renderReg();
+}
 const genCode = () => { const a = new Uint32Array(1); crypto.getRandomValues(a); return String(a[0] % 1000000).padStart(6, '0'); };
 function openReg() { reg = { step: 1, first: '', last: '', email: '', err: {} }; renderReg(); try { if (location.hash !== '#register') history.replaceState(null, '', '#register'); } catch (e) { /* ignore */ } }
 function closeReg() { reg = null; const w = document.getElementById('reg'); if (w) w.remove(); try { if (location.hash === '#register') history.replaceState(null, '', location.pathname + location.search); } catch (e) { /* ignore */ } }
@@ -937,23 +967,23 @@ function renderReg() {
     <form id="regf1" novalidate>
       <div class="f2">${inp('first', 'First name', 'autocomplete="given-name" maxlength="40" required')}${inp('last', 'Surname', 'autocomplete="family-name" maxlength="40" required')}</div>
       ${inp('email', 'Work email address', `type="email" autocomplete="email" inputmode="email" maxlength="120" required placeholder="name@${REG_DOMAIN}"`)}${r.err.email ? '' : `<div class="reg-hint">Must be an @${REG_DOMAIN} address.</div>`}
-      <button class="btn red big">Send verification code</button>
+      <button class="btn red big"${r.busy ? ' disabled' : ''}>${r.busy ? 'Sending code…' : 'Send verification code'}</button>
     </form>
-    <p class="reg-small">Demo mode – no email is sent and your details are only kept in this browser.</p>
+    <p class="reg-small">${LIVE ? 'We’ll email you a 6-digit code. Your details are only kept in this browser.' : 'Demo mode – no email is sent and your details are only kept in this browser.'}</p>
     <div class="reg-links"><button class="link" data-act="regclose">← Cancel</button></div>`;
   else if (r.step === 2) body = `<h1>Check your email</h1><p class="lead">We’ve sent a 6-digit code to <b>${esc(r.email)}</b>. Enter it below to verify your email address. The code expires in 10 minutes.</p>
     <form id="regf2" novalidate>
-      <label class="f">Verification code<input name="code" class="reg-code${r.err.code ? ' bad' : ''}" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="••••••" aria-describedby="err-code"${r.err.code ? ' aria-invalid="true"' : ''}>${er('code')}</label>
-      <button class="btn red big">Verify email</button>
+      <label class="f">Verification code<input name="code" value="${esc(r.typed || '')}" class="reg-code${r.err.code ? ' bad' : ''}" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="••••••" aria-describedby="err-code"${r.err.code ? ' aria-invalid="true"' : ''}>${er('code')}</label>
+      <button class="btn red big"${r.busy ? ' disabled' : ''}>${r.busy ? (r.typed ? 'Checking…' : 'Sending code…') : 'Verify email'}</button>
     </form>
     <div class="reg-links"><button class="link" data-act="regback">Wrong email? Change it</button><button class="link" data-act="regresend">Resend code</button></div>
-    <div class="reg-demo"><span class="tag">Demo mode – this email was not sent</span>
+    ${LIVE ? `<p class="reg-small">Can’t see it? It comes from Site Logistics – check your junk or spam folder, or use “Resend code”.</p>` : `<div class="reg-demo"><span class="tag">Demo mode – this email was not sent</span>
       <div class="mail"><div class="hd"><div><b>From</b> Site Logistics &lt;no-reply@logistics.example&gt;</div><div><b>To</b> ${esc(r.first)} ${esc(r.last)} &lt;${esc(r.email)}&gt;</div><div><b>Subject</b> Your verification code</div></div>
-      <pre>Hi ${esc(r.first)},\n\nYour verification code is: <b>${r.code}</b>\n\nIt expires in 10 minutes. If you didn’t ask for this, you can ignore this email.\n\nSite Logistics</pre></div></div>`;
+      <pre>Hi ${esc(r.first)},\n\nYour verification code is: <b>${r.code}</b>\n\nIt expires in 10 minutes. If you didn’t ask for this, you can ignore this email.\n\nSite Logistics</pre></div></div>`}`;
   else body = `<div class="reg-ok"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div><h1>You’re registered</h1>
     <p class="lead">Thanks, ${esc(r.first)}. Your email address <b>${esc(r.email)}</b> has been verified.</p>
     <button class="btn red big" data-act="regdone">Continue to Guardroom Bookings</button>`;
-  w.innerHTML = `<div class="banner"><b>CONCEPT PROTOTYPE</b>Unofficial · fictional data · no emails are sent · supports, does not replace, MOD access procedures</div>
+  w.innerHTML = `<div class="banner"><b>CONCEPT PROTOTYPE</b>${BANNER}</div>
     <div class="topbar"><div class="tb-in"><div class="brand"><span class="mark" aria-hidden="true"></span><span class="bn">Logistics</span></div><span class="concept">Unofficial concept</span></div></div>
     <main class="reg-main"><div class="reg-card"><ol class="reg-steps">${steps}</ol>${body}</div></main>`;
   w.scrollTop = 0;
@@ -966,6 +996,8 @@ function applyUser() {
   u.querySelector('.av').textContent = (USER.first[0] + USER.last[0]).toUpperCase();
   u.querySelector('b').innerHTML = `${esc(USER.first)}<span class="ln"> ${esc(USER.last)}</span>`;
 }
+const BANNER = LIVE ? 'Unofficial · fictional data · booking emails are simulated – registration sends a real verification code · supports, does not replace, MOD access procedures' : 'Unofficial · fictional data · no emails are sent · supports, does not replace, MOD access procedures';
+if (LIVE) { document.querySelector('.banner').innerHTML = `<b>CONCEPT PROTOTYPE</b>${BANNER}`; const lg = document.querySelector('.legal'); lg.textContent = lg.textContent.replace('no emails are sent', 'booking emails are simulated (only the registration code is really emailed)'); }
 window.addEventListener('hashchange', () => { if (location.hash === '#register' && !reg) openReg(); });
 applyUser();
 if (location.hash === '#register') openReg();
