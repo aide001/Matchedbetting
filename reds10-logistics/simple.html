@@ -896,7 +896,8 @@ document.addEventListener('submit', e => {
     if (!reg.last) reg.err.last = 'Enter your surname';
     if (!reg.email) reg.err.email = 'Enter your email address';
     else if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(reg.email)) reg.err.email = 'Enter a valid email address, like name@reds10.com';
-    else if (!reg.email.endsWith('@' + REG_DOMAIN)) reg.err.email = `Only @${REG_DOMAIN} email addresses can register`;
+    // In live mode the email service decides who may register (it also allows any extra addresses listed there).
+    else if (!LIVE && !reg.email.endsWith('@' + REG_DOMAIN)) reg.err.email = `Only @${REG_DOMAIN} email addresses can register`;
     if (Object.keys(reg.err).length) return renderReg();
     if (!reg.busy) regSend('email');
     return;

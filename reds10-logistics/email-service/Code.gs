@@ -9,6 +9,9 @@
  * Then copy the Web app URL (ends in /exec) into REG_API in index.html.
  */
 const ALLOWED_DOMAIN = 'reds10.com';
+// Extra individual addresses allowed to register (e.g. a test inbox). Keep this list in your
+// deployed script only – it is not shown on the website.
+const ALLOWED_EMAILS = [];
 const SENDER_NAME = 'Site Logistics';
 const CODE_MINUTES = 10;
 const MAX_TRIES = 5;          // wrong codes allowed per code
@@ -19,7 +22,8 @@ function doPost(e) {
   let req;
   try { req = JSON.parse(e.postData.contents); } catch (err) { return out_({ ok: false, error: 'bad_request' }); }
   const email = String(req.email || '').trim().toLowerCase();
-  if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email) || !email.endsWith('@' + ALLOWED_DOMAIN)) return out_({ ok: false, error: 'domain' });
+  const listed = ALLOWED_EMAILS.map(a => String(a).trim().toLowerCase()).indexOf(email) !== -1;
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email) || !(email.endsWith('@' + ALLOWED_DOMAIN) || listed)) return out_({ ok: false, error: 'domain' });
 
   const lock = LockService.getScriptLock();
   lock.waitLock(10000);
