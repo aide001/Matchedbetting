@@ -345,7 +345,7 @@ label.f input, label.f select { display: block; width: 100%; margin-top: 4px; pa
 .tab { white-space: nowrap; flex: none; }
 .tm { display: none; }
 #h-title.dash { max-width: 640px; }
-@media (max-width: 560px) { .tab { padding: 12px 8px 10px; font-size: 14.5px; } .tw { display: none; } .tm { display: inline; } }
+@media (max-width: 560px) { .tab { padding: 12px 6px 10px; font-size: 14px; } .tabs-in { gap: 0; padding: 0 10px; } .tbadge { margin-left: 3px; } .tw { display: none; } .tm { display: inline; } }
 .dstats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; margin: -50px 0 16px; position: relative; }
 .stat.ink { border-top-color: var(--ink); } .stat.amb { border-top-color: var(--amber); }
 .stat.amb .n, .stat.amb .go { color: var(--amber); }
@@ -536,13 +536,91 @@ body.gated > *:not(.reg-wrap):not(.toast):not(script) { display: none !important
 .rollprint table { width: 100%; border-collapse: collapse; text-align: left; font-size: 14px; margin-top: 12px; }
 .rollprint th, .rollprint td { border: 1px solid #9AA3AD; padding: 6px 8px; }
 @media (max-width: 760px) { .dstats.wf-mini { grid-template-columns: 1fr 1fr; } }
+/* Automation */
+.tbadge { display: inline-block; min-width: 18px; padding: 0 5px; margin-left: 6px; border-radius: 99px; background: #D6102D; color: #fff; font-size: 11.5px; line-height: 18px; text-align: center; vertical-align: 1px; }
+.aubar { display: flex; align-items: center; gap: 14px; width: 100%; text-align: left; font: inherit; color: inherit; background: var(--card); border: 1px solid var(--line); border-left: 6px solid var(--amber); border-radius: 12px; box-shadow: var(--shadow); padding: 12px 16px; margin: 0 0 16px; cursor: pointer; }
+.aubar:hover { border-color: var(--muted); border-left-color: var(--amber); }
+.aubar.urg, .aubar.urg:hover { border-left-color: var(--red); }
+.aubar.ok, .aubar.ok:hover { border-left-color: var(--green); }
+.aubar .n { font: 800 32px/1 "Barlow Condensed", Barlow, sans-serif; color: var(--amber); min-width: 28px; text-align: center; }
+.aubar.urg .n { color: var(--red); }
+.aubar .aui { width: 32px; height: 32px; border-radius: 50%; background: var(--green-bg); color: var(--green); display: grid; place-items: center; flex: none; }
+.aubar .aui svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; }
+.aubar .m { flex: 1; min-width: 0; } .aubar .m b { display: block; } .aubar .m span { display: block; color: var(--muted); font-size: 13px; }
+.aubar .go { font-weight: 700; font-size: 13.5px; white-space: nowrap; }
+.au-mode { display: flex; gap: 8px; align-items: baseline; font-size: 13px; color: var(--muted); margin: 0 0 4px; }
+.au-mode .tag { margin: 0; flex: none; }
+.wtabs .tb-n { display: inline-block; min-width: 18px; margin-left: 4px; padding: 0 5px; border-radius: 99px; background: #D6102D; color: #fff; font-size: 11.5px; line-height: 18px; }
+.qi { padding: 14px 16px 12px; border-bottom: 1px solid var(--line); }
+.qi:last-of-type { border-bottom: 0; }
+.qi-top { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; font-size: 12.5px; color: var(--muted); }
+.qi-top .tag { margin: 0; }
+.qsrc { display: inline-flex; flex-wrap: wrap; gap: 4px 8px; align-items: baseline; margin-left: auto; }
+.qsrc .link { font-size: 12.5px; color: var(--ink); font-weight: 600; }
+.qi-t { font-weight: 700; font-size: 16px; line-height: 1.3; margin: 8px 0 2px; }
+.qi-d { color: var(--muted); font-size: 13.5px; }
+.qi-d b { color: var(--ink); font-weight: 600; }
+.qlist { margin: 6px 0 0; padding-left: 18px; font-size: 13.5px; color: var(--muted); }
+.qlist b { color: var(--ink); font-weight: 600; }
+.qlist .tag { margin: 0 0 0 4px; }
+.qf { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+.qf span { background: var(--bg); border: 1px solid var(--line); border-radius: 8px; padding: 4px 9px; font-size: 13.5px; line-height: 1.3; }
+.qf span i { display: block; font-style: normal; color: var(--muted); font-size: 10.5px; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; }
+.qf span.miss { border-color: var(--amber); background: var(--amber-bg); color: var(--amber); }
+.qf span.miss i { color: inherit; }
+.qf span.chg { border-color: var(--green); background: var(--green-bg); }
+.qnote { font-size: 13px; color: var(--green); margin-top: 8px; font-weight: 600; }
+.qwarn { margin: 8px 0 0; padding: 0; list-style: none; font-size: 13px; color: var(--amber); font-weight: 600; }
+.qwarn li::before { content: "⚠ "; }
+.qact { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 12px; }
+.qact .dis { margin-left: auto; font-size: 12.5px; }
+.qact .btn[disabled] { opacity: .55; cursor: not-allowed; }
+.alf { display: flex; gap: 6px; flex-wrap: wrap; padding: 10px 16px; border-bottom: 1px solid var(--line); }
+.alf button { border: 1px solid var(--line); background: var(--card); color: var(--ink); border-radius: 99px; padding: 4px 11px; font-weight: 600; font-size: 13px; }
+.alf button.on { background: var(--ink); color: var(--card); border-color: var(--ink); }
+.alf b { font-weight: 800; opacity: .7; }
+.lrow { align-items: flex-start; }
+.lrow .t { font-weight: 700; color: var(--muted); font-size: 13px; padding-top: 2px; }
+.lrow .m b, .lrow .m span { white-space: normal; }
+.lk { width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; flex: none; background: var(--bg); color: var(--muted); }
+.lk svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.lk.k-book { background: var(--green-bg); color: var(--green); }
+.lk.k-send { background: var(--amber-bg); color: var(--amber); }
+.lk.k-mail { background: var(--bg); color: var(--ink); }
+.dgrid.two { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.aurule { display: flex; gap: 14px; align-items: center; padding: 12px 16px; border-bottom: 1px solid var(--line); }
+.aurule:last-child { border-bottom: 0; }
+.aurule .m { flex: 1; min-width: 0; } .aurule .m b { display: block; font-size: 14.5px; } .aurule .m span { display: block; color: var(--muted); font-size: 12.5px; }
+.aurule .tag.lock { margin: 0; flex: none; background: var(--bg); color: var(--ink); border: 1px solid var(--line); }
+.sw { position: relative; display: inline-block; width: 42px; height: 24px; flex: none; }
+.sw input { position: absolute; inset: 0; opacity: 0; width: 100%; height: 100%; margin: 0; cursor: pointer; z-index: 1; }
+.sw span { position: absolute; inset: 0; border-radius: 99px; background: #B8BFC7; transition: background .15s; }
+.sw span::after { content: ""; position: absolute; top: 3px; left: 3px; width: 18px; height: 18px; border-radius: 50%; background: #fff; box-shadow: 0 1px 2px rgba(0,0,0,.3); transition: transform .15s; }
+.sw input:checked + span { background: var(--green); }
+.sw input:checked + span::after { transform: translateX(18px); }
+.sw input:focus-visible + span { outline: 2px solid var(--ink); outline-offset: 2px; }
+.ausrc { border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; margin-bottom: 10px; }
+.ausrc.on { border-color: var(--amber); background: var(--amber-bg); }
+.ausrc .h { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; } .ausrc .h .tag { margin: 0; }
+.ausrc p { margin: 4px 0 0; font-size: 13px; color: var(--muted); }
+.ausrc.on p { color: var(--ink); }
+.ausrc .btn { margin-top: 10px; }
+.ausrc .btn[disabled] { opacity: .6; cursor: not-allowed; }
+.graph { margin-top: 8px; font-size: 13px; }
+.graph summary { cursor: pointer; font-weight: 700; }
+.graph ul { margin: 6px 0 0; padding-left: 18px; color: var(--muted); }
+.au-kv { margin-top: 14px; font-size: 13.5px; }
+.aunum { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-size: 14px; font-weight: 600; margin-bottom: 10px; }
+.aunum span { flex: 1 1 220px; }
+.aunum input { width: 64px; padding: 6px 8px; border: 1px solid var(--line); border-radius: 8px; background: var(--bg); color: var(--ink); font: inherit; text-align: center; }
+@media (max-width: 760px) { .dgrid.two { grid-template-columns: 1fr; } .qsrc { margin-left: 0; width: 100%; } .aubar { gap: 10px; padding: 11px 12px; } .aubar .go { display: none; } }
 </style>
 </head>
 <body>
 
 <div class="banner"><b>CONCEPT PROTOTYPE</b>Unofficial · fictional data · no emails are sent · supports, does not replace, MOD access procedures</div>
 <div class="topbar"><div class="tb-in"><div class="brand"><span class="mark" aria-hidden="true"></span><span class="bn">Site Ops</span></div><span class="concept">Unofficial concept</span><div class="user"><span class="av" aria-hidden="true">AR</span><span class="who-l"><span class="lia">Logged in as </span><b>Adrian<span class="ln"> Rochester</span></b></span><button class="signout" data-auth="signout">Sign out</button></div></div></div>
-<nav class="tabs" aria-label="Pages"><div class="tabs-in"><button class="tab" data-view="dashboard">Overview</button><button class="tab" data-view="register">Workforce</button><button class="tab" data-view="bookings"><span class="tw">Deliveries &amp; access</span><span class="tm">Deliveries</span></button><button class="tab" data-view="history"><span class="tw">Delivery log</span><span class="tm">Log</span></button></div></nav>
+<nav class="tabs" aria-label="Pages"><div class="tabs-in"><button class="tab" data-view="dashboard">Overview</button><button class="tab" data-view="register">Workforce</button><button class="tab" data-view="bookings"><span class="tw">Deliveries &amp; access</span><span class="tm">Deliveries</span></button><button class="tab" data-view="history"><span class="tw">Delivery log</span><span class="tm">Log</span></button><button class="tab" data-view="automation">Automation<span class="tbadge" id="au-badge" hidden></span></button></div></nav>
 <section class="hero"><div class="hero-in">
   <div><div class="eyebrow">Harbour Point accommodation (fictional) · <span id="today"></span></div><h1 id="h-title">Today on site</h1><p id="h-sub"></p></div>
   <div class="seg" id="seg-range" role="tablist"><button data-range="7">Next 7 days</button><button data-range="28">Next 4 weeks</button></div>
@@ -565,8 +643,9 @@ body.gated > *:not(.reg-wrap):not(.toast):not(script) { display: none !important
   </div>
   <div id="v-register" hidden></div>
   <div id="v-history" hidden></div>
+  <div id="v-auto" hidden></div>
   <div class="foot"><button class="link" data-auth="register">Create an account</button><button class="link" data-act="reset">Reset demo data</button></div>
-  <div class="legal">Unofficial concept prototype created for an interview demonstration. Not affiliated with or endorsed by any contractor or the Ministry of Defence. All names, companies and vehicles are fictional, no emails are sent, and it supports – does not replace – authorised MOD access procedures. The QR site register asks only for name, company, trade, arrival by car and safety briefing – never ID documents – and is for demonstration only.</div>
+  <div class="legal">Unofficial concept prototype created for an interview demonstration. Not affiliated with or endorsed by any contractor or the Ministry of Defence. All names, companies, vehicles and emails are fictional, no emails are sent – the email automation reads a simulated mailbox – and it supports – does not replace – authorised MOD access procedures. The QR site register asks only for name, company, trade, arrival by car and safety briefing – never ID documents – and is for demonstration only.</div>
 </div>
 <div id="modal"></div>
 
@@ -723,7 +802,7 @@ function seed() {
 }
 const KEY = 'reds10-guardroom-simple';
 let S = null, range = 7, type = 'all', view = 'dashboard', htype = 'all';
-const VIEWS = ['dashboard', 'bookings', 'register', 'history'];
+const VIEWS = ['dashboard', 'bookings', 'register', 'history', 'automation'];
 const HF0 = { q: '', co: '', kind: '', proof: '', chg: '', from: '', to: '' };
 let hf = { ...HF0 }, hfOpen = false;
 try { S = JSON.parse(localStorage.getItem(KEY)); } catch (e) { S = null; }
@@ -736,7 +815,7 @@ function itemRow(x) {
   const d = parse(x.date), days = diff(TODAY, x.date), c = co(x.co);
   const when = days === 0 ? 'Today' : days === 1 ? 'Tmrw' : DAYS[d.getDay()];
   const k = KINDS[x.kind] || KINDS.delivery, routine = x.kind === 'routine';
-  const howTag = { 'CC email': '✉ CC’d', 'Phone call': '☎ Called', 'Booked by us': '✓ Booked by us' };
+  const howTag = { 'CC email': '✉ CC’d', 'Phone call': '☎ Called', 'Booked by us': '✓ Booked by us', 'Guardroom confirmed': '✓ Guardroom confirmed' };
   const tag = x.booked
     ? `<button class="tag g tagbtn" data-act="proof" data-id="${x.id}">${howTag[x.booked.how] || '✓'} ${esc(fmt(x.booked.on))}${x.booked.call && x.booked.call.spokeTo ? ' · spoke to ' + esc(x.booked.call.spokeTo) : ''} – view</button>`
     : (hoursTo(x.date, x.time) < 24 ? `<span class="tag r">⚠ Under 24 hours – urgent</span>` : '') + (routine ? '<span class="tag b">We book</span>' : '') + (x.chased ? (x.chaseId ? `<button class="tag a tagbtn" data-act="viewchase" data-id="${x.chaseId}">Chased ${x.chased === TODAY ? 'today' : esc(fmt(x.chased))} – view email</button>` : `<span class="tag a">Chased ${x.chased === TODAY ? 'today' : esc(fmt(x.chased))}</span>`) : '');
@@ -848,19 +927,23 @@ function render() {
     dashboard: [`Today on site – ${parse(TODAY).getDate()}\u00a0${['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'][parse(TODAY).getMonth()]}\u00a0${parse(TODAY).getFullYear()}`, 'Live highlights for today – who’s on site, what’s due at the gate and anything that needs attention.'],
     bookings: ['Deliveries & access', 'All personnel and deliveries must be arranged with the guardroom at least 24 hours prior to arrival.'],
     register: ['Workforce', 'Everyone signs in and out with the gate QR code – headcount, roll call, inductions, competency and trends in one place.'],
-    history: ['Delivery log', 'Record of all deliveries since the project commenced on 3 November 2026.']
+    history: ['Delivery log', 'Record of all deliveries since the project commenced on 3 November 2026.'],
+    automation: ['Automation', 'Keep using email as normal – Site Ops reads the logistics mailbox, matches bookings and drafts chases. Nothing is sent or changed until you approve it.']
   };
   document.querySelectorAll('.tab[data-view]').forEach(b => { b.classList.toggle('on', b.dataset.view === view); if (b.dataset.view === view) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); });
   document.getElementById('v-dash').hidden = view !== 'dashboard';
   document.getElementById('v-bookings').hidden = view !== 'bookings';
   document.getElementById('v-register').hidden = view !== 'register';
   document.getElementById('v-history').hidden = view !== 'history';
+  document.getElementById('v-auto').hidden = view !== 'automation';
   document.getElementById('seg-range').hidden = view !== 'bookings';
   document.getElementById('h-title').textContent = HERO[view][0];
   document.getElementById('h-sub').textContent = HERO[view][1];
   document.title = view === 'dashboard' ? 'Site Ops' : `${HERO[view][0]} · Site Ops`;
   document.getElementById('h-title').classList.toggle('dash', view === 'dashboard');
   if (view === 'history') renderHistory();
+  if (view === 'automation') renderAuto();
+  auBadge();
   if (view === 'dashboard' || view === 'register') { renderSite(); loadRegister(); }
   const end = addDays(TODAY, range);
   const window_ = S.items.filter(x => x.date >= TODAY && x.date <= end);
@@ -888,8 +971,8 @@ function toast(msg) { const t = document.createElement('div'); t.className = 'to
 const find = id => S.items.find(x => x.id === id);
 const openFor = coId => S.items.filter(i => i.co === coId && i.kind !== 'routine' && !i.booked && i.date >= TODAY && i.date <= addDays(TODAY, 28)).sort((a, b) => a.date.localeCompare(b.date));
 
-function draft(coId) {
-  const c = co(coId), list = openFor(coId);
+function draft(coId, list = openFor(coId)) {
+  const c = co(coId);
   const ppl = list.filter(i => i.kind === 'person'), dls = list.filter(i => i.kind === 'delivery');
   const sec = (title, arr) => arr.length ? `${title}\n${arr.map(i => `• ${i.name} (${i.detail}) – ${fmt(i.date)}${i.kind === 'delivery' ? ' ' + i.time : ''}`).join('\n')}\n\n` : '';
   const body = `Hi ${c.contact.split(' ')[0]},\n\nWe have no confirmation that these are booked in with the guardroom:\n\n${sec('OPERATIVES – personnel access:', ppl)}${sec('DELIVERIES – vehicle bookings:', dls)}${ppl.length && dls.length ? 'Operatives and delivery vehicles are separate guardroom bookings – please make and CC each one.\n\n' : ''}Please book them in now – bookings must be made at least 24 hours before arrival – and CC us on the guardroom booking email. If you book by phone, give us a call to confirm.\n\nWithout this they may be turned away at the gate.\n\nThanks,\nSite Logistics`;
@@ -919,12 +1002,13 @@ function chase(id, isUrgent) {
     <div class="mrow"><button type="button" class="btn" data-act="close">Cancel</button><a class="btn" href="${mailto}" data-act="mailapp">Open in my email app</a><button class="btn red">${svg('mail')}Send chase</button></div></form>`);
   document.querySelector('.modal').dataset.subject = subject;
 }
-function recordChase(coId, subject, body) {
-  const c = co(coId), list = openFor(coId), now = new Date();
+function recordChase(coId, subject, body, list = openFor(coId), via = 'Deliveries & access') {
+  const c = co(coId), now = new Date();
   S.chases = S.chases || [];
   const rec = { id: 'C' + Date.now() + coId, co: coId, to: `${c.contact} <${c.email}>`, subject, body, at: `${fmt(TODAY)} ${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`, count: list.length };
   S.chases.push(rec);
   list.forEach(i => { i.chased = TODAY; i.chaseId = rec.id; });
+  if (S.auto) auLog('send', `Chase email to ${c.name}`, `${plural(list.length, 'booking')} · from ${via} · simulated – not actually sent`, { by: REDS10_STAFF, mail: { from: `Site Logistics <${REDS10_CC}>`, to: rec.to, cc: `Site Logistics <${REDS10_CC}>`, subject, body } });
 }
 const chaseCos = () => [...new Set(S.items.filter(i => i.kind !== 'routine' && !i.booked && i.date >= TODAY && i.date <= addDays(TODAY, 28)).map(i => i.co))];
 const openOrders = () => S.items.filter(i => i.kind === 'routine' && !i.booked && i.date >= TODAY && i.date <= addDays(TODAY, 28)).sort((a, b) => a.date.localeCompare(b.date));
@@ -990,8 +1074,8 @@ function proof(id) {
     inner = m ? `<div class="mail"><div class="hd"><div><b>From</b> ${esc(m.from)}</div><div><b>To</b> ${esc(m.to)}</div>${m.cc ? `<div><b>CC</b> <span class="cc">${esc(m.cc)}</span></div>` : ''}<div><b>Date</b> ${esc(m.at)}</div><div><b>Subject</b> ${esc(m.subject)}</div></div><pre>${esc(m.body)}</pre></div>`
       : '<div class="note">No email was attached when this was marked as booked.</div>';
   }
-  const title = b.call ? '☎ Phone call confirmation' : b.how === 'Booked by us' ? '✉ Our guardroom booking' : '✉ CC’d booking email';
-  modal(`<h3>${title}</h3><div class="sub">${esc(x.name)} · ${esc(c.name)} · arriving ${esc(fmt(x.date))} ${esc(x.time)}</div>${inner}
+  const title = b.call ? '☎ Phone call confirmation' : b.how === 'Booked by us' ? '✉ Our guardroom booking' : b.how === 'Guardroom confirmed' ? '✉ Guardroom confirmation' : '✉ CC’d booking email';
+  modal(`<h3>${title}</h3><div class="sub">${esc(x.name)} · ${esc(c.name)} · arriving ${esc(fmt(x.date))} ${esc(x.time)}</div>${b.auto ? `<div class="note">Matched from the mailbox by Site Ops${b.by ? ` and approved by ${esc(b.by)}` : ''} – see the Automation activity log.</div>` : ''}${inner}
     <div class="sub">Demo – fictional data.</div>
     <div class="mrow"><button class="btn" data-act="undo" data-id="${id}">Undo booking</button><button class="btn" data-act="close">Close</button></div>`);
 }
@@ -1006,13 +1090,13 @@ function bookUs(id) {
 function addForm(pre = {}) {
   const kind = pre.kind || 'delivery', sel = (a, b) => a === b ? ' selected' : '';
   const title = pre.kind && !pre.co ? `Add ${pre.kind === 'routine' ? 'our order' : pre.kind === 'person' ? 'personnel' : 'delivery'}` : pre.co ? `Add ${kind === 'routine' ? 'order' : kind === 'person' ? 'operative' : 'delivery'} – ${esc(co(pre.co).name)}` : 'Add booking';
-  modal(`<h3>${title}</h3><form id="add">
+  modal(`<h3>${title}</h3>${pre.q ? '<div class="sub">Pre-filled from the email – check and complete before adding.</div>' : ''}<form id="add"${pre.q ? ` data-q="${esc(pre.q)}"` : ''}>
     <label class="f">Type<select name="kind"><option value="delivery"${sel(kind, 'delivery')}>Delivery (subcontractor books)</option><option value="person"${sel(kind, 'person')}>Personnel (subcontractor books)</option><option value="routine"${sel(kind, 'routine')}>Our routine order (we book)</option></select></label>
-    <label class="f">Name or delivery<input name="name" required placeholder="e.g. Jo Smith or Plasterboard"></label>
-    <label class="f">Trade or vehicle<input name="detail" placeholder="e.g. Dryliner or Rigid 18t · reg"></label>
+    <label class="f">Name or delivery<input name="name" required value="${esc(pre.name || '')}" placeholder="e.g. Jo Smith or Plasterboard"></label>
+    <label class="f">Trade or vehicle<input name="detail" value="${esc(pre.detail || '')}" placeholder="e.g. Dryliner or Rigid 18t · reg"></label>
     <label class="f">Subcontractor / supplier<select name="co">${COMPANIES.map(c => `<option value="${c.id}"${sel(c.id, pre.co)}>${esc(c.name)}</option>`).join('')}</select></label>
     <label class="f">Date<input type="date" name="date" required value="${pre.date || addDays(TODAY, 1)}"></label>
-    <label class="f">Time<input type="time" name="time" value="${pre.kind === 'person' || !pre.kind ? '07:30' : '09:00'}"></label>
+    <label class="f">Time<input type="time" name="time" value="${pre.time || (pre.kind === 'person' || !pre.kind ? '07:30' : '09:00')}"></label>
     <label class="chk"><input type="checkbox" name="weekly" value="1"> Repeats weekly (adds the next 4 weeks)</label>
     <div class="mrow"><button type="button" class="btn" data-act="close">Cancel</button><button class="btn red">Add</button></div></form>`);
 }
@@ -1071,7 +1155,7 @@ document.addEventListener('click', e => {
   if (a === 'confirm') { const x = find(id); x.booked = { how: el.dataset.how, on: TODAY }; if (el.dataset.how === 'Booked by us') x.booked.email = ourEmail(x, TODAY); save(); close(); render(); toast(`${x.name} booked in (${{ 'CC email': 'CC’d email', 'Phone call': 'phone call', 'Booked by us': 'booked by us' }[el.dataset.how]})`); return; }
   if (a === 'undo') { const x = find(id); x.booked = null; save(); close(); render(); toast(`${x.name} moved back to “Outstanding bookings”`); return; }
   if (a === 'reset') {
-    if (el.dataset.sure) { S = seed(); save(); close(); render(); toast('Demo data reset'); return; }
+    if (el.dataset.sure) { S = seed(); auInit(); save(); close(); render(); toast('Demo data reset'); return; }
     modal(`<h3>Reset demo data?</h3><div class="sub">Your changes will be lost.</div><div class="mrow"><button class="btn" data-act="close">Cancel</button><button class="btn red" data-act="reset" data-sure="1">Reset</button></div>`);
   }
 });
@@ -1106,6 +1190,8 @@ document.addEventListener('submit', e => {
   const f = new FormData(e.target), kind = f.get('kind');
   const reps = f.get('weekly') ? 4 : 1;
   for (let w = 0; w < reps; w++) S.items.push({ id: 'I' + Date.now() + '-' + w, kind, name: f.get('name').trim(), detail: f.get('detail').trim() || (kind === 'person' ? 'Operative' : 'Vehicle'), co: f.get('co'), date: addDays(f.get('date'), 7 * w), time: f.get('time') || '07:30', booked: null, chased: null });
+  const qid = e.target.dataset.q;
+  if (qid && S.auto) { const q = auGet(qid); if (q && q.status === 'pending') { q.status = 'done'; q.by = REDS10_STAFF; } auLog('book', `Booking added: ${f.get('name').trim()}`, `${co(f.get('co')).name} · ${fmt(f.get('date'))} · added from the Review queue`, { by: REDS10_STAFF, mid: q && q.mid }); }
   save(); close(); render(); toast(reps > 1 ? `Added ${reps} weekly bookings to “Outstanding bookings”` : 'Added to “Outstanding bookings”');
 });
 document.addEventListener('keydown', e => { if (e.key === 'Escape') close(); });
@@ -1496,6 +1582,7 @@ function renderDash() {
       ${tile('ink', ppl.length, 'Personnel expected', ppl.length ? `${ready ? arrivedP + ' arrived · ' : ''}${ppl.filter(x => x.booked).length} booked in` : 'None booked for today', 'See today ↓', 'data-go="d-due"')}
       ${tile(att.length ? 'bad' : 'ok', att.length, 'Needs attention', att.length ? 'Unbooked, briefings, sign-outs' : 'All clear', 'Review ↓', 'data-go="d-att"')}
     </div>
+    ${S.auto && S.auto.cfg.notify.overview ? auBar() : ''}
     <div class="dgrid">
       <section class="dcard g" id="d-site"><div class="col-h"><h2>Who’s on site</h2>${ready ? `<span class="count">${onsite.length}</span>` : ''}</div>${onsiteBody}
         <div class="dfoot"><span>${REGD.at ? `Updated ${hm(REGD.at)}` : ''}</span><button class="go" data-view="register">Workforce →</button></div></section>
@@ -2001,6 +2088,584 @@ document.addEventListener('submit', e => {
   ciIn(person, car);
 });
 setInterval(() => { if (ci && ci.step === 'in' && !ci.busy) renderCheckin(); }, 30000);
+
+/* ---------- Automation: reads the logistics mailbox and prepares the admin ----------
+   Site Ops watches the shared logistics mailbox (Inbox and Sent Items), recognises guardroom
+   confirmations, CC'd bookings, supplier orders, changes and chases, and matches them to the
+   bookings list. Nothing is sent and no booking is created or changed until a person approves it.
+   Mail source: 'simulated' reads the fictional emails in auMails(). 'graph' is the planned
+   Microsoft Outlook connection (see GRAPH below) – not connected in this prototype. */
+const GRAPH = {
+  // Planned Microsoft Graph connection. Runs on a small server (e.g. an Azure Function) that holds
+  // the app secret – never in the browser. Access limited to the shared logistics mailbox.
+  permissions: ['Mail.Read', 'Mail.Send'],
+  read: 'GET /users/{mailbox}/mailFolders/{inbox|sentitems}/messages?$filter=receivedDateTime ge {lastChecked}',
+  watch: 'POST /subscriptions  (change notifications for new mail in Inbox and Sent Items)',
+  send: 'POST /users/{mailbox}/sendMail  (only after a person approves the email in Site Ops)',
+};
+const AU_RULES = {
+  gconfirm: ['Match guardroom confirmations', 'Confirmation emails from the guardroom are matched to bookings on your list.'],
+  ccbook: ['Read CC’d booking emails', 'When a subcontractor copies us in on their guardroom booking, it’s matched to the booking.'],
+  suggest: ['Suggest bookings from supplier emails', 'Operatives or deliveries mentioned in emails that aren’t on your list yet.'],
+  orders: ['Prepare guardroom bookings for our orders', 'Supplier order confirmations for skips and supplies become a ready-to-send guardroom booking.'],
+  sent: ['Track emails sent from Outlook', 'Guardroom bookings and chases you send yourself are recorded, so nothing is done twice.'],
+  changes: ['Spot rescheduled deliveries', 'Emails that move a delivery or visit to a new date or time.'],
+  dupes: ['Detect duplicate bookings', 'Booking emails for things that are already booked.'],
+  missing: ['Flag missing or uncertain details', 'No date, time or vehicle given, or only a partial match to a booking.'],
+  chase: ['Suggest chase emails', 'Bookings still not confirmed as the arrival date gets close – see chase intervals.'],
+};
+const AU_NOTIFY = {
+  overview: ['Show the count on Overview', 'A line on the Overview page when something is waiting for you.'],
+  popup: ['Pop-up when something new arrives', 'A short message in Site Ops when a new item lands in the Review queue.'],
+  digest: ['Daily summary email at 07:00', 'Would email you what’s waiting each morning – simulated in this demo.'],
+  urgent: ['Put arrivals under 24 hours first', 'Chases for bookings arriving within 24 hours go to the top, marked urgent.'],
+};
+const AU_TABS = { queue: 'Review queue', log: 'Activity log', settings: 'Settings' };
+const AU_CFG0 = () => ({ source: 'simulated', rules: Object.fromEntries(Object.keys(AU_RULES).map(k => [k, true])), notify: { overview: true, popup: true, digest: false, urgent: true }, chaseWithin: 7, rechase: 2, bulk: true });
+let atab = AU_TABS[lsGet(KEY + '-atab')] ? lsGet(KEY + '-atab') : 'queue', alf = 'all';
+const MONN = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+const DAYN = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+const longD = s => { const d = parse(s); return `${DAYN[d.getDay()]} ${d.getDate()} ${MONN[d.getMonth()]}`; };
+const numD = s => { const d = parse(s); return `${String(d.getDate()).padStart(2, '0')}/${String(d.getMonth() + 1).padStart(2, '0')}/${d.getFullYear()}`; };
+const agoIso = mins => new Date(Date.now() - mins * 6e4).toISOString();
+const auWhen = at => { const d = dayOf(at), n = diff(d, TODAY); return n === 0 ? hm(at) : n === 1 ? `Yesterday ${hm(at)}` : `${fmt(d)} ${hm(at)}`; };
+const US_ADDR = `Site Logistics <${REDS10_CC}>`, GR_ADDR = `Guardroom bookings <${GUARDROOM}>`;
+
+/* ---- the simulated mailbox: realistic, fictional emails built around the demo bookings ---- */
+function auMails() {
+  const it = n => S.items.find(x => x.name === n && !x.booked) || S.items.find(x => x.name === n);
+  const c = id => co(id), from = id => `${c(id).contact} <${c(id).email}>`, sig = id => `\n\nThanks,\n${c(id).contact}\n${c(id).name}\n${c(id).phone}`;
+  const L = [], add = (need, m) => { if (need.every(Boolean)) L.push(m); };
+  const tn = it('Tomasz Nowak'), cp = it('Carpet tiles'), bf = it('Bedroom furniture'), sl = it('Stuart Lowe');
+  const ws = S.items.filter(x => x.co === 'WS' && x.kind === 'routine' && !x.booked && x.date > TODAY).sort((a, b) => a.date.localeCompare(b.date))[0];
+  const jh = it('Jordan Hayes'), sk = it('Skip collection – plasterboard waste'), is = it('Imran Shah');
+  const vf = it('Vinyl flooring'), et = it('Ella Thompson'), wd = it('Wardrobes');
+  add([tn], { id: 'M1', mins: 1150, from: from('AP'), to: GR_ADDR, cc: US_ADDR, subject: `Personnel access – Interiors – ${tn && fmt(tn.date)}`,
+    body: `Hi guardroom,\n\nPlease book in the following operatives for the Harbour Point accommodation project:\n\n• Tomasz Nowak – Dryliner\n• Callum Reid – Dryliner\n\nDate: ${tn && longD(tn.date)}, arriving 07:30\n\nLogistics copied in.${sig('AP')}` });
+  add([cp], { id: 'M2', mins: 640, from: GR_ADDR, to: US_ADDR, subject: `Booking confirmed – Solent Floorcraft – Carpet tiles`,
+    body: `Good morning,\n\nThe following delivery is confirmed for ${cp && longD(cp.date)} at 08:45:\n\nSolent Floorcraft – Carpet tiles\nVehicle: Rigid 18t · NF70 KRT\nGuardroom ref: GR-48213\n\nThe driver must report to the main gate on arrival.\n\nGuardroom bookings` });
+  add([bf], { id: 'M3', mins: 560, from: from('HO'), to: GR_ADDR, cc: US_ADDR, subject: `Delivery booking – Haven Office Interiors – ${bf && fmt(bf.date)}`,
+    body: `Hi guardroom,\n\nPlease book the following delivery:\n\nDelivery: Bedroom furniture\nVehicle: Articulated 16.5m · HV19 OFC\nDate: ${bf && numD(bf.date)}, arriving 07:00\n\nWe'll need the loading bay for about 2 hours.${sig('HO')}` });
+  add([sl], { id: 'M4', mins: 430, from: GR_ADDR, to: US_ADDR, subject: 'Booking confirmed – Meridian Mechanical',
+    body: `Hello,\n\nConfirmed: 2 x ductwork fitters, Meridian Mechanical, ${sl && longD(sl.date)} from 07:30. Names to be given at the gate.\n\nGuardroom ref: GR-48377\n\nGuardroom bookings` });
+  const mm6 = workday(6);
+  L.push({ id: 'M5', mins: 365, from: from('MM'), to: US_ADDR, subject: 'Two extra pipefitters next week',
+    body: `Hi,\n\nJust a heads-up – we're bringing two more pipefitters to site on ${longD(mm6)}:\n\n• Raj Kumar – Pipefitter\n• Liam Foster – Pipefitter\n\nThey'll arrive for 07:30. I'll get them booked in with the guardroom this week.${sig('MM')}` });
+  add([ws], { id: 'M6', mins: 300, from: from('WS'), to: US_ADDR, subject: 'Order WS-2291 – delivery confirmed',
+    body: `Hello,\n\nThank you for your order WS-2291 (toiletries & cleaning).\n\nIt will be delivered on ${ws && longD(ws.date)} at 10:00.\nVehicle: Van 3.5t · HW70 SUP\n\nKind regards,\nOrders team\nHarbour Welfare Supplies` });
+  L.push({ id: 'M7', mins: 245, from: from('VC'), to: US_ADDR, subject: 'Ceiling tiles delivery',
+    body: `Hi,\n\nWe've got a delivery of ceiling tiles coming to you next week – I'll confirm the day and the vehicle once the haulier gets back to me.${sig('VC')}` });
+  add([jh && jh.booked ? jh : null], { id: 'M8', mins: 200, from: from('BE'), to: GR_ADDR, cc: US_ADDR, subject: `Personnel access – Brightline Electrical – ${jh && fmt(jh.date)}`,
+    body: `Hi guardroom,\n\nPlease book in:\n\n• Jordan Hayes – Electrician\n• Mohammed Akhtar – Electrician\n\nDate: ${jh && longD(jh.date)}, arriving 07:30${sig('BE')}` });
+  add([sk], { id: 'M9', mins: 150, from: US_ADDR, to: GR_ADDR, cc: '', subject: `Vehicle booking – Skip collection – plasterboard waste – ${sk && fmt(sk.date)}`,
+    body: `Please book the following vehicle for the Harbour Point accommodation project – ordered by Logistics:\n\nSkip collection – plasterboard waste\nSupplier: GreenCycle Waste\nDate: ${sk && longD(sk.date)}, arriving 13:00\nVehicle: Skip lorry · SK21 WST\n\nThanks,\nSite Logistics` });
+  add([is], { id: 'M10', mins: 120, from: US_ADDR, to: from('SF'), cc: '', subject: 'Guardroom booking needed – Solent Floorcraft',
+    body: `Hi Karen,\n\nWe have no confirmation that Imran Shah and Luke Adeyemi are booked in with the guardroom for ${is && longD(is.date)}. Please book them in and CC us.\n\nThanks,\nSite Logistics` });
+  L.push({ id: 'M11', mins: 95, from: 'Site Manager <site-manager@logistics-demo.example>', to: US_ADDR, subject: 'Minutes – weekly progress meeting',
+    body: 'Hi all,\n\nAttached are the minutes from this week’s progress meeting. Main actions: snagging walk on level 2 and updated fire plan on the noticeboard.\n\nThanks' });
+  L.push({ id: 'M12', mins: 40, from: 'Payroll <payroll@logistics-demo.example>', to: US_ADDR, subject: 'Reminder: timesheets due Friday',
+    body: 'A reminder that timesheets for this period are due by 12:00 on Friday.' });
+  // Not yet arrived – delivered one at a time with “Simulate a new email”
+  add([vf], { id: 'P1', pool: 1, from: GR_ADDR, to: US_ADDR, subject: 'Booking confirmed – Solent Floorcraft – Vinyl flooring',
+    body: `Good afternoon,\n\nConfirmed for ${vf && longD(vf.date)} at 09:30: Solent Floorcraft – Vinyl flooring.\nVehicle: Van 3.5t · SF23 VNL\nGuardroom ref: GR-48502\n\nGuardroom bookings` });
+  add([et], { id: 'P2', pool: 1, from: from('CD'), to: GR_ADDR, cc: US_ADDR, subject: `Personnel access – Coastline Decorators – ${et && fmt(et.date)}`,
+    body: `Hi guardroom,\n\nPlease book in:\n\n• Ella Thompson – Decorator\n\nDate: ${et && longD(et.date)}, arriving 07:30${sig('CD')}` });
+  const p3 = [3, 4, 2, 5].map(workday).find(d => parse(d).getDay() !== 2 && !S.items.some(x => x.co === 'GW' && x.date === d));
+  add([p3], { id: 'P3', pool: 1, from: from('GW'), to: US_ADDR, subject: 'Booking confirmation – extra skip',
+    body: `Hello,\n\nWe've booked the extra skip you asked for.\n\nOrder: Extra skip – 12yd plasterboard waste\nDelivery: ${p3 && longD(p3)} at 13:00\nVehicle: Skip lorry · SK21 WST\n\nGreenCycle Waste bookings desk` });
+  add([wd], { id: 'P4', pool: 1, from: from('HO'), to: US_ADDR, subject: 'Wardrobes delivery – change of date',
+    body: `Hi,\n\nThe factory is running a day behind, so the wardrobes delivery has moved to ${wd && longD(addDays(wd.date, 1))} at 11:00. Same vehicle.${sig('HO')}` });
+  return L;
+}
+
+/* ---- reading an email: what kind is it, and what does it say ---- */
+const MON3 = ['jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', 'oct', 'nov', 'dec'];
+const NUMW = { one: 1, two: 2, three: 3, four: 4, five: 5, six: 6 };
+const CNT_RE = /\b(\d+|one|two|three|four|five|six)\s*(?:x\s*)?((?:[a-z’']+\s)?(?:fitters?|fixers?|electricians?|operatives?|dryliners?|decorators?|layers?|installers?|groundworkers?|pipefitters?|plumbers?|labourers?))\b/i;
+const VEH_RE = /\b(rigid\s*\d+(?:\.\d+)?\s?t(?:\s*hiab)?|articulated(?:\s*\d+(?:\.\d+)?\s?m)?|artic|van(?:\s*\d(?:\.\d)?\s?t)?|tipper(?:\s*\d+\s?t)?|skip lorry|flatbed(?:\s*\d+\s?t)?)(?![a-z])/i;
+const REG_RE = /\b([A-Z]{2}\d{2}\s?[A-Z]{3})\b/;
+const CHANGE_RE = /\b(?:moved to|moved it to|rescheduled (?:to|for)|new date(?: is)?:?|now (?:due|coming) on|changed to)\b/i;
+const MAIL_ME = m => String(m.from).includes(REDS10_CC);
+function auYear(mo, d, base) { const y = +base.slice(0, 4); let s = iso(new Date(y, mo, d)); if (diff(s, base) > 60) s = iso(new Date(y + 1, mo, d)); return s; }
+function auDate(text, base) {
+  let m = text.match(/\b(\d{1,2})(?:st|nd|rd|th)?\s+(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\.?(?:\s+(\d{4}))?/i);
+  if (m) { const mo = MON3.indexOf(m[2].toLowerCase()); return { date: m[3] ? iso(new Date(+m[3], mo, +m[1])) : auYear(mo, +m[1], base) }; }
+  m = text.match(/\b(\d{1,2})\/(\d{1,2})(?:\/(\d{2,4}))?\b/);
+  if (m && +m[2] >= 1 && +m[2] <= 12) { const y = m[3] ? (m[3].length === 2 ? 2000 + +m[3] : +m[3]) : 0; return { date: y ? iso(new Date(y, +m[2] - 1, +m[1])) : auYear(+m[2] - 1, +m[1], base) }; }
+  if (/\btomorrow\b/i.test(text)) return { date: addDays(base, 1) };
+  m = text.match(/\b(monday|tuesday|wednesday|thursday|friday|saturday|sunday)\b/i);
+  if (m) { const want = DAYN.findIndex(d => d.toLowerCase() === m[1].toLowerCase()); let s = addDays(base, 1); while (parse(s).getDay() !== want) s = addDays(s, 1); return { date: s, guess: `Date only given as “${m[1]}” – taken as ${fmt(s)}` }; }
+  if (/\bnext week\b/i.test(text)) return { date: '', guess: 'Only “next week” given' };
+  return { date: '' };
+}
+function auTime(text) {
+  let m = text.match(/\b([01]?\d|2[0-3]):([0-5]\d)\b/); if (m) return m[1].padStart(2, '0') + ':' + m[2];
+  m = text.match(/\b(1[0-2]|0?[1-9])(?:[:.]([0-5]\d))?\s?(am|pm)\b/i);
+  if (m) return String(+m[1] % 12 + (m[3].toLowerCase() === 'pm' ? 12 : 0)).padStart(2, '0') + ':' + (m[2] || '00');
+  return '';
+}
+function auVehicle(text) {
+  const v = text.match(VEH_RE), r = text.match(REG_RE), type = v ? v[1][0].toUpperCase() + v[1].slice(1) : '';
+  return { type, reg: r ? r[1] : '', text: type || r ? `${type || 'Vehicle'} · ${r ? r[1] : 'reg TBC'}` : '' };
+}
+function auPeople(text) {
+  const out = [];
+  text.split('\n').forEach(l => { const m = l.match(/^\s*(?:[•·*-]|\d+[.)])\s*([A-Z][a-zA-Z'’-]+(?:\s+[A-Z][a-zA-Z'’-]+){1,2})\s*(?:[–—:(,-]\s*([A-Za-z’' ]+?))?\)?\s*$/); if (m) out.push({ name: m[1], trade: (m[2] || '').trim() }); });
+  const op = text.match(/^\s*(?:operatives?|personnel|names?)\s*:\s*(.+)$/im);
+  if (op) op[1].split(/,|\band\b/).map(s => s.trim()).filter(s => /^[A-Z][a-z'’-]+\s+[A-Z]/.test(s)).forEach(n => out.push({ name: n, trade: '' }));
+  return out;
+}
+function auCompany(m) {
+  const addr = String(MAIL_ME(m) ? m.to : m.from).toLowerCase();
+  const byDom = COMPANIES.find(c => c.email && addr.includes('@' + c.email.split('@')[1]));
+  if (byDom) return byDom;
+  const t = (m.subject + '\n' + m.body).toLowerCase();
+  return COMPANIES.filter(c => new RegExp('\\b' + c.name.toLowerCase().replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '\\b').test(t)).sort((a, b) => b.name.length - a.name.length)[0] || null;
+}
+function auType(m) {
+  const t = m.subject + '\n' + m.body, toG = (m.to + ' ' + (m.cc || '')).includes(GUARDROOM);
+  if (MAIL_ME(m)) return toG ? 'ourbook' : /booking needed|not booked|please book/i.test(t) ? 'chasesent' : 'other';
+  if (String(m.from).includes(GUARDROOM)) return /confirm/i.test(t) ? 'gconfirm' : 'other';
+  if (toG) return 'ccbook';
+  if (!auCompany(m)) return 'other';
+  if (CHANGE_RE.test(t) || /\b(reschedul|postpon|change of date)/i.test(t)) return 'change';
+  if (/\b(deliver(?:y|ed|ing)?|vehicle|operatives?|to site|on site|skip|order|booked|arriv(?:e|ing|al))\b/i.test(t)) return 'notice';
+  return 'other';
+}
+function auMatch(text, c, ex) {
+  const low = text.toLowerCase(), pool = S.items.filter(i => i.co === c.id && (ex.kind === 'person' ? i.kind === 'person' : i.kind !== 'person'));
+  let named = pool.filter(i => new RegExp('\\b' + i.name.toLowerCase().replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '\\b').test(low));
+  if (named.length && ex.date) { const same = named.filter(i => i.date === ex.date); if (same.length) return { items: same, by: 'name' }; return { items: named, by: 'otherdate' }; }
+  if (named.length) return { items: named, by: 'name' };
+  if (!ex.date) return { items: [], by: '' };
+  if (ex.count) { const stem = ex.countTrade.toLowerCase().replace(/s$/, '').split(' ').pop(); const m = pool.filter(i => i.date === ex.date && i.detail.toLowerCase().includes(stem)); if (m.length) return { items: m.slice(0, ex.count), by: 'trade' }; }
+  if (ex.kind !== 'person') {
+    const words = s => (s.toLowerCase().match(/[a-z]{4,}/g) || []).filter(w => !['delivery', 'order', 'with', 'from', 'your', 'site', 'supplies'].includes(w));
+    const ov = pool.filter(i => i.date === ex.date && words(i.name).some(w => low.includes(w)));
+    if (ov.length === 1) return { items: ov, by: 'words' };
+    const m = pool.filter(i => i.date === ex.date); if (m.length === 1) return { items: m, by: 'date' };
+  }
+  return { items: [], by: '' };
+}
+const names = list => { const n = list.map(i => i.name); return n.length <= 2 ? n.join(' and ') : `${n.slice(0, -1).join(', ')} and ${n[n.length - 1]}`; };
+const whatOf = (t, subj) => { const m = t.match(/\b(?:delivery|load|materials?|item|order)\s*:\s*([^\n]+)/i); if (m && !/^\s*(mon|tue|wed|thu|fri|sat|sun)|^\s*\d/i.test(m[1])) return m[1].trim(); const s = t.match(/\b(?:delivery|order) of ([a-z][a-z &]+?)(?: coming| due| for| on|[.,]|$)/i); if (s) return s[1][0].toUpperCase() + s[1].slice(1); return subj.replace(/^(re|fw|fwd):\s*/i, '').split(/\s[–-]\s/)[0]; };
+
+/* Works out what an email means. Returns a review item (needs a decision) and/or an activity note. */
+function auAnalyse(m) {
+  const on = r => S.auto.cfg.rules[r], type = auType(m), t = m.subject + '\n' + m.body, base = dayOf(m.at);
+  if (type === 'other') return { k: 'auto', t: 'Ignored a non-logistics email', s: 'Not about bookings or deliveries – left in the inbox as normal' };
+  const c = auCompany(m), tail = type === 'change' ? t.split(CHANGE_RE).pop() : t, dt = auDate(tail, base);
+  const people = auPeople(m.body), cnt = t.match(CNT_RE);
+  const ex = { date: dt.date, guess: dt.guess, time: auTime(tail), veh: auVehicle(t), people, count: cnt ? NUMW[cnt[1].toLowerCase()] || +cnt[1] : 0, countTrade: cnt ? cnt[2] : '' };
+  ex.ref = (t.match(/\bref(?:erence)?\.?:?\s*([A-Z]{2,}-?\d{3,})/i) || [])[1] || '';
+  ex.kind = c && c.supplier ? 'routine' : people.length || ex.count || /personnel|operative/i.test(m.subject) ? 'person' : 'delivery';
+  const who = c ? c.name : 'an unknown sender';
+  const LBL = { gconfirm: `Guardroom confirmation${c ? ' – ' + c.name : ''}`, ccbook: `CC’d booking from ${who}`, notice: `Email from ${who}`, change: `Change from ${who}`, ourbook: `Sent: guardroom booking${c ? ' – ' + c.name : ''}`, chasesent: `Sent: chase to ${who}` };
+  const note = { k: 'mail', t: LBL[type] };
+  const base0 = { co: c ? c.id : '', kind: ex.kind, date: ex.date, time: ex.time, vehicle: ex.veh.text, ref: ex.ref, people: people.map(p => p.name), what: '', reasons: [] };
+  const Q = (rule, q, s) => { if (!on(rule)) return { ...note, s: `${s} – not acted on (“${AU_RULES[rule][0]}” is off)` }; const full = { rule, ...base0, ...q }; full.conf = full.reasons.length ? 'check' : 'high'; return { ...note, s: s + ' → Review queue', q: full }; };
+  if (!c) return Q('missing', { type: 'details', reasons: ['Company not recognised'], what: m.subject }, 'Couldn’t tell which company it’s about');
+  if (dt.guess && dt.date) base0.reasons.push(dt.guess);
+
+  if (type === 'chasesent') {
+    const low = t.toLowerCase(), list = S.items.filter(i => i.co === c.id && !i.booked && i.date >= base && low.includes(i.name.toLowerCase()));
+    if (!on('sent') || !list.length) return { ...note, s: 'Nothing to record' };
+    list.forEach(i => { i.chased = base; });
+    return { ...note, k: 'auto', s: `Recorded your chase for ${names(list)} – they won’t be chased again for ${S.auto.cfg.rechase} days` };
+  }
+  if (type === 'ourbook') {
+    const mt = auMatch(t, c, { ...ex, kind: 'routine' }), open = mt.items.filter(i => !i.booked);
+    if (!open.length) return { ...note, s: mt.items.length ? 'Already marked as booked – nothing to do' : 'Not on the bookings list – nothing to do' };
+    return Q('sent', { type: 'ourbook', itemIds: open.map(i => i.id), what: open[0].name, reasons: [...base0.reasons] }, `You booked ${open[0].name} with the guardroom from Outlook`);
+  }
+  if (type === 'change') {
+    const named = S.items.filter(i => i.co === c.id && new RegExp('\\b' + i.name.toLowerCase().replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '\\b').test(t.toLowerCase()));
+    const x = named[0];
+    if (!x) return Q('missing', { type: 'details', what: whatOf(t, m.subject), reasons: ['Mentions a change, but doesn’t match a booking on your list'] }, 'Change to something not on the list');
+    if (!ex.date && !ex.time) return Q('missing', { type: 'details', itemIds: [x.id], what: x.name, reasons: ['Mentions a change, but no new date or time'] }, `Change to ${x.name} without a new date`);
+    const upd = { date: ex.date || x.date, time: ex.time || x.time };
+    if (upd.date === x.date && upd.time === x.time) return { ...note, s: `${x.name} – no change needed` };
+    return Q('changes', { type: 'change', itemIds: [x.id], what: x.name, from: { date: x.date, time: x.time }, date: upd.date, time: upd.time, reasons: [...base0.reasons, ...(x.booked ? ['Already booked with the guardroom – the booking will need redoing for the new date'] : [])] }, `${x.name} moved to ${fmt(upd.date)} ${upd.time}`);
+  }
+  // supplier order confirmations (skips, welfare supplies) – we book these ourselves
+  if (ex.kind === 'routine') {
+    if (!ex.date) return Q('missing', { type: 'details', what: whatOf(t, m.subject), reasons: [dt.guess || 'No delivery date given'] }, 'Order with no delivery date');
+    const mt = auMatch(t, c, ex), x = mt.items[0];
+    if (x && x.booked) return on('dupes') ? Q('dupes', { type: 'dup', itemIds: [x.id], what: x.name, reasons: [`Already booked with the guardroom (${x.booked.how})`] }, `${x.name} – already booked`) : { ...note, s: `${x.name} is already booked` };
+    const what = x ? x.name : whatOf(t, m.subject), reasons = [...base0.reasons];
+    if (mt.by === 'date') reasons.push('Matched by company and date only');
+    if (!ex.time) reasons.push('No time given – 09:00 assumed');
+    const upd = x && ex.veh.reg && !x.detail.includes(ex.veh.reg) ? { detail: ex.veh.text } : null;
+    return Q('orders', { type: 'order', itemIds: x ? [x.id] : [], what, vehicle: ex.veh.text || (x ? x.detail : ''), time: ex.time || (x ? x.time : '09:00'), updates: upd, reasons }, x ? `Order for ${x.name} on ${fmt(x.date)} – guardroom booking drafted` : `New order: ${what} – guardroom booking drafted`);
+  }
+  const mt = auMatch(t, c, ex);
+  if (type === 'gconfirm' || type === 'ccbook') {
+    const rule = type === 'gconfirm' ? 'gconfirm' : 'ccbook', how = type === 'gconfirm' ? 'Guardroom confirmed' : 'CC email';
+    if (!mt.items.length) {
+      if (type === 'ccbook' && ex.date) return newItem('ccbook', true);
+      return Q('missing', { type: 'details', what: whatOf(t, m.subject), reasons: [ex.date ? 'Confirmation doesn’t match any booking on your list' : 'No date given'] }, 'Couldn’t match it to a booking');
+    }
+    const open = mt.items.filter(i => !i.booked), done = mt.items.filter(i => i.booked);
+    if (!open.length) return on('dupes') ? Q('dupes', { type: 'dup', itemIds: done.map(i => i.id), what: names(done), people: [], reasons: [`Already booked ${fmt(done[0].booked.on)} (${done[0].booked.how})`] }, `${names(done)} – already booked`) : { ...note, s: `${names(done)} already booked` };
+    const reasons = [...base0.reasons], updates = {};
+    if (mt.by === 'trade') reasons.push(`Names not given – matched by trade and date`);
+    if (mt.by === 'date') reasons.push('Matched by company and date only');
+    if (mt.by === 'otherdate') reasons.push(`The email says ${fmt(ex.date)} but the booking is ${fmt(open[0].date)}`);
+    if (done.length) reasons.push(`${names(done)} already booked – left as is`);
+    open.forEach(i => {
+      if (i.kind === 'person') return;
+      const u = {};
+      if (ex.veh.reg && !i.detail.includes(ex.veh.reg)) u.detail = ex.veh.type ? ex.veh.text : `${i.detail.split(' · ')[0]} · ${ex.veh.reg}`;
+      if (ex.time && ex.time !== i.time) { u.time = ex.time; reasons.push(`Time differs – email says ${ex.time}, booking says ${i.time}`); }
+      if (Object.keys(u).length) updates[i.id] = u;
+    });
+    return Q(rule, { type: 'confirm', how, itemIds: open.map(i => i.id), what: names(open), updates, reasons }, `Matches ${names(open)}`);
+  }
+  // notice: a supplier or subcontractor mentions people or a delivery
+  if (mt.items.length) return { ...note, k: 'auto', s: `${names(mt.items)} already on your list – nothing to do` };
+  if (!ex.date) return Q('missing', { type: 'details', what: whatOf(t, m.subject), reasons: [dt.guess ? `${dt.guess} – no date` : 'No date given', ...(ex.kind === 'delivery' && !ex.time ? ['No arrival time'] : []), ...(ex.kind === 'delivery' && !ex.veh.reg ? ['No vehicle details'] : [])] }, 'Booking mentioned, but details are missing');
+  return newItem('suggest', false);
+
+  function newItem(rule, booked) {
+    const reasons = [...base0.reasons];
+    if (!ex.time) reasons.push(`No time given – ${ex.kind === 'person' ? '07:30' : '09:00'} assumed`);
+    if (ex.kind === 'delivery' && !ex.veh.reg) reasons.push('No vehicle registration yet');
+    if (ex.kind === 'person' && !people.length) reasons.push('Names not given');
+    const what = ex.kind === 'person' ? names(people.length ? people : [{ name: 'operative' }]) : whatOf(t, m.subject);
+    const dup = S.items.find(i => i.co === c.id && i.date === ex.date && (people.some(p => norm(p.name) === norm(i.name)) || norm(i.name) === norm(what)));
+    if (dup && on('dupes')) return Q('dupes', { type: 'dup', itemIds: [dup.id], what: dup.name, reasons: ['Already on your list for the same day'] }, `${dup.name} – already on the list`);
+    return Q(rule, { type: 'new', booked, what, trades: people.map(p => p.trade), time: ex.time || (ex.kind === 'person' ? '07:30' : '09:00'), reasons }, `${ex.kind === 'person' ? plural(people.length || 1, 'operative') : what} not on your list`);
+  }
+}
+
+/* ---- state, intake and the activity log ---- */
+function auInit() {
+  S.auto = { cfg: AU_CFG0(), queue: [], log: [], mail: [], snooze: {}, checked: new Date().toISOString() };
+  auMails().forEach(m => { if (m.pool) S.auto.mail.push({ ...m, at: '' }); else auIngest({ ...m, at: agoIso(m.mins) }, true); });
+  S.auto.log.push({ id: 'L0', at: agoIso(1200), k: 'auto', t: 'Started watching the logistics mailbox', s: 'Simulated mailbox · Inbox and Sent Items', by: 'Site Ops' });
+}
+function auLog(k, t, s, extra = {}, at) {
+  S.auto.log.push({ id: 'L' + Date.now() + Math.random().toString(36).slice(2, 6), at: at || new Date().toISOString(), k, t, s, by: extra.by || 'Site Ops', ...extra });
+  if (S.auto.log.length > 400) S.auto.log = S.auto.log.slice(-400);
+}
+function auIngest(m, quiet) {
+  const i = S.auto.mail.findIndex(x => x.id === m.id);
+  if (i >= 0) S.auto.mail[i] = m; else S.auto.mail.push(m);
+  const r = auAnalyse(m), at = new Date(Math.min(Date.now(), new Date(m.at).getTime() + 6e4)).toISOString();
+  if (r.q) S.auto.queue.push({ id: 'Q' + m.id + Date.now().toString(36), mid: m.id, at: m.at, status: 'pending', ...r.q });
+  auLog(r.k, r.t, r.s, r.t === 'Ignored a non-logistics email' ? {} : { mid: m.id }, at);
+  m.done = true;
+  if (!quiet && S.auto.cfg.notify.popup) toast(r.q ? `New email: ${r.t} – waiting for your approval` : `New email: ${r.t} – ${r.k === 'auto' ? 'handled automatically' : 'nothing to do'}`);
+  return r;
+}
+const auMail = id => S.auto.mail.find(m => m.id === id);
+const auOn = q => S.auto.cfg.rules[q.rule] !== false;
+function auChases() {
+  const cfg = S.auto.cfg; if (!cfg.rules.chase) return [];
+  const lim = addDays(TODAY, cfg.chaseWithin), pend = new Set(S.auto.queue.filter(q => q.status === 'pending' && auOn(q)).flatMap(q => q.itemIds || []));
+  const by = {};
+  S.items.filter(i => i.kind !== 'routine' && !i.booked && i.date >= TODAY && i.date <= lim && hoursTo(i.date, i.time) > -1 && !pend.has(i.id) && !(i.chased && diff(i.chased, TODAY) < cfg.rechase))
+    .forEach(i => (by[i.co] = by[i.co] || []).push(i));
+  return Object.entries(by).filter(([c]) => !(S.auto.snooze[c] && diff(S.auto.snooze[c], TODAY) < cfg.rechase)).map(([c, list]) => {
+    list.sort((a, b) => (a.date + a.time).localeCompare(b.date + b.time));
+    const urgent = cfg.notify.urgent && list.some(i => hoursTo(i.date, i.time) < 24);
+    return { id: 'chase:' + c, type: 'chase', rule: 'chase', co: c, itemIds: list.map(i => i.id), urgent, conf: 'high', reasons: [], status: 'pending', at: list[0].date };
+  }).sort((a, b) => (b.urgent - a.urgent) || a.at.localeCompare(b.at));
+}
+function auTidy() {
+  let changed = false;
+  S.auto.queue.filter(q => q.status === 'pending').forEach(q => {
+    const items = (q.itemIds || []).map(find);
+    if (items.some(x => !x) && ['confirm', 'ourbook', 'change', 'dup'].includes(q.type) || q.type === 'order' && q.itemIds.length && !items[0]) { q.status = 'auto'; changed = true; auLog('auto', `Removed from the queue: ${q.what}`, 'The booking is no longer on the list'); return; }
+    if (['confirm', 'ourbook'].includes(q.type) && items.every(x => x.booked) || q.type === 'order' && items[0] && items[0].booked) { q.status = 'auto'; changed = true; auLog('auto', `Removed from the queue: ${q.what}`, 'Already marked as booked – no action needed'); }
+  });
+  if (changed) save();
+}
+function auPending() {
+  if (!S.auto) return [];
+  auTidy();
+  const ORDER = { chase: 0, confirm: 1, ourbook: 1, order: 2, new: 2, change: 2, details: 3, dup: 3 };
+  const chases = auChases();
+  return [...chases.filter(q => q.urgent), ...S.auto.queue.filter(q => q.status === 'pending' && auOn(q)).sort((a, b) => ORDER[a.type] - ORDER[b.type] || a.at.localeCompare(b.at)), ...chases.filter(q => !q.urgent)];
+}
+const auGet = id => id.startsWith('chase:') ? auChases().find(q => q.id === id) : S.auto.queue.find(q => q.id === id);
+function auNewItems(q) {
+  const base = { co: q.co, date: q.date, time: q.time, booked: null, chased: null };
+  if (q.kind === 'person') return (q.people.length ? q.people : ['Operative (name TBC)']).map((n, i) => ({ ...base, kind: 'person', name: n, detail: (q.trades || [])[i] || 'Operative' }));
+  return [{ ...base, kind: q.kind === 'routine' ? 'routine' : 'delivery', name: q.what, detail: q.vehicle || 'Vehicle · reg TBC' }];
+}
+function auDraft(q) {
+  const c = co(q.co), to = `${c.contact} <${c.email}>`;
+  if (q.type === 'chase') {
+    const list = q.itemIds.map(find).filter(Boolean), d = draft(q.co, list);
+    let { subject, body } = d;
+    const u = list.find(i => hoursTo(i.date, i.time) < 24);
+    if (q.urgent && u) { subject = 'URGENT – ' + subject; body = body.replace(/^(Hi [^\n]*\n\n)/, `$1URGENT: ${u.name} is due on site ${diff(TODAY, u.date) <= 0 ? 'today' : 'tomorrow'} at ${u.time} – less than 24 hours away – and is not booked in with the guardroom. Please call us straight away.\n\n`); }
+    return { to, cc: US_ADDR, subject, body };
+  }
+  if (q.type === 'order') {
+    const x0 = q.itemIds.length ? find(q.itemIds[0]) : auNewItems(q)[0], x = { ...x0, ...(q.updates || {}) }, e = ourEmail(x, TODAY);
+    return { to: GR_ADDR, cc: '', subject: e.subject, body: e.body.replace(/^To: [^\n]*\n\n/, '') };
+  }
+  const miss = q.reasons.filter(r => /^No |not given|Only/.test(r));
+  const want = [!q.date ? 'the delivery date' : '', /time/i.test(miss.join()) || !q.time ? 'the arrival time' : '', q.kind !== 'person' && (/vehicle/i.test(miss.join()) || !q.vehicle) ? 'the vehicle type and registration' : ''].filter(Boolean);
+  return { to, cc: '', subject: `Re: ${(auMail(q.mid) || {}).subject || q.what} – details needed for the guardroom`,
+    body: `Hi ${c.contact.split(' ')[0]},\n\nThanks for letting us know about ${q.what.toLowerCase()}. Before it can be booked in with the guardroom we need:\n\n${(want.length ? want : ['the date, time and vehicle details']).map(w => '• ' + w[0].toUpperCase() + w.slice(1)).join('\n')}\n\nThe guardroom needs at least 24 hours’ notice – please CC us on the booking.\n\nThanks,\nSite Logistics` };
+}
+function auSend(mail, k, t, s) { auLog(k || 'send', t, s || 'Simulated – nothing actually left Site Ops', { by: REDS10_STAFF, mail: { from: US_ADDR, ...mail } }); }
+
+/* ---- approving and dismissing ---- */
+function auApprove(id, edited) {
+  const q = auGet(id); if (!q || q.status !== 'pending') return '';
+  const by = REDS10_STAFF, m = q.mid ? auMail(q.mid) : null, c = co(q.co);
+  const src = m ? { from: m.from, to: m.to, cc: m.cc || '', at: `${fmt(dayOf(m.at))} ${hm(m.at)}`, subject: m.subject, body: m.body } : null;
+  const items = (q.itemIds || []).map(find).filter(Boolean);
+  if (['confirm', 'ourbook', 'change'].includes(q.type) && !items.length) { q.status = 'auto'; return ''; }
+  let msg = '';
+  if (q.type === 'chase') {
+    const d = edited || auDraft(q);
+    recordChase(q.co, d.subject, d.body, items, 'Review queue');
+    return `Chase sent to ${c.contact} (${c.name}) – simulated`;
+  }
+  if (q.type === 'confirm' || q.type === 'ourbook') {
+    items.forEach(x => { Object.assign(x, (q.updates || {})[x.id] || {}); x.booked = { how: q.type === 'ourbook' ? 'Booked by us' : q.how, on: TODAY, email: src, auto: true, by }; });
+    auLog('book', `${q.type === 'ourbook' ? 'Marked as booked by us' : 'Booking confirmed'}: ${names(items)}`, `${c.name} · ${fmt(items[0].date)}${Object.keys(q.updates || {}).length ? ' · vehicle details updated' : ''} · matched from email`, { by, mid: q.mid });
+    msg = `${names(items)} confirmed – moved to Confirmed bookings`;
+  } else if (q.type === 'new' || q.type === 'dup') {
+    const add = auNewItems(q.type === 'dup' ? { ...q, ...auNewFromDup(q) } : q);
+    add.forEach((x, i) => { x.id = 'I' + Date.now() + '-a' + i; if (q.booked) x.booked = { how: 'CC email', on: TODAY, email: src, auto: true, by }; S.items.push(x); });
+    auLog('book', `Booking${add.length === 1 ? '' : 's'} added: ${names(add)}`, `${c.name} · ${fmt(add[0].date)} · ${q.booked ? 'confirmed (CC’d email)' : 'added to Outstanding bookings'}`, { by, mid: q.mid });
+    msg = `${names(add)} added${q.booked ? ' as confirmed' : ' to Outstanding bookings'}`;
+  } else if (q.type === 'order') {
+    let x = items[0];
+    if (!x) { x = { ...auNewItems(q)[0], id: 'I' + Date.now() + '-o' }; S.items.push(x); auLog('book', `Order added: ${x.name}`, `${c.name} · ${fmt(x.date)} ${x.time}`, { by, mid: q.mid }); }
+    Object.assign(x, q.updates || {});
+    const d = edited || auDraft(q);
+    x.booked = { how: 'Booked by us', on: TODAY, email: { from: US_ADDR, to: GR_ADDR, cc: '', at: `${fmt(TODAY)} ${hm(new Date().toISOString())}`, subject: d.subject, body: d.body }, auto: true, by };
+    auSend({ to: d.to, cc: d.cc, subject: d.subject, body: d.body }, 'send', `Guardroom booking sent: ${x.name}`);
+    msg = `Guardroom booking for ${x.name} sent – simulated`;
+  } else if (q.type === 'change') {
+    const x = items[0], wasBooked = !!x.booked;
+    x.date = q.date; x.time = q.time; if (wasBooked) x.booked = null;
+    auLog('book', `Booking changed: ${x.name}`, `${fmt(q.from.date)} ${q.from.time} → ${fmt(q.date)} ${q.time}${wasBooked ? ' · back to Outstanding until rebooked' : ''}`, { by, mid: q.mid });
+    msg = `${x.name} moved to ${fmt(q.date)} ${q.time}`;
+  } else if (q.type === 'details') {
+    const d = edited || auDraft(q);
+    auSend(d, 'send', `Asked ${c.name} for details`, `${q.what} · simulated – nothing actually left Site Ops`);
+    msg = `Request for details sent to ${c.contact} – simulated`;
+  }
+  q.status = 'done'; q.by = by;
+  return msg;
+}
+const auNewFromDup = q => { const x = find(q.itemIds[0]); return { kind: x.kind, people: x.kind === 'person' ? [x.name] : [], trades: [x.detail], what: x.name, vehicle: x.detail, date: q.date || x.date, time: q.time || x.time, booked: false }; };
+function auDismiss(id) {
+  const q = auGet(id); if (!q) return;
+  if (q.type === 'chase') { S.auto.snooze[q.co] = TODAY; auLog('auto', `Chase skipped: ${co(q.co).name}`, `Won’t be suggested again for ${S.auto.cfg.rechase} days`, { by: REDS10_STAFF }); return; }
+  q.status = 'dismissed'; q.by = REDS10_STAFF;
+  auLog('auto', `${q.type === 'dup' ? 'Duplicate ignored' : 'Dismissed'}: ${q.what || co(q.co).name}`, q.type === 'dup' ? 'Kept the existing booking' : 'No changes made', { by: REDS10_STAFF, mid: q.mid });
+}
+function auBulkList() { return S.auto.cfg.bulk ? auPending().filter(q => q.conf === 'high' && !['details', 'dup'].includes(q.type)) : []; }
+
+/* ---- views ---- */
+const AU_T = { confirm: ['g', 'Confirmation'], ourbook: ['g', 'Booked by you'], new: ['b', 'New booking'], order: ['b', 'Our order'], change: ['b', 'Change'], details: ['a', 'Details missing'], dup: ['a', 'Possible duplicate'] };
+function auSender(m) { const f = String(m.from); if (MAIL_ME(m)) return 'You (Sent Items)'; if (f.includes(GUARDROOM)) return 'Guardroom'; const c = auCompany(m); return c ? `${f.split('<')[0].trim()}, ${c.name}` : f.split('<')[0].trim(); }
+function auItemHtml(q) {
+  const m = q.mid ? auMail(q.mid) : null, c = co(q.co), items = (q.itemIds || []).map(find).filter(Boolean);
+  const [tc, tl] = q.type === 'chase' ? [q.urgent ? 'r' : 'a', q.urgent ? 'Urgent chase' : 'Chase email'] : AU_T[q.type];
+  const src = m ? `<span>✉ ${esc(auSender(m))} · ${esc(auWhen(m.at))}</span><button class="link" data-act="aumail" data-id="${esc(m.id)}">View email</button>` : `<span>No confirmation yet · ${plural(items.length, 'booking')} due within ${S.auto.cfg.chaseWithin} days</span>`;
+  const chip = (l, v, cls) => `<span class="${cls || ''}"><i>${l}</i>${v ? esc(v) : 'Not given'}</span>`;
+  const n = items.length;
+  let title = '', desc = '', chips = '', acts = '';
+  if (q.type === 'chase') {
+    title = `Chase ${c.name} – ${plural(n, 'booking')} not confirmed`;
+    desc = `<ul class="qlist">${items.map(i => `<li><b>${esc(i.name)}</b> · ${esc(i.detail)} · ${diff(TODAY, i.date) === 0 ? 'today' : diff(TODAY, i.date) === 1 ? 'tomorrow' : esc(fmt(i.date))} ${esc(i.time)}${hoursTo(i.date, i.time) < 24 ? ' <span class="tag r">Under 24 hours</span>' : ''}${i.chased ? ` <span class="tag">Last chased ${esc(fmt(i.chased))}</span>` : ''}</li>`).join('')}</ul>`;
+    acts = `<button class="btn red" data-act="auok" data-id="${q.id}">${svg('mail')}Send chase</button><button class="btn" data-act="auedit" data-id="${q.id}">Preview &amp; edit</button>${q.urgent ? `<a class="btn" href="tel:${esc(c.phone.replace(/\s/g, ''))}" data-act="mailapp">${svg('phone')}Call ${esc(c.contact.split(' ')[0])}</a>` : ''}`;
+  } else {
+    const x = items[0];
+    if (q.type === 'confirm') { title = `${q.how === 'Guardroom confirmed' ? 'Guardroom confirmed' : `${c.name} booked`} ${n === 1 ? esc(items[0].name) : plural(n, items[0].kind === 'person' ? 'operative' : 'delivery', items[0].kind === 'person' ? 'operatives' : 'deliveries')}`; desc = `Matches outstanding booking${n === 1 ? '' : 's'}: <b>${esc(names(items))}</b> · ${esc(fmt(items[0].date))}`; acts = `<button class="btn green" data-act="auok" data-id="${q.id}">${svg('check')}Confirm ${n === 1 ? 'booking' : n + ' bookings'}</button>`; }
+    if (q.type === 'ourbook') { title = `You booked ${x.name} with the guardroom`; desc = `Sent from Outlook. Matches <b>${esc(x.name)}</b> · ${esc(fmt(x.date))} ${esc(x.time)} – still showing as outstanding.`; acts = `<button class="btn green" data-act="auok" data-id="${q.id}">${svg('check')}Mark as booked</button>`; }
+    if (q.type === 'new') { const k = q.kind === 'person' ? plural(Math.max(1, q.people.length), 'operative') : q.what; title = `${c.name}: ${q.kind === 'person' ? k : esc(k)} – not on your list`; desc = q.booked ? 'Booked with the guardroom (we were CC’d) but not on your list. Adds it as confirmed.' : `Adds ${q.kind === 'person' && q.people.length > 1 ? 'them' : 'it'} to Outstanding bookings until ${esc(c.name)} books with the guardroom.`; acts = `<button class="btn green" data-act="auok" data-id="${q.id}">+ Add ${q.kind === 'person' && q.people.length > 1 ? q.people.length + ' bookings' : 'booking'}</button><button class="btn" data-act="auadd" data-id="${q.id}">Edit first</button>`; }
+    if (q.type === 'order') { title = `Our order: ${q.what}`; desc = `${x ? 'On your list but not booked with the guardroom yet.' : 'New order – not on your list yet.'} A guardroom booking is drafted and ready to send.`; acts = `<button class="btn red" data-act="auok" data-id="${q.id}">${svg('mail')}Send guardroom booking</button><button class="btn" data-act="auedit" data-id="${q.id}">Preview &amp; edit</button>`; }
+    if (q.type === 'change') { title = `${c.name} moved ${x.name}`; desc = `<b>${esc(fmt(q.from.date))} ${esc(q.from.time)}</b> → <b>${esc(fmt(q.date))} ${esc(q.time)}</b>`; acts = `<button class="btn green" data-act="auok" data-id="${q.id}">Update booking</button>`; }
+    if (q.type === 'details') { title = `${q.co ? c.name + ': ' : ''}${esc(q.what)} – details missing`; desc = 'Can’t be booked in until the missing details arrive.'; acts = q.co ? `<button class="btn red" data-act="auok" data-id="${q.id}">${svg('mail')}Ask for details</button><button class="btn" data-act="auedit" data-id="${q.id}">Preview &amp; edit</button><button class="btn" data-act="auadd" data-id="${q.id}">Add booking…</button>` : `<button class="btn" data-act="auadd" data-id="${q.id}">Add booking…</button>`; }
+    if (q.type === 'dup') { title = `Possible duplicate: ${q.what}`; desc = x ? `Already on your list: <b>${esc(names(items))}</b> · ${esc(fmt(x.date))} ${esc(x.time)}${x.booked ? ` · booked (${esc(x.booked.how)})` : ''}` : ''; acts = `<button class="btn" data-act="auno" data-id="${q.id}">Keep existing</button><button class="btn" data-act="auok" data-id="${q.id}">Add anyway</button>`; }
+    if (q.type !== 'dup' && q.type !== 'chase') {
+      const u0 = q.type === 'order' ? q.updates || {} : Object.values(q.updates || {})[0] || {};
+      chips = [chip('Company', c.name || ''), chip('Date', q.date ? fmt(q.date) : '', q.date ? (q.type === 'change' ? 'chg' : '') : 'miss'),
+        chip('Time', q.time || (x && q.type !== 'details' ? x.time : ''), q.time || x ? (q.type === 'change' && q.time !== q.from.time ? 'chg' : '') : 'miss'),
+        q.kind === 'person' ? chip('Personnel', q.people.length ? q.people.join(', ') : '', q.people.length ? '' : 'miss')
+          : chip('Vehicle', u0.detail || q.vehicle || (x ? x.detail : ''), u0.detail ? 'chg' : q.vehicle || x ? '' : 'miss'),
+        q.ref ? chip('Guardroom ref', q.ref) : ''].join('');
+    }
+  }
+  const warn = q.reasons.length ? `<ul class="qwarn">${q.reasons.map(r => `<li>${esc(r)}</li>`).join('')}</ul>` : '';
+  const conf = q.type === 'chase' ? '' : q.conf === 'high' ? '<span class="tag g">High confidence</span>' : '<span class="tag a">Please check</span>';
+  const upd = q.type === 'confirm' && Object.keys(q.updates || {}).length && !q.reasons.some(r => /Time differs/.test(r)) ? '<div class="qnote">Will also add the vehicle registration from the email.</div>' : '';
+  return `<div class="qi" id="q-${esc(q.id)}"><div class="qi-top"><span class="tag ${tc}">${tl}</span>${conf}<span class="qsrc">${src}</span></div>
+    <div class="qi-t">${title}</div>${desc ? `<div class="qi-d">${desc}</div>` : ''}${chips ? `<div class="qf">${chips}</div>` : ''}${upd}${warn}
+    <div class="qact">${acts}${q.type !== 'dup' ? `<button class="link dis" data-act="auno" data-id="${q.id}">Dismiss</button>` : ''}</div></div>`;
+}
+function auBar() {
+  const P = auPending(), n = P.length;
+  if (!n) return `<button class="aubar ok" data-view="automation"><span class="aui">${svg('check')}</span><span class="m"><b>Automation is up to date</b><span>Site Ops is reading the logistics mailbox – nothing needs your approval.</span></span><span class="go">Automation →</span></button>`;
+  const cnt = t => P.filter(q => t.includes(q.type)).length;
+  const parts = [[cnt(['chase']), 'chase email', 'chase emails'], [cnt(['confirm', 'ourbook']), 'booking to confirm', 'bookings to confirm'], [cnt(['new', 'order', 'change']), 'new or changed booking', 'new or changed bookings'], [cnt(['details', 'dup']), 'to check', 'to check']].filter(p => p[0]).map(p => `${p[0]} ${p[0] === 1 ? p[1] : p[2]}`);
+  const urgent = P.some(q => q.urgent);
+  return `<button class="aubar${urgent ? ' urg' : ''}" data-view="automation"><b class="n">${n}</b><span class="m"><b>Automation: ${n === 1 ? 'action needs' : 'actions need'} your approval${urgent ? ' – includes an urgent chase' : ''}</b><span>${parts.join(' · ')}</span></span><span class="go">Review →</span></button>`;
+}
+function auLogHtml() {
+  const K = { all: 'All', mail: 'Emails read', book: 'Bookings', send: 'Emails sent', auto: 'Automatic' };
+  const all = S.auto.log.slice().sort((a, b) => b.at.localeCompare(a.at)), list = all.filter(l => alf === 'all' || l.k === alf).slice(0, 100);
+  const ICON = { mail: 'mail', book: 'check', send: 'mail', auto: 'routine' };
+  let last = '', rows = '';
+  list.forEach(l => {
+    const d = dayOf(l.at), n = diff(d, TODAY), lab = n === 0 ? 'Today' : n === 1 ? 'Yesterday' : fmt(d);
+    if (lab !== last) { rows += `<div class="grp">${lab}</div>`; last = lab; }
+    const view = l.mail || l.mid ? `<button class="btn" data-act="aulogview" data-id="${esc(l.id)}">View</button>` : '';
+    rows += `<div class="drow lrow"><span class="t">${hm(l.at)}</span><span class="lk k-${l.k}" title="${K[l.k]}">${svg(ICON[l.k])}</span><div class="m"><b>${esc(l.t)}</b><span>${esc(l.s)}${l.by && l.by !== 'Site Ops' ? ` · ${esc(l.by)}` : ''}</span></div>${view}</div>`;
+  });
+  return `<section class="dcard" id="au-log"><div class="col-h"><h2>Activity log</h2><span class="count">${all.length}</span></div>
+    <div class="alf">${Object.entries(K).map(([k, l]) => `<button class="${alf === k ? 'on' : ''}" data-alf="${k}">${l}${k !== 'all' ? ` <b>${all.filter(x => x.k === k).length}</b>` : ''}</button>`).join('')}</div>
+    ${rows || '<div class="empty">Nothing recorded yet.</div>'}
+    <div class="dfoot"><span>Every email Site Ops reads, every booking it updates and every email sent – with who approved it. Showing the latest ${Math.min(100, list.length)}.</span></div></section>`;
+}
+const sw = (attr, on, label, dis) => `<label class="sw"><input type="checkbox" ${attr}${on ? ' checked' : ''}${dis ? ' disabled' : ''} aria-label="${esc(label)}"><span></span></label>`;
+function auSettingsHtml() {
+  const A = S.auto, cfg = A.cfg, poolLeft = A.mail.filter(m => m.pool && !m.done).length;
+  const rule = (k, [l, d]) => `<div class="aurule"><div class="m"><b>${l}</b><span>${d}</span></div>${sw(`data-aurule="${k}"`, cfg.rules[k], l)}</div>`;
+  const notif = (k, [l, d]) => `<div class="aurule"><div class="m"><b>${l}</b><span>${d}</span></div>${sw(`data-aunotify="${k}"`, cfg.notify[k], l)}</div>`;
+  const read24 = A.mail.filter(m => m.at && Date.now() - new Date(m.at) < 864e5).length;
+  return `<div class="dgrid two">
+    <section class="dcard" id="au-src"><div class="col-h"><h2>Email integration</h2></div>
+      <div class="dbody">
+        <div class="ausrc on"><div class="h"><b>Simulated mailbox</b><span class="tag a">Demo · active</span></div><p>Fictional emails to ${esc(REDS10_CC)}. Site Ops reads the Inbox and Sent Items. Approved emails are only simulated – nothing leaves this page.</p></div>
+        <div class="ausrc"><div class="h"><b>Microsoft Outlook</b><span class="tag">Not connected</span></div><p>Would read the shared logistics mailbox in Outlook through Microsoft Graph, and send approved emails from it. Everyone keeps using Outlook as normal.</p>
+          <details class="graph"><summary>What’s needed to connect</summary><ul><li>IT registers Site Ops as an app in Microsoft Entra ID.</li><li>Permissions <b>Mail.Read</b> and <b>Mail.Send</b>, limited to the shared logistics mailbox only.</li><li>A small server holds the app’s secret and receives Graph notifications when new mail arrives in the Inbox or Sent Items.</li><li>Approved emails are sent from the shared mailbox, so they appear in Sent Items like any other.</li></ul></details>
+          <button class="btn" disabled>Connect Outlook – not available in this prototype</button></div>
+        <div class="kv au-kv"><span>Watching</span><b>Inbox · Sent Items</b><span>Last checked</span><b>${esc(auWhen(A.checked))}</b><span>Emails read in the last 24 hours</span><b>${read24}</b></div>
+        <div class="dsub">Demo tools</div>
+        <div class="qact"><button class="btn" data-act="aucheck">Check now</button><button class="btn red" data-act="ausim"${poolLeft ? '' : ' disabled'}>${poolLeft ? `Simulate a new email (${poolLeft} left)` : 'No more sample emails'}</button><button class="btn" data-act="aupaste">Test with your own email…</button></div>
+      </div></section>
+    <section class="dcard"><div class="col-h"><h2>Automation rules</h2><span class="count">${Object.values(cfg.rules).filter(Boolean).length}/${Object.keys(AU_RULES).length} on</span></div>
+      ${Object.entries(AU_RULES).map(([k, v]) => rule(k, v)).join('')}</section>
+    <section class="dcard"><div class="col-h"><h2>Chase intervals</h2></div><div class="dbody">
+      <label class="aunum"><span>Suggest a chase when arrival is within</span><input type="number" min="1" max="28" value="${cfg.chaseWithin}" data-aucfg="chaseWithin" aria-label="Days before arrival"> days</label>
+      <label class="aunum"><span>Chase again if still not booked after</span><input type="number" min="1" max="14" value="${cfg.rechase}" data-aucfg="rechase" aria-label="Days between chases"> days</label>
+      <p class="note">One email per company, with operatives and vehicles listed separately. Bookings already chased from Outlook or the Deliveries page count too.</p></div></section>
+    <section class="dcard"><div class="col-h"><h2>Notifications</h2></div>${Object.entries(AU_NOTIFY).map(([k, v]) => notif(k, v)).join('')}</section>
+    <section class="dcard"><div class="col-h"><h2>Approval</h2></div>
+      <div class="aurule"><div class="m"><b>Sending emails</b><span>Chases, guardroom bookings and requests for details.</span></div><span class="tag lock">Always needs approval</span></div>
+      <div class="aurule"><div class="m"><b>Creating or changing bookings</b><span>Confirming, adding, moving or updating a booking.</span></div><span class="tag lock">Always needs approval</span></div>
+      <div class="aurule"><div class="m"><b>Approve high-confidence items together</b><span>Shows one “Approve all” button for items that matched exactly. You still see the list before anything happens.</span></div>${sw('data-aubulk="1"', cfg.bulk, 'Approve high-confidence items together')}</div>
+      <div class="dfoot"><span>Every approval is recorded in the Activity log with your name.</span></div></section>
+  </div>`;
+}
+function renderAuto() {
+  const el = document.getElementById('v-auto'), A = S.auto, P = auPending(), bulk = auBulkList();
+  const read24 = A.mail.filter(m => m.at && Date.now() - new Date(m.at) < 864e5), logi = read24.filter(m => auType(m) !== 'other').length;
+  const done = A.log.filter(l => dayOf(l.at) === TODAY && l.by !== 'Site Ops' && (l.k === 'book' || l.k === 'send')).length;
+  const autoN = A.log.filter(l => Date.now() - new Date(l.at) < 864e5 && l.k === 'auto' && l.by === 'Site Ops').length;
+  const head = `<div class="dstats">
+      ${tile(P.length ? 'bad' : 'ok', P.length, 'Awaiting approval', P.length ? `${P.filter(q => q.conf === 'high').length} high confidence · ${P.filter(q => q.conf !== 'high').length} to check` : 'All clear', 'Review queue ↓', 'data-atab="queue"')}
+      ${tile('ink', read24.length, 'Emails read', `Last 24 hours · ${logi} about logistics`, 'Activity log ↓', 'data-atab="log"')}
+      ${tile('ok', done, 'Approved today', `${autoN} handled automatically · 24h`, 'Activity log ↓', 'data-atab="log"')}
+      ${tile('ink', hm(A.checked), 'Mailbox checked', 'Simulated · Inbox &amp; Sent Items', 'Settings ↓', 'data-atab="settings"')}
+    </div>
+    <div class="au-mode"><span class="tag a">Simulated</span><span>Reading fictional emails in a demo mailbox – nothing is really sent. Microsoft Outlook can be connected later through Microsoft Graph.</span></div>
+    <nav class="wtabs" id="au-nav" aria-label="Automation sections">${Object.entries(AU_TABS).map(([k, l]) => `<button class="${atab === k ? 'on' : ''}" data-atab="${k}"${atab === k ? ' aria-current="true"' : ''}>${l}${k === 'queue' && P.length ? ` <b class="tb-n">${P.length}</b>` : ''}</button>`).join('')}</nav>`;
+  let body = '';
+  if (atab === 'queue') {
+    const G = [['Chase emails', ['chase']], ['Booking confirmations', ['confirm', 'ourbook']], ['New and changed bookings', ['new', 'order', 'change']], ['Check before acting', ['details', 'dup']]];
+    const urgent = P.filter(q => q.urgent), rest = P.filter(q => !q.urgent);
+    const groups = (urgent.length ? `<div class="grp warn">Urgent – arriving within 24 hours</div>${urgent.map(auItemHtml).join('')}` : '') + G.map(([l, ts]) => { const g = rest.filter(q => ts.includes(q.type)); return g.length ? `<div class="grp">${l}</div>${g.map(auItemHtml).join('')}` : ''; }).join('');
+    body = `<section class="dcard ${P.length ? 'r' : 'g'}" id="au-q"><div class="col-h"><h2>Awaiting your approval</h2><span class="count">${P.length}</span>${bulk.length > 1 ? `<button class="btn green add" data-act="aubulk">${svg('check')}<span class="tw">Approve all ${bulk.length} high-confidence</span><span class="tm">Approve ${bulk.length}</span></button>` : ''}</div>
+      ${groups || '<div class="att-ok">✓ Nothing needs your approval – anything new will appear here.</div>'}
+      <div class="dfoot"><span>Only emails that need a decision appear here. Everything else is handled in the background and recorded in the Activity log.</span></div></section>`;
+  } else if (atab === 'log') body = auLogHtml();
+  else body = auSettingsHtml();
+  el.innerHTML = head + body;
+  const n = document.querySelector('#au-nav .on'); if (n && n.scrollIntoView) try { n.scrollIntoView({ block: 'nearest', inline: 'nearest' }); } catch (e) { /* ignore */ }
+}
+function auBadge() {
+  const b = document.getElementById('au-badge'); if (!b) return;
+  const n = auPending().length; b.textContent = n; b.hidden = !n;
+}
+function auMailModal(m, extra) {
+  modal(`<h3>${esc(m.subject)}</h3><div class="sub">${extra || 'Fictional email · simulated mailbox'}</div>
+    <div class="mail"><div class="hd"><div><b>From</b> ${esc(m.from)}</div><div><b>To</b> ${esc(m.to)}</div>${m.cc ? `<div><b>CC</b> ${esc(m.cc)}</div>` : ''}${m.at ? `<div><b>Date</b> ${esc(auWhen(m.at))}</div>` : ''}</div><pre>${esc(m.body)}</pre></div>
+    <div class="mrow"><button class="btn" data-act="close">Close</button></div>`);
+}
+function auEditModal(id) {
+  const q = auGet(id), d = auDraft(q);
+  const label = q.type === 'chase' ? 'Send chase' : q.type === 'order' ? 'Send guardroom booking' : 'Send request';
+  modal(`<h3>${q.type === 'chase' ? 'Chase ' + esc(co(q.co).name) : q.type === 'order' ? 'Guardroom booking' : 'Ask for details'}</h3><div class="sub">Drafted by Site Ops from the bookings list. Edit anything before sending.</div>
+    <form id="auf" data-id="${esc(id)}"><div class="mail"><div class="hd"><div><b>From</b> ${esc(US_ADDR)}</div><div><b>To</b> ${esc(d.to)}</div>${d.cc ? `<div><b>CC</b> ${esc(d.cc)}</div>` : ''}<div><b>Subject</b> ${esc(d.subject)}</div></div>
+    <label class="f" style="margin:0"><textarea name="body" aria-label="Email text" style="border:0;border-radius:0;margin:0;min-height:240px;background:var(--card)">${esc(d.body)}</textarea></label></div>
+    <div class="note"><b>Demo mode:</b> sending is simulated – nothing leaves this page. Connected to Outlook, it would send from the shared logistics mailbox.</div>
+    <div class="mrow"><button type="button" class="btn" data-act="close">Cancel</button><button class="btn red">${svg('mail')}${label}</button></div></form>`);
+}
+function auBulkModal() {
+  const L = auBulkList(), cnt = t => L.filter(q => t.includes(q.type)).length;
+  const sends = cnt(['chase', 'order']);
+  modal(`<h3>Approve ${L.length} high-confidence items?</h3><div class="sub">These matched exactly – no missing or uncertain details.</div>
+    <div class="clist">${L.map(q => `<div class="crow"><div class="cn"><b>${esc(q.type === 'chase' ? 'Chase ' + co(q.co).name : q.type === 'order' ? 'Book ' + q.what + ' with the guardroom' : q.type === 'new' ? 'Add ' + q.what : q.type === 'change' ? 'Move ' + q.what : 'Confirm ' + q.what)}</b><span>${esc(q.type === 'chase' ? plural(q.itemIds.length, 'booking') + ' not confirmed' : co(q.co).name)}</span></div><span class="tag ${q.type === 'chase' || q.type === 'order' ? 'a' : 'g'}">${q.type === 'chase' || q.type === 'order' ? 'Sends email' : 'Updates booking'}</span></div>`).join('')}</div>
+    ${sends ? `<div class="note">${plural(sends, 'email')} will be sent – simulated in this demo.</div>` : ''}
+    <div class="mrow"><button class="btn" data-act="close">Cancel</button><button class="btn green" data-act="aubulkgo">${svg('check')}Approve ${L.length}</button></div>`);
+}
+function auPasteModal() {
+  const opt = COMPANIES.map(c => `<option value="${c.id}">${esc(c.contact)} – ${esc(c.name)}</option>`).join('');
+  modal(`<h3>Test with your own email</h3><div class="sub">Write a made-up logistics email and see what Site Ops does with it. Use fictional details only – don’t paste real emails.</div>
+    <form id="aupf"><div class="f2"><label class="f">From<select name="from"><option value="GR">Guardroom</option><option value="US">Us (sent from Outlook)</option>${opt}</select></label>
+    <label class="f">To<select name="to"><option value="US">Site Logistics (us)</option><option value="GRCC">Guardroom, CC us</option>${opt}</select></label></div>
+    <label class="f">Subject<input name="subject" required placeholder="e.g. Delivery booking – Vertex Ceilings"></label>
+    <label class="f">Email text<textarea name="body" required style="min-height:160px" placeholder="e.g. Please book in: Delivery: Ceiling tiles, Vehicle: Rigid 7.5t · YK19 VTX, ${esc(longD(workday(3)))} at 10:00"></textarea></label>
+    <div class="mrow"><button type="button" class="btn" data-act="close">Cancel</button><button class="btn red">Process email</button></div></form>`);
+}
+document.addEventListener('click', e => {
+  const at = e.target.closest('[data-atab]');
+  if (at) { atab = at.dataset.atab; lsSet(KEY + '-atab', atab); renderAuto(); if (!at.closest('#au-nav')) { const n = document.getElementById('au-nav'); if (n) n.scrollIntoView({ behavior: 'smooth', block: 'start' }); } return; }
+  const lf = e.target.closest('[data-alf]');
+  if (lf) { alf = lf.dataset.alf; renderAuto(); return; }
+  const el = e.target.closest('[data-act]'); if (!el || !S.auto) return;
+  const a = el.dataset.act, id = el.dataset.id;
+  if (a === 'aumail') { const m = auMail(id); if (m) auMailModal(m); return; }
+  if (a === 'aulogview') { const l = S.auto.log.find(x => x.id === id); if (!l) return; if (l.mail) return auMailModal({ subject: l.mail.subject, from: l.mail.from, to: l.mail.to, cc: l.mail.cc, body: l.mail.body, at: l.at }, `Sent ${esc(auWhen(l.at))} · simulated – not actually sent`); const m = auMail(l.mid); if (m) auMailModal(m); return; }
+  if (a === 'auok') { const msg = auApprove(id); save(); close(); render(); if (msg) toast(msg); return; }
+  if (a === 'auno') { auDismiss(id); save(); render(); toast('Removed from the Review queue'); return; }
+  if (a === 'auedit') return auEditModal(id);
+  if (a === 'auadd') {
+    const q = auGet(id), x = (q.itemIds || []).map(find).filter(Boolean)[0], nx = q.type === 'dup' && x ? auNewFromDup(q) : q;
+    return addForm({ kind: nx.kind === 'routine' ? 'routine' : nx.kind === 'person' ? 'person' : 'delivery', co: q.co || COMPANIES[0].id, date: nx.date || addDays(TODAY, 1), time: nx.time, name: nx.kind === 'person' ? (nx.people || [])[0] || '' : nx.what, detail: nx.kind === 'person' ? (nx.trades || [])[0] || '' : nx.vehicle || '', q: id });
+  }
+  if (a === 'aubulk') return auBulkModal();
+  if (a === 'aubulkgo') { const L = auBulkList(); L.forEach(q => auApprove(q.id)); save(); close(); render(); toast(`${L.length} items approved`); return; }
+  if (a === 'aucheck') { S.auto.checked = new Date().toISOString(); auLog('auto', 'Checked the mailbox', 'No new emails', { by: REDS10_STAFF }); save(); render(); toast('Mailbox checked – no new emails'); return; }
+  if (a === 'ausim') { const m = S.auto.mail.find(x => x.pool && !x.done); if (!m) return; S.auto.checked = new Date().toISOString(); auIngest({ ...m, at: new Date().toISOString() }); save(); render(); return; }
+  if (a === 'aupaste') return auPasteModal();
+});
+document.addEventListener('change', e => {
+  const t = e.target; if (!S.auto) return;
+  const by = { by: REDS10_STAFF };
+  if (t.dataset.aurule) { S.auto.cfg.rules[t.dataset.aurule] = t.checked; auLog('auto', `Rule turned ${t.checked ? 'on' : 'off'}: ${AU_RULES[t.dataset.aurule][0]}`, 'Settings changed', by); }
+  else if (t.dataset.aunotify) { S.auto.cfg.notify[t.dataset.aunotify] = t.checked; auLog('auto', `Notification turned ${t.checked ? 'on' : 'off'}: ${AU_NOTIFY[t.dataset.aunotify][0]}`, 'Settings changed', by); }
+  else if (t.dataset.aubulk) { S.auto.cfg.bulk = t.checked; auLog('auto', `Approve-all ${t.checked ? 'turned on' : 'turned off'}`, 'Settings changed', by); }
+  else if (t.dataset.aucfg) { const v = Math.max(+t.min, Math.min(+t.max, Math.round(+t.value) || +t.min)); S.auto.cfg[t.dataset.aucfg] = v; auLog('auto', `Chase interval changed: ${t.dataset.aucfg === 'chaseWithin' ? 'chase within' : 'chase again after'} ${v} days`, 'Settings changed', by); }
+  else return;
+  save(); render();
+});
+document.addEventListener('submit', e => {
+  const fm = e.target;
+  if (fm.id === 'auf') { e.preventDefault(); const q = auGet(fm.dataset.id); if (!q) return close(); const d = { ...auDraft(q), body: String(new FormData(fm).get('body') || '') }; const msg = auApprove(q.id, d); save(); close(); render(); if (msg) toast(msg); return; }
+  if (fm.id === 'aupf') {
+    e.preventDefault();
+    const f = new FormData(fm), g = k => String(f.get(k) || '').trim(), addr = v => v === 'GR' ? GR_ADDR : v === 'US' ? US_ADDR : `${co(v).contact} <${co(v).email}>`;
+    const fromV = g('from'), toV = g('to');
+    const m = { id: 'T' + Date.now(), at: new Date().toISOString(), test: true, from: addr(fromV), to: toV === 'GRCC' ? GR_ADDR : addr(toV), cc: toV === 'GRCC' ? US_ADDR : '', subject: g('subject'), body: g('body') };
+    const r = auIngest(m, true); save(); close(); render();
+    toast(r.q ? `${r.t}: ${r.s.replace(' → Review queue', '')} – added to the Review queue` : `${r.t}: ${r.s}`);
+  }
+});
+if (!S.auto) { auInit(); save(); }
 
 const BANNER = LIVE ? 'Unofficial · fictional data · booking emails are simulated – sign-in codes are really emailed · supports, does not replace, MOD access procedures' : 'Unofficial · fictional data · no emails are sent · supports, does not replace, MOD access procedures';
 if (LIVE) { document.querySelector('.banner').innerHTML = `<b>CONCEPT PROTOTYPE</b>${BANNER}`; const lg = document.querySelector('.legal'); lg.textContent = lg.textContent.replace('no emails are sent', 'booking emails are simulated (only sign-in codes are really emailed)'); }

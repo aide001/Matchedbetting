@@ -8,6 +8,8 @@ The app is a self-contained static web application: HTML, CSS and plain JavaScri
 
 `simple.html` is a single page with only what matters: **Booked in** and **Not booked in – chase**, for the next 7 days or the next 4 weeks. Each row has **Chase** (drafts a chase email to the subcontractor) and **✓ Booked** (record whether they confirmed by CC'd email or phone call). Open it straight in a browser.
 
+`simple.html` is now **Site Ops** (Overview, Workforce, Deliveries & access, Delivery log and Automation) and is what's published at the public link. The **Automation** tab reads a simulated logistics mailbox of fictional emails, matches guardroom confirmations and CC'd bookings to the list, spots duplicates and missing details, suggests new bookings and drafts chase emails. Nothing is sent or changed until someone approves it in the Review queue, and every action is recorded in the Activity log. A later Microsoft Outlook connection would use Microsoft Graph (Mail.Read and Mail.Send on the shared logistics mailbox only) – it isn't connected in the prototype.
+
 The fuller version (`index.html`) is kept below for reference.
 
 ## Run locally
