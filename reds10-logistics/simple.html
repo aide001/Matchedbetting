@@ -1313,11 +1313,20 @@ const regMsg = res => REG_ERR[res.error] || AUTH_ERR[res.error] || AUTH_ERR.bad_
 const okSvg = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
 
 /* ---- QR code + gate poster ---- */
+const QR_SRC = 'https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js';
+function ensureQr() { // some hosts run page scripts in a way that hides the library – load it again directly
+  if (typeof qrcode === 'function' || ensureQr.busy) return;
+  ensureQr.busy = true;
+  const sc = document.createElement('script'); sc.src = QR_SRC;
+  sc.onload = () => { renderSite(); if (document.querySelector('.modal .poster')) posterModal(); };
+  sc.onerror = () => { ensureQr.failed = true; renderSite(); };
+  document.head.appendChild(sc);
+}
 function qrSvg(text) {
-  if (typeof qrcode !== 'function') return '';
+  if (typeof qrcode !== 'function') { ensureQr(); return ''; }
   try { const q = qrcode(0, 'M'); q.addData(text); q.make(); return q.createSvgTag({ cellSize: 4, margin: 0, scalable: true }); } catch (e) { return ''; }
 }
-const qrBox = () => { const s = qrSvg(CHECKIN_URL); return s ? `<div class="qr" role="img" aria-label="QR code that opens the site sign-in page">${s}</div>` : '<div class="qr-miss">The QR code couldn’t load here – use the check-in link instead.</div>'; };
+const qrBox = () => { const s = qrSvg(CHECKIN_URL); return s ? `<div class="qr" role="img" aria-label="QR code that opens the site sign-in page">${s}</div>` : `<div class="qr-miss">${ensureQr.failed ? 'The QR code couldn’t load here – use the check-in link instead.' : 'Loading QR code…'}</div>`; };
 const posterHtml = () => `<div class="poster"><div class="po-top"><span class="mark" aria-hidden="true"></span>Site Ops</div>
   <h2>Sign in &amp; out here</h2><p class="po-site">${esc(SITE)}</p>${qrBox()}
   <ol><li>Scan with your phone camera</li><li>First visit only: fill in your details</li><li>Tap <b>Sign out</b> every time you leave site</li></ol>
