@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Guardroom Bookings</title>
+<title>Site Ops</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700;800&family=Barlow+Condensed:wght@600;700;800&display=swap" rel="stylesheet">
 <style>
@@ -339,18 +339,155 @@ label.f input, label.f select { display: block; width: 100%; margin-top: 4px; pa
   .more { justify-content: flex-start; }
   .seg button { padding: 8px 12px; }
 }
+/* ---------- Site Ops: dashboard, site register, QR check-in ---------- */
+.tabs-in { overflow-x: auto; scrollbar-width: none; }
+.tabs-in::-webkit-scrollbar { display: none; }
+.tab { white-space: nowrap; flex: none; }
+.tm { display: none; }
+@media (max-width: 560px) { .tab { padding: 12px 8px 10px; font-size: 14.5px; } .tw { display: none; } .tm { display: inline; } }
+.dstats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; margin: -50px 0 16px; position: relative; }
+.stat.ink { border-top-color: var(--ink); } .stat.amb { border-top-color: var(--amber); }
+.stat.amb .n, .stat.amb .go { color: var(--amber); }
+.stat.ink .go { color: var(--ink); }
+.dgrid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; align-items: start; }
+.dcard { background: var(--card); border: 1px solid var(--line); border-radius: 14px; box-shadow: var(--shadow); overflow: hidden; scroll-margin-top: 12px; }
+.dcard .col-h { border-top: 8px solid var(--ink); }
+.dcard.g .col-h { border-top-color: var(--green); } .dcard.r .col-h { border-top-color: var(--red); } .dcard.a .col-h { border-top-color: var(--amber); }
+.dcard .count { background: var(--bg); color: var(--ink); }
+.dcard.g .count { background: var(--green-bg); color: var(--green); } .dcard.r .count { background: var(--red-bg); color: var(--red); }
+.dcard.flash { animation: flash 1.4s ease-out; }
+.dbody { padding: 14px 16px; }
+.drow { display: flex; align-items: center; gap: 10px; padding: 10px 16px; border-bottom: 1px solid var(--line); font-size: 14px; }
+.drow:last-child { border-bottom: 0; }
+.drow .t { width: 42px; flex: none; font-weight: 800; font-variant-numeric: tabular-nums; }
+.drow .m { flex: 1; min-width: 0; }
+.drow .m b { display: block; font-weight: 650; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.drow .m span { display: block; color: var(--muted); font-size: 12.5px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.drow .ico { margin: 0; }
+.drow .tag { margin: 0; white-space: nowrap; flex: none; }
+.dfoot { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; padding: 10px 16px; border-top: 1px solid var(--line); background: var(--bg); font-size: 13px; color: var(--muted); }
+.dfoot .go { border: 0; background: none; padding: 0; font: inherit; font-weight: 700; color: var(--ink); cursor: pointer; margin-left: auto; }
+.dfoot .go:hover { text-decoration: underline; }
+.dbig { display: flex; align-items: baseline; gap: 8px; margin-bottom: 12px; }
+.dbig b { font: 800 40px/1 "Barlow Condensed", Barlow, sans-serif; color: var(--green); }
+.dbig span { color: var(--muted); font-size: 14px; }
+.cobar { margin-top: 10px; font-size: 13.5px; }
+.cobar .top { display: flex; gap: 8px; } .cobar .top b { margin-left: auto; font-variant-numeric: tabular-nums; }
+.cobar .bar { height: 6px; border-radius: 99px; background: var(--line); margin-top: 4px; overflow: hidden; }
+.cobar .bar i { display: block; height: 100%; background: var(--green); border-radius: inherit; }
+.dsub { font-size: 11.5px; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); margin: 16px 0 4px; }
+.arr { display: flex; gap: 8px; font-size: 13.5px; padding: 3px 0; } .arr b { font-variant-numeric: tabular-nums; width: 40px; flex: none; }
+.arr span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.att { display: flex; gap: 10px; align-items: flex-start; padding: 11px 16px; border-bottom: 1px solid var(--line); font-size: 14px; }
+.att:last-child { border-bottom: 0; }
+.att::before { content: ""; width: 9px; height: 9px; border-radius: 50%; background: var(--amber); flex: none; margin-top: 6px; }
+.att.r::before { background: var(--red); }
+.att .m { flex: 1; min-width: 0; } .att .m span { display: block; color: var(--muted); font-size: 12.5px; }
+.att .btn { flex: none; padding: 4px 10px; font-size: 12.5px; }
+.att-ok { padding: 22px 16px; text-align: center; color: var(--green); font-weight: 700; }
+.kv { display: grid; grid-template-columns: 1fr auto; gap: 8px 12px; font-size: 14px; }
+.kv b { text-align: right; font-variant-numeric: tabular-nums; }
+.kv .r { color: var(--red); } .kv .a { color: var(--amber); } .kv .g { color: var(--green); }
+.qr { background: #fff; padding: 10px; border-radius: 10px; border: 1px solid var(--line); width: 100%; max-width: 200px; margin: 0 auto; }
+.qr svg { display: block; width: 100%; height: auto; }
+.qr-miss { font-size: 13px; color: var(--muted); text-align: center; padding: 18px 8px; border: 1px dashed var(--line); border-radius: 10px; }
+.qrtext { font-size: 13.5px; color: var(--muted); text-align: center; margin: 10px 0 0; }
+.qrbtns { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; margin-top: 12px; }
+.pav { width: 34px; height: 34px; border-radius: 50%; background: var(--ink); color: var(--card); display: grid; place-items: center; font-weight: 700; font-size: 12px; flex: none; }
+.rcols { display: grid; grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr); gap: 16px; align-items: start; margin-bottom: 16px; }
+.rcols .col .item .tag { margin-right: 4px; }
+.grp.warn { background: var(--amber-bg); color: var(--amber); }
+.reg-note.warn { border-left-color: var(--amber); background: var(--amber-bg); }
+.reg-note.warn .btn { margin-left: 8px; }
+.rtop { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin-bottom: 14px; }
+.atable { width: 100%; border-collapse: collapse; font-size: 14px; }
+.atable th { text-align: left; font-size: 11.5px; text-transform: uppercase; letter-spacing: .07em; color: var(--muted); font-weight: 700; padding: 10px 12px; border-bottom: 1px solid var(--line); background: var(--bg); white-space: nowrap; }
+.atable td { padding: 10px 12px; border-bottom: 1px solid var(--line); vertical-align: top; }
+.atable th:first-child, .atable td:first-child { padding-left: 16px; }
+.atable .num { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.atable .sm { color: var(--muted); font-size: 12.5px; }
+.atable .nw { white-space: nowrap; }
+.atable td.mob { display: none; }
+.atable tfoot td { font-weight: 700; background: var(--bg); border-bottom: 0; }
+.amore { display: block; width: 100%; border: 0; border-top: 1px solid var(--line); background: var(--card); padding: 11px; font: inherit; font-weight: 700; cursor: pointer; color: var(--ink); }
+.rfilt { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.rfilt .hf.q { grid-column: span 2; }
+.rhint { font-size: 12.5px; color: var(--muted); padding: 10px 16px 14px; }
+@media (max-width: 700px) {
+  .rfilt { grid-template-columns: 1fr 1fr; } .rfilt .hf.q { grid-column: 1 / -1; }
+  .atable thead { display: none; }
+  .atable tbody tr { display: grid; grid-template-columns: 1fr auto; gap: 2px 12px; padding: 11px 16px; border-bottom: 1px solid var(--line); }
+  .atable tbody td { padding: 0 !important; border: 0; }
+  .atable td.dsk { display: none; }
+  .atable td.mob { display: block; grid-column: 1 / -1; color: var(--muted); font-size: 13px; }
+  .atable td.an { grid-column: 1; grid-row: 1; }
+  .atable td.ad { grid-column: 2; grid-row: 1; text-align: right; color: var(--muted); font-size: 12.5px; }
+  .atable tfoot tr { display: block; padding: 11px 16px; background: var(--bg); }
+  .atable tfoot td { display: inline; padding: 0; background: none; }
+}
+@media (max-width: 960px) { .dgrid { grid-template-columns: 1fr 1fr; } }
+@media (max-width: 760px) {
+  .dstats { grid-template-columns: 1fr 1fr; gap: 10px; }
+  .dgrid, .rcols { grid-template-columns: 1fr; }
+  .dstats .stat { padding: 12px 14px; } .dstats .stat .l { font-size: 17px; line-height: 1.15; }
+}
+/* QR check-in page (for people arriving on site) */
+.yn { border: 0; padding: 0; margin: 16px 0 0; min-width: 0; }
+.yn legend { font-size: 14px; font-weight: 700; padding: 0; margin-bottom: 2px; }
+.yn .reg-hint { margin: 0 0 6px; }
+.yn-o { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 6px; }
+.yn-o label { position: relative; display: block; }
+.yn-o input { position: absolute; opacity: 0; inset: 0; width: 100%; height: 100%; margin: 0; cursor: pointer; }
+.yn-o span { display: block; text-align: center; padding: 11px; border: 1.5px solid var(--line); border-radius: 10px; font-weight: 700; background: var(--bg); }
+.yn-o input:checked + span { background: var(--ink); color: var(--card); border-color: var(--ink); }
+.yn-o input:focus-visible + span { outline: 3px solid #D6102D; outline-offset: 2px; }
+.yn.bad .yn-o span { border-color: var(--red); }
+.ci-card label.f input { font-size: 16px; padding: 10px 12px; }
+.ci-me { display: flex; align-items: center; gap: 12px; background: var(--bg); border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; margin: 14px 0 4px; }
+.ci-me .m { flex: 1; min-width: 0; } .ci-me .m b { display: block; } .ci-me .m span { color: var(--muted); font-size: 13.5px; }
+.ci-me .link { font-size: 14px; color: var(--ink); font-weight: 700; }
+.ci-card .reg-ok { margin-bottom: 10px; }
+.ci-out .reg-ok { background: var(--bg); color: var(--ink); }
+.ci-time { display: flex; justify-content: space-between; gap: 10px; border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; margin: 14px 0 0; font-size: 14px; }
+.ci-time div { display: flex; flex-direction: column; } .ci-time span { color: var(--muted); font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; }
+.ci-time b { font: 800 26px/1.1 "Barlow Condensed", Barlow, sans-serif; }
+.ci-priv { border-top: 1px dashed var(--line); padding-top: 12px; }
+.ci-err { margin: 12px 0 0; }
+.reg-foot .link { font-size: 12.5px; }
+/* gate poster */
+#poster { display: none; }
+body.gated > *:not(.reg-wrap):not(.toast):not(script) { display: none !important; }
+.poster { color: #16191D; background: #fff; text-align: center; font-family: Barlow, Arial, sans-serif; border-top: 14px solid #D6102D; padding: 18px 18px 14px; border-radius: 10px; }
+.poster .po-top { display: flex; align-items: center; justify-content: center; gap: 10px; font: 800 26px/1 "Barlow Condensed", Barlow, sans-serif; }
+.poster .po-top .mark { width: 28px; height: 28px; }
+.poster h2 { font: 800 44px/1 "Barlow Condensed", Barlow, sans-serif; margin: 14px 0 4px; text-transform: uppercase; }
+.poster .po-site { margin: 0 0 14px; color: #4A525C; font-weight: 600; }
+.poster .qr { max-width: 230px; border: 3px solid #16191D; }
+.poster ol { text-align: left; display: inline-block; margin: 16px auto 8px; padding-left: 22px; font-size: 16px; line-height: 1.6; }
+.poster .po-fire { font-weight: 800; color: #D6102D; margin: 6px 0; }
+.poster .po-url { font-size: 11px; color: #636B75; word-break: break-all; margin: 8px 0 0; }
+.poster .po-legal { font-size: 10.5px; color: #636B75; margin: 6px 0 0; }
+.modal.wide { max-width: 560px; }
+@media print {
+  body.printing { background: #fff; }
+  body.printing > *:not(#poster) { display: none !important; }
+  body.printing #poster { display: block; }
+  body.printing .poster { border-radius: 0; padding: 30px; }
+  body.printing .poster h2 { font-size: 72px; } body.printing .poster .qr { max-width: 420px; } body.printing .poster ol { font-size: 22px; }
+}
 </style>
 </head>
 <body>
 
 <div class="banner"><b>CONCEPT PROTOTYPE</b>Unofficial · fictional data · no emails are sent · supports, does not replace, MOD access procedures</div>
-<div class="topbar"><div class="tb-in"><div class="brand"><span class="mark" aria-hidden="true"></span><span class="bn">Logistics</span></div><span class="concept">Unofficial concept</span><div class="user"><span class="av" aria-hidden="true">AR</span><span class="who-l"><span class="lia">Logged in as </span><b>Adrian<span class="ln"> Rochester</span></b></span><button class="signout" data-auth="signout">Sign out</button></div></div></div>
-<nav class="tabs" aria-label="Pages"><div class="tabs-in"><button class="tab" data-view="bookings">Bookings</button><button class="tab" data-view="history">Delivery history</button></div></nav>
+<div class="topbar"><div class="tb-in"><div class="brand"><span class="mark" aria-hidden="true"></span><span class="bn">Site Ops</span></div><span class="concept">Unofficial concept</span><div class="user"><span class="av" aria-hidden="true">AR</span><span class="who-l"><span class="lia">Logged in as </span><b>Adrian<span class="ln"> Rochester</span></b></span><button class="signout" data-auth="signout">Sign out</button></div></div></div>
+<nav class="tabs" aria-label="Pages"><div class="tabs-in"><button class="tab" data-view="dashboard">Dashboard</button><button class="tab" data-view="bookings">Bookings</button><button class="tab" data-view="register"><span class="tw">Site register</span><span class="tm">Register</span></button><button class="tab" data-view="history"><span class="tw">Delivery history</span><span class="tm">History</span></button></div></nav>
 <section class="hero"><div class="hero-in">
-  <div><div class="eyebrow">Harbour Point accommodation (fictional) · <span id="today"></span></div><h1 id="h-title">Guardroom Bookings</h1><p id="h-sub">All personnel and deliveries must be arranged with the guardroom at least 24 hours prior to arrival.</p></div>
+  <div><div class="eyebrow">Harbour Point accommodation (fictional) · <span id="today"></span></div><h1 id="h-title">Today on site</h1><p id="h-sub"></p></div>
   <div class="seg" id="seg-range" role="tablist"><button data-range="7">Next 7 days</button><button data-range="28">Next 4 weeks</button></div>
 </div></section>
 <div class="wrap">
+  <div id="v-dash" hidden></div>
   <div id="v-bookings">
   <div class="stats">
     <button class="stat ok" data-go="sec-ok"><div class="n" id="n-ok">0</div><div class="l">Confirmed bookings</div><div class="s">Booking confirmation received</div><div class="go">View list ↓</div></button>
@@ -365,12 +502,14 @@ label.f input, label.f select { display: block; width: 100%; margin-top: 4px; pa
     <section class="col ok" id="sec-ok"><div class="col-h"><h2>Confirmed bookings</h2><button class="count allpill" data-type="all" id="c-ok" title="Show all">0</button></div><div class="split ok" id="sp-ok"></div><div id="list-ok"></div></section>
   </div>
   </div>
+  <div id="v-register" hidden></div>
   <div id="v-history" hidden></div>
   <div class="foot"><button class="link" data-auth="register">Create an account</button><button class="link" data-act="reset">Reset demo data</button></div>
-  <div class="legal">Unofficial concept prototype created for an interview demonstration. Not affiliated with or endorsed by any contractor or the Ministry of Defence. All names, companies and vehicles are fictional, no emails are sent, and it supports – does not replace – authorised MOD access procedures.</div>
+  <div class="legal">Unofficial concept prototype created for an interview demonstration. Not affiliated with or endorsed by any contractor or the Ministry of Defence. All names, companies and vehicles are fictional, no emails are sent, and it supports – does not replace – authorised MOD access procedures. The QR site register asks only for name, company, trade, arrival by car and safety briefing – never ID documents – and is for demonstration only.</div>
 </div>
 <div id="modal"></div>
 
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
 <script>
 'use strict';
 /* ---------- dates ---------- */
@@ -522,12 +661,13 @@ function seed() {
   return { v: 10, seeded: TODAY, items, history: seedHistory() };
 }
 const KEY = 'reds10-guardroom-simple';
-let S = null, range = 7, type = 'all', view = 'bookings', htype = 'all';
+let S = null, range = 7, type = 'all', view = 'dashboard', htype = 'all';
+const VIEWS = ['dashboard', 'bookings', 'register', 'history'];
 const HF0 = { q: '', co: '', kind: '', proof: '', chg: '', from: '', to: '' };
 let hf = { ...HF0 }, hfOpen = false;
 try { S = JSON.parse(localStorage.getItem(KEY)); } catch (e) { S = null; }
 if (!S || S.v !== 10 || !Array.isArray(S.items) || S.seeded !== TODAY && diff(S.seeded || TODAY, TODAY) > 6) S = seed();
-try { range = +localStorage.getItem(KEY + '-range') === 28 ? 28 : 7; view = localStorage.getItem(KEY + '-view') === 'history' ? 'history' : 'bookings'; } catch (e) { range = 7; }
+try { range = +localStorage.getItem(KEY + '-range') === 28 ? 28 : 7; const vv = localStorage.getItem(KEY + '-page'); view = VIEWS.includes(vv) ? vv : 'dashboard'; } catch (e) { range = 7; }
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); localStorage.setItem(KEY + '-range', String(range)); } catch (e) { /* storage unavailable */ } };
 
 /* ---------- render ---------- */
@@ -643,13 +783,23 @@ function renderHistory() {
   </div>`;
 }
 function render() {
-  document.querySelectorAll('[data-view]').forEach(b => b.classList.toggle('on', b.dataset.view === view));
+  const HERO = {
+    dashboard: ['Today on site', 'Live highlights for today – who’s on site, what’s due at the gate and anything that needs attention.'],
+    bookings: ['Guardroom Bookings', 'All personnel and deliveries must be arranged with the guardroom at least 24 hours prior to arrival.'],
+    register: ['Site register', 'Everyone signs in and out with the gate QR code – a live list for the fire roll call, plus attendance history.'],
+    history: ['Delivery history', 'Record of all deliveries since the project commenced on 3 November 2026.']
+  };
+  document.querySelectorAll('.tab[data-view]').forEach(b => { b.classList.toggle('on', b.dataset.view === view); if (b.dataset.view === view) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); });
+  document.getElementById('v-dash').hidden = view !== 'dashboard';
   document.getElementById('v-bookings').hidden = view !== 'bookings';
+  document.getElementById('v-register').hidden = view !== 'register';
   document.getElementById('v-history').hidden = view !== 'history';
   document.getElementById('seg-range').hidden = view !== 'bookings';
-  document.getElementById('h-title').textContent = view === 'history' ? 'Delivery history' : 'Guardroom Bookings';
-  document.getElementById('h-sub').textContent = view === 'history' ? 'Record of all deliveries since the project commenced on 3 November 2026.' : 'All personnel and deliveries must be arranged with the guardroom at least 24 hours prior to arrival.';
+  document.getElementById('h-title').textContent = HERO[view][0];
+  document.getElementById('h-sub').textContent = HERO[view][1];
+  document.title = view === 'dashboard' ? 'Site Ops' : `${HERO[view][0]} · Site Ops`;
   if (view === 'history') renderHistory();
+  if (view === 'dashboard' || view === 'register') { renderSite(); loadRegister(); }
   const end = addDays(TODAY, range);
   const window_ = S.items.filter(x => x.date >= TODAY && x.date <= end);
   const inRange = window_.filter(x => type === 'all' || x.kind === type).sort((a, b) => (a.date + a.time).localeCompare(b.date + b.time) || a.name.localeCompare(b.name));
@@ -810,7 +960,7 @@ document.addEventListener('click', e => {
   const g = e.target.closest('[data-go]');
   if (g) { const sec = document.getElementById(g.dataset.go); sec.scrollIntoView({ behavior: 'smooth', block: 'start' }); sec.classList.remove('flash'); void sec.offsetWidth; sec.classList.add('flash'); return; }
   const vw = e.target.closest('[data-view]');
-  if (vw) { view = vw.dataset.view; try { localStorage.setItem(KEY + '-view', view); } catch (err) { /* ignore */ } render(); window.scrollTo(0, 0); return; }
+  if (vw) { view = vw.dataset.view; try { localStorage.setItem(KEY + '-page', view); } catch (err) { /* ignore */ } close(); render(); window.scrollTo(0, 0); return; }
   const ht = e.target.closest('[data-htype]');
   if (ht) { htype = ht.dataset.htype; render(); return; }
   const ty = e.target.closest('[data-type]');
@@ -937,6 +1087,7 @@ async function localApi(q) {
   const DB = KEY + '-demo-accounts', db = lsGet(DB) || { users: {}, sess: {} }, keep = () => lsSet(DB, db);
   const pub = (e, u) => ({ email: e, first: u.first, last: u.last, hasPassword: !!u.pw });
   const tok = e => { const t = genCode() + genCode() + Date.now(); db.sess[t] = e; keep(); return t; };
+  if (/^(checkin|checkout|visit|register|staffcheckout|staffcheckin)$/.test(q.action)) return localRegister(q, db);
   if (q.action === 'me') { const e = db.sess[q.token]; return e && db.users[e] ? { ok: true, user: pub(e, db.users[e]) } : { ok: false, error: 'session' }; }
   if (q.action === 'signout') { delete db.sess[q.token]; keep(); return { ok: true }; }
   if (q.action === 'setpw') { const e = db.sess[q.token]; if (!e) return { ok: false, error: 'session' }; if (String(q.password || '').length < 8) return { ok: false, error: 'weak' }; const s = genCode(); db.users[e].pw = { s, h: await sha(s + q.password) }; keep(); return { ok: true, user: pub(e, db.users[e]) }; }
@@ -946,6 +1097,24 @@ async function localApi(q) {
   if (q.action === 'send') { if (q.purpose === 'register' && u) return { ok: false, error: 'exists' }; if (q.purpose === 'signin' && !u) return { ok: false, error: 'noaccount' }; const c = genCode(); demoCodes[e] = { c, tries: 0, exp: Date.now() + 600000, purpose: q.purpose, first: u ? u.first : q.first, last: u ? u.last : q.last }; return { ok: true, demoCode: c, first: demoCodes[e].first }; }
   if (q.action === 'verify') { const r = demoCodes[e]; if (!r || r.exp < Date.now()) return { ok: false, error: 'expired' }; if (r.tries >= 5) return { ok: false, error: 'tries' }; if (q.code !== r.c) { r.tries++; return { ok: false, error: r.tries >= 5 ? 'tries' : 'wrong', left: 5 - r.tries }; } delete demoCodes[e]; if (r.purpose === 'register') db.users[e] = { first: r.first, last: r.last }; return { ok: true, token: tok(e), user: pub(e, db.users[e]) }; }
   return { ok: false, error: 'bad_request' };
+}
+function localRegister(q, db) {
+  const R = KEY + '-demo-register', rows = lsGet(R) || [], keep = () => lsSet(R, rows), now = new Date().toISOString();
+  const pub = r => { const v = { ...r }; delete v.dev; v.staff = String(r.dev).startsWith('staff-'); return v; };
+  const okP = p => p && p.first && p.last && p.company && p.trade ? { first: String(p.first).slice(0, 40), last: String(p.last).slice(0, 40), company: String(p.company).slice(0, 60), trade: String(p.trade).slice(0, 40), car: p.car === true, briefing: p.briefing === true } : null;
+  const add = (p, dev) => { const r = { id: 'V' + Date.now().toString(36) + genCode(), ...p, inAt: now, outAt: '', outBy: '', dev }; rows.push(r); keep(); return { ok: true, visit: pub(r) }; };
+  if (q.action === 'register' || q.action.startsWith('staff')) {
+    const e = db.sess[q.token]; if (!e || !db.users[e]) return { ok: false, error: 'session' };
+    if (q.action === 'staffcheckin') { const p = okP(q.person); return p ? add(p, 'staff-' + genCode()) : { ok: false, error: 'bad_request' }; }
+    if (q.action === 'staffcheckout') { const r = rows.find(x => x.id === q.id); if (!r) return { ok: false, error: 'novisit' }; if (!r.outAt && !r.outBy) { r.outAt = now; r.outBy = db.users[e].first + ' ' + db.users[e].last; keep(); } return { ok: true, visit: pub(r) }; }
+    return { ok: true, visits: rows.filter(r => r.inAt >= (q.from || '') || (!r.outAt && !r.outBy)).reverse().map(pub), now };
+  }
+  const dev = String(q.deviceId || ''); if (dev.length < 16) return { ok: false, error: 'bad_request' };
+  const open = rows.filter(r => r.dev === dev && !r.outAt && !r.outBy).pop();
+  if (q.action === 'visit') return { ok: true, visit: open ? pub(open) : null };
+  if (q.action === 'checkout') { const r = rows.find(x => x.id === q.id && x.dev === dev); if (!r) return { ok: false, error: 'novisit' }; if (!r.outAt && !r.outBy) { r.outAt = now; r.outBy = 'Self (QR)'; keep(); } return { ok: true, visit: pub(r) }; }
+  if (open) { if (Date.now() - new Date(open.inAt) < 16 * 36e5) return { ok: true, visit: pub(open), already: true }; open.outBy = 'Not signed out'; keep(); }
+  const p = okP(q.person); return p ? add(p, dev) : { ok: false, error: 'bad_request' };
 }
 async function api(body) {
   if (!LIVE) return localApi(body);
@@ -959,12 +1128,13 @@ function openAuth(mode, o = {}) {
   auth = { mode, step: mode === 'register' ? 1 : 'pw', first: '', last: '', email: o.email || '', err: {}, note: o.note || '' };
   renderAuth(); setHash(mode === 'register' ? '#register' : '#signin');
 }
-function closeAuth() { auth = null; const w = document.getElementById('reg'); if (w) w.remove(); if (location.hash === '#register' || location.hash === '#signin') setHash(''); }
-function finishSignin(msg) { closeAuth(); toast(msg || `Signed in as ${REDS10_STAFF}`); }
+function gate() { document.body.classList.toggle('gated', !!(document.getElementById('reg') || document.getElementById('ci'))); }
+function closeAuth() { auth = null; const w = document.getElementById('reg'); if (w) w.remove(); gate(); if (location.hash === '#register' || location.hash === '#signin') setHash(''); }
+function finishSignin(msg) { closeAuth(); toast(msg || `Signed in as ${REDS10_STAFF}`); siteReset(); render(); }
 
 function renderAuth() {
   let w = document.getElementById('reg');
-  if (!w) { w = document.createElement('div'); w.id = 'reg'; w.className = 'reg-wrap'; w.setAttribute('role', 'dialog'); w.setAttribute('aria-modal', 'true'); document.body.appendChild(w); }
+  if (!w) { w = document.createElement('div'); w.id = 'reg'; w.className = 'reg-wrap'; w.setAttribute('role', 'dialog'); w.setAttribute('aria-modal', 'true'); document.body.appendChild(w); gate(); }
   const r = auth, reg = r.mode === 'register';
   w.setAttribute('aria-label', reg ? 'Create an account' : 'Sign in');
   const er = k => r.err[k] ? `<div class="reg-err" id="err-${k}">${esc(r.err[k])}</div>` : '';
@@ -975,13 +1145,13 @@ function renderAuth() {
   const emailInp = inp('email', reg ? 'Work email address' : 'Email address', `type="email" autocomplete="${reg ? 'email' : 'username'}" inputmode="email" maxlength="120" required placeholder="name@${REG_DOMAIN}"`);
   const what = reg ? 'verification' : 'sign-in';
   const demoMail = () => `<div class="reg-demo"><span class="tag">Demo mode – this email was not sent</span>
-      <div class="mail"><div class="hd"><div><b>From</b> Site Logistics &lt;no-reply@logistics.example&gt;</div><div><b>To</b> ${esc(r.email)}</div><div><b>Subject</b> Your ${what} code: ${r.demoCode}</div></div>
-      <pre>Hi ${esc(r.first)},\n\nYour ${what} code is: <b>${r.demoCode}</b>\n\nIt expires in 10 minutes. If you didn’t ask for this, you can ignore this email.\n\nSite Logistics</pre></div></div>`;
+      <div class="mail"><div class="hd"><div><b>From</b> Site Ops &lt;no-reply@logistics.example&gt;</div><div><b>To</b> ${esc(r.email)}</div><div><b>Subject</b> Your ${what} code: ${r.demoCode}</div></div>
+      <pre>Hi ${esc(r.first)},\n\nYour ${what} code is: <b>${r.demoCode}</b>\n\nIt expires in 10 minutes. If you didn’t ask for this, you can ignore this email.\n\nSite Ops</pre></div></div>`;
   const codeForm = () => `<h1>Check your email</h1><p class="lead">We’ve sent a 6-digit ${what} code to <b>${esc(r.email)}</b>. Enter it below. The code expires in 10 minutes.</p>
     <form id="authVerify" novalidate><label class="f">${reg ? 'Verification code' : 'Sign-in code'}<input name="code" value="${esc(r.typed || '')}" class="reg-code${r.err.code ? ' bad' : ''}" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="••••••" aria-describedby="err-code"${r.err.code ? ' aria-invalid="true"' : ''}>${er('code')}</label>
       ${btn(reg ? 'Verify email' : 'Sign in', r.typed ? 'Checking…' : 'Sending code…')}</form>
     <div class="reg-links"><button class="link" data-auth="changeemail">Wrong email? Change it</button><button class="link" data-auth="resend">Resend code</button></div>
-    ${LIVE ? '<p class="reg-small">Can’t see it? It comes from Site Logistics – check your junk or spam folder, or use “Resend code”.</p>' : demoMail()}`;
+    ${LIVE ? '<p class="reg-small">Can’t see it? It comes from Site Ops – check your junk or spam folder, or use “Resend code”.</p>' : demoMail()}`;
   const pwForm = (title, lead, skip) => `<h1>${title}</h1><p class="lead">${lead}</p>
     <form id="authSetPw" novalidate><input type="email" name="username" value="${esc(r.email)}" autocomplete="username" hidden>
       ${pw('password', 'Password', 'new-password')}${r.err.password ? '' : '<div class="reg-hint">At least 8 characters. A short phrase is easiest to remember.</div>'}
@@ -990,7 +1160,7 @@ function renderAuth() {
   const signinFoot = `<div class="auth-alt">New here? <button class="link" data-auth="goregister">Create an account</button></div>`;
   const u = SESSION && SESSION.user;
   let body;
-  if (reg && r.step === 1) body = `<h1>Create your account</h1><p class="lead">Register to use Guardroom Bookings. We’ll email you a code to confirm your email address.</p>
+  if (reg && r.step === 1) body = `<h1>Create your account</h1><p class="lead">Register to use Site Ops. We’ll email you a code to confirm your email address.</p>
     <form id="authReg" novalidate>
       <div class="f2">${inp('first', 'First name', 'autocomplete="given-name" maxlength="40" required')}${inp('last', 'Surname', 'autocomplete="family-name" maxlength="40" required')}</div>
       ${emailInp}${r.err.email ? '' : `<div class="reg-hint">Must be an @${REG_DOMAIN} address.</div>`}
@@ -1001,8 +1171,8 @@ function renderAuth() {
   else if (reg && r.step === 3) body = pwForm('Create a password', 'Optional – with a password you can sign in straight away. Without one, we’ll email you a sign-in code each time.', 'Skip – I’ll sign in with an emailed code');
   else if (reg) body = `<div class="reg-ok"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div><h1>You’re registered</h1>
     <p class="lead">Thanks, ${esc(u ? u.first : r.first)}. Your account for <b>${esc(r.email)}</b> is ready. ${u && u.hasPassword ? 'Next time, sign in with your email and password.' : 'Next time, sign in with a code sent to your email.'}</p>
-    <button class="btn red big" data-auth="done">Continue to Guardroom Bookings</button>`;
-  else if (r.step === 'pw') body = `<h1>Sign in</h1>${r.note ? `<p class="reg-note">${esc(r.note)}</p>` : ''}<p class="lead">Sign in to Guardroom Bookings.</p>
+    <button class="btn red big" data-auth="done">Continue to Site Ops</button>`;
+  else if (r.step === 'pw') body = `<h1>Sign in</h1>${r.note ? `<p class="reg-note">${esc(r.note)}</p>` : ''}<p class="lead">Sign in to Site Ops.</p>
     <form id="authLogin" novalidate>${emailInp}${pw('password', 'Password', 'current-password')}${btn('Sign in', 'Signing in…')}</form>
     <div class="reg-links"><button class="link" data-auth="forgot">Forgot password?</button><button class="link" data-auth="usecode">Email me a code instead</button></div>${signinFoot}`;
   else if (r.step === 'code1') body = `<h1>${r.forgot ? 'Forgot your password?' : 'Sign in with a code'}</h1>
@@ -1013,7 +1183,7 @@ function renderAuth() {
   else body = pwForm(u && u.hasPassword ? 'Set a new password' : 'Create a password', u && u.hasPassword ? `You’re signed in as ${esc(u.first)} ${esc(u.last)}. Choose a new password for next time.` : `You’re signed in as ${esc(u ? u.first + ' ' + u.last : '')}. Add a password so you can sign in straight away next time – or skip and keep using emailed codes.`, 'Not now');
   const steps = reg ? `<ol class="reg-steps">${['Details', 'Verify email', 'Password', 'Done'].map((t, i) => `<li class="${i + 1 < r.step ? 'done' : i + 1 === r.step ? 'on' : ''}">${i + 1}. ${t}</li>`).join('')}</ol>` : '';
   w.innerHTML = `<div class="banner"><b>CONCEPT PROTOTYPE</b>${BANNER}</div>
-    <div class="topbar"><div class="tb-in"><div class="brand"><span class="mark" aria-hidden="true"></span><span class="bn">Logistics</span></div><span class="concept">Unofficial concept</span></div></div>
+    <div class="topbar"><div class="tb-in"><div class="brand"><span class="mark" aria-hidden="true"></span><span class="bn">Site Ops</span></div><span class="concept">Unofficial concept</span></div></div>
     <main class="reg-main"><div class="reg-card">${steps}${body}</div><p class="reg-foot">${LIVE ? 'Sign-in codes are really emailed. Booking and chase emails in the app are simulated.' : 'Demo mode – no emails are sent. Accounts are only kept in this browser.'}</p></main>`;
   w.scrollTop = 0;
   const f = w.querySelector('input.bad') || [...w.querySelectorAll('input:not([hidden])')].find(i => !i.value) || w.querySelector('input:not([hidden])');
@@ -1069,7 +1239,7 @@ document.addEventListener('click', e => {
   if (a === 'gosignin' || a === 'signinpage') return openAuth('signin', { email: r && r.email });
   if (a === 'signout') {
     if (SESSION && SESSION.token) api({ action: 'signout', token: SESSION.token });
-    SESSION = null; lsSet(SESSION_KEY, null); applyUser(); close();
+    SESSION = null; lsSet(SESSION_KEY, null); applyUser(); close(); siteReset();
     return openAuth('signin', { note: 'You’ve signed out.' });
   }
   if (!r) return;
@@ -1113,17 +1283,463 @@ function applyUser() {
   el.querySelector('b').innerHTML = u ? `${esc(u.first)}<span class="ln"> ${esc(u.last)}</span>` : 'Guest';
   const b = el.querySelector('.signout'); b.textContent = u ? 'Sign out' : 'Sign in'; b.dataset.auth = u ? 'signout' : 'signinpage';
 }
+/* ---------- Site Ops: QR site register, dashboard ----------
+   People arriving on site scan the gate QR code (#checkin). They need no account: the first
+   visit asks for their details, which are then saved on their phone with a random device id.
+   Visits are stored by the Apps Script service in a Google Sheet; staff see them here. */
+const PUBLIC_URL = 'https://htmlpreview.github.io/?https://github.com/aide001/logistics/blob/main/index.html';
+const CHECKIN_URL = /^(localhost|127\.0\.0\.1)(:\d+)?$/.test(location.host) ? location.href.split('#')[0] + '#checkin' : PUBLIC_URL + '#checkin';
+const SITE = 'Harbour Point accommodation (fictional)';
+const CI_KEY = KEY + '-checkin';
+const STALE_H = 16;
+const TRADES = ['Dryliner', 'Electrician', 'Plumber', 'Pipefitter', 'Ductwork fitter', 'Groundworker', 'Decorator', 'Floor layer', 'Ceiling fixer', 'Furniture installer', 'Carpenter', 'Labourer', 'Site manager', 'Delivery driver', 'Visitor'];
+const hm = s => { const d = new Date(s); return String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0'); };
+const dayOf = s => iso(new Date(s));
+const dur = ms => { const m = Math.max(0, Math.round(ms / 6e4)); return m < 60 ? m + 'm' : Math.floor(m / 60) + 'h ' + String(m % 60).padStart(2, '0') + 'm'; };
+const isOpen = v => !v.outAt && !v.outBy;
+const stale = v => Date.now() - new Date(v.inAt) > STALE_H * 36e5;
+const initials = v => ((v.first || '?')[0] + (v.last || '?')[0]).toUpperCase();
+const fullName = v => `${v.first} ${v.last}`;
+const norm = s => String(s || '').toLowerCase().replace(/[^a-z]/g, '');
+const plural = (n, a, b) => `${n} ${n === 1 ? a : b || a + 's'}`;
+const REG_ERR = {
+  domain: 'The site register isn’t switched on yet – the Apps Script service needs updating to version 3.',
+  novisit: 'That visit couldn’t be found – it may already have been signed out.',
+  limit: 'Too many sign-ins from this phone in the last hour. Please see the site office.',
+  network: 'We couldn’t reach the site register. Check your signal and try again – or sign in at the site office.',
+  bad_request: 'Please answer every question.'
+};
+const regMsg = res => REG_ERR[res.error] || AUTH_ERR[res.error] || AUTH_ERR.bad_request;
+const okSvg = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+
+/* ---- QR code + gate poster ---- */
+function qrSvg(text) {
+  if (typeof qrcode !== 'function') return '';
+  try { const q = qrcode(0, 'M'); q.addData(text); q.make(); return q.createSvgTag({ cellSize: 4, margin: 0, scalable: true }); } catch (e) { return ''; }
+}
+const qrBox = () => { const s = qrSvg(CHECKIN_URL); return s ? `<div class="qr" role="img" aria-label="QR code that opens the site sign-in page">${s}</div>` : '<div class="qr-miss">The QR code couldn’t load here – use the check-in link instead.</div>'; };
+const posterHtml = () => `<div class="poster"><div class="po-top"><span class="mark" aria-hidden="true"></span>Site Ops</div>
+  <h2>Sign in &amp; out here</h2><p class="po-site">${esc(SITE)}</p>${qrBox()}
+  <ol><li>Scan with your phone camera</li><li>First visit only: fill in your details</li><li>Tap <b>Sign out</b> every time you leave site</li></ol>
+  <p class="po-fire">This register is used for the fire roll call.</p><p class="po-url">${esc(CHECKIN_URL)}</p>
+  <p class="po-legal">Unofficial concept prototype · fictional site · supports, does not replace, authorised MOD access procedures</p></div>`;
+function posterModal() {
+  modal(`<h3>Gate QR poster</h3><div class="sub">Print this and put it up at the gate and the site office.</div><div style="margin:14px 0 0">${posterHtml()}</div>
+    <div class="mrow"><button class="btn" data-act="copyci">Copy link</button><a class="btn" href="${esc(CHECKIN_URL)}" target="_blank" rel="noopener">Open check-in page</a><button class="btn red" data-act="printposter">Print</button></div>`);
+  document.querySelector('.modal').classList.add('wide');
+}
+function printPoster() {
+  let p = document.getElementById('poster');
+  if (!p) { p = document.createElement('div'); p.id = 'poster'; document.body.appendChild(p); }
+  p.innerHTML = posterHtml();
+  document.body.classList.add('printing');
+  setTimeout(() => { try { window.print(); } catch (e) { toast('Printing isn’t available here – open the public link to print'); } setTimeout(() => document.body.classList.remove('printing'), 500); }, 60);
+}
+function copyCheckin() {
+  try { navigator.clipboard.writeText(CHECKIN_URL).then(() => toast('Check-in link copied'), () => toast('Copy not available here')); } catch (e) { toast('Copy not available here'); }
+}
+
+/* ---- staff: register data ---- */
+let REGD = { visits: null, from: '', loading: false, err: '', at: 0, sheet: '' };
+const RF0 = { q: '', from: '', to: '', co: '', trade: '', car: '', brief: '' };
+let rf = { ...RF0 }, rfOpen = false, rfShow = 60;
+function siteReset() { REGD = { visits: null, from: '', loading: false, err: '', at: 0, sheet: '' }; if (SESSION) loadRegister(true); renderSite(); }
+async function loadRegister(force) {
+  if (!SESSION || !SESSION.token || REGD.loading) return;
+  const from = rf.from && rf.from < addDays(TODAY, -90) ? rf.from : addDays(TODAY, -90);
+  if (!force && REGD.visits && REGD.from === from && Date.now() - REGD.at < 25000) return;
+  REGD.loading = true;
+  const tok = SESSION.token, res = await api({ action: 'register', token: tok, from: parse(from).toISOString() });
+  REGD.loading = false;
+  if (!SESSION || SESSION.token !== tok) return;
+  REGD.at = Date.now();
+  if (res.ok) Object.assign(REGD, { visits: res.visits || [], from, err: '', sheet: res.sheet || '' });
+  else if (res.error === 'session') { SESSION = null; lsSet(SESSION_KEY, null); applyUser(); return openAuth('signin', { note: AUTH_ERR.session }); }
+  else REGD.err = regMsg(res);
+  renderSite();
+}
+function keepFocus(fn) {
+  const a = document.activeElement, id = a && a.id;
+  const sel = a && typeof a.selectionStart === 'number' ? [a.selectionStart, a.selectionEnd] : null;
+  fn();
+  if (!id || document.activeElement === a) return;
+  const n = document.getElementById(id); if (!n) return;
+  n.focus(); if (sel) try { n.setSelectionRange(sel[0], sel[1]); } catch (e) { /* ignore */ }
+}
+function renderSite() {
+  if (view === 'dashboard') keepFocus(renderDash);
+  if (view === 'register') keepFocus(renderRegister);
+}
+function siteNow() {
+  const vs = REGD.visits || [];
+  const open = vs.filter(isOpen);
+  const byCo = (a, b) => a.company.localeCompare(b.company) || a.last.localeCompare(b.last) || a.first.localeCompare(b.first);
+  return {
+    vs,
+    onsite: open.filter(v => dayOf(v.inAt) === TODAY).sort(byCo),
+    old: open.filter(v => dayOf(v.inAt) < TODAY).sort((a, b) => a.inAt.localeCompare(b.inAt)),
+    today: vs.filter(v => dayOf(v.inAt) === TODAY).sort((a, b) => a.inAt.localeCompare(b.inAt))
+  };
+}
+const tile = (cls, n, l, s, go, attrs) => `<button class="stat ${cls}" ${attrs}><div class="n">${n}</div><div class="l">${l}</div><div class="s">${s}</div><div class="go">${go}</div></button>`;
+const regBanner = () => REGD.err ? `<p class="reg-note warn" role="alert">${esc(REGD.err)}<button class="btn" data-act="regload">Try again</button></p>` : '';
+
+/* ---- dashboard ---- */
+function renderDash() {
+  const el = document.getElementById('v-dash');
+  const { onsite, old, today } = siteNow(), ready = !!REGD.visits, N = n => ready ? n : '–';
+  const due = S.items.filter(x => x.date === TODAY).sort((a, b) => a.time.localeCompare(b.time) || a.name.localeCompare(b.name));
+  const dels = due.filter(x => x.kind !== 'person'), ppl = due.filter(x => x.kind === 'person');
+  const arrived = new Map(); today.forEach(v => { const k = norm(fullName(v)); if (!arrived.has(k)) arrived.set(k, v); });
+  const inToday = x => arrived.get(norm(x.name));
+  const att = [];
+  S.items.filter(x => !x.booked && x.date >= TODAY && hoursTo(x.date, x.time) < 24).sort((a, b) => (a.date + a.time).localeCompare(b.date + b.time)).forEach(x => {
+    if (x.kind === 'person' && inToday(x)) return;
+    att.push(`<div class="att r"><div class="m"><b>${esc(x.name)}</b> not booked with the guardroom<span>${esc(co(x.co).name)} · ${x.date === TODAY ? 'today' : 'tomorrow'} ${esc(x.time)}</span></div><button class="btn" data-view="bookings">Bookings</button></div>`);
+  });
+  onsite.filter(v => !v.briefing).forEach(v => att.push(`<div class="att"><div class="m"><b>${esc(fullName(v))}</b> on site with no safety briefing<span>${esc(v.company)} · ${esc(v.trade)} · in ${hm(v.inAt)}</span></div><button class="btn" data-view="register">Register</button></div>`));
+  old.forEach(v => att.push(`<div class="att"><div class="m"><b>${esc(fullName(v))}</b> didn’t sign out<span>${esc(v.company)} · signed in ${esc(fmt(dayOf(v.inAt)))} ${hm(v.inAt)}</span></div><button class="btn" data-act="regout" data-id="${esc(v.id)}">Sign out</button></div>`));
+  if (REGD.err) att.push(`<div class="att"><div class="m"><b>Site register unavailable</b><span>${esc(REGD.err)}</span></div><button class="btn" data-act="regload">Retry</button></div>`);
+  const bookedDels = dels.filter(x => x.booked).length, arrivedP = ppl.filter(inToday).length;
+  const cos = {}; onsite.forEach(v => { cos[v.company] = (cos[v.company] || 0) + 1; });
+  const coList = Object.entries(cos).sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])), max = coList.length ? coList[0][1] : 1;
+  const onsiteBody = !ready ? `<div class="empty">${REGD.err ? esc(REGD.err) : 'Loading the site register…'}</div>`
+    : !onsite.length ? `<div class="empty">No one is signed in yet today.<br>People sign in by scanning the gate QR code.<div class="qrbtns"><button class="btn red" data-act="poster">Show gate QR code</button></div></div>`
+    : `<div class="dbody"><div class="dbig"><b>${onsite.length}</b><span>${onsite.length === 1 ? 'person' : 'people'} · ${plural(coList.length, 'company', 'companies')} · ${onsite.filter(v => v.car).length} by car</span></div>
+      ${coList.slice(0, 6).map(([c, n]) => `<div class="cobar"><div class="top"><span>${esc(c)}</span><b>${n}</b></div><div class="bar"><i style="width:${Math.round(n / max * 100)}%"></i></div></div>`).join('')}
+      ${coList.length > 6 ? `<div class="hc-s" style="margin-top:8px">+ ${plural(coList.length - 6, 'more company', 'more companies')}</div>` : ''}
+      <div class="dsub">Latest arrivals</div>${onsite.slice().sort((a, b) => b.inAt.localeCompare(a.inAt)).slice(0, 4).map(v => `<div class="arr"><b>${hm(v.inAt)}</b><span>${esc(fullName(v))} · ${esc(v.trade)}</span></div>`).join('')}</div>`;
+  const status = x => {
+    if (x.kind === 'person') { const v = inToday(x); if (v) return `<span class="tag g">On site ${hm(v.inAt)}</span>`; }
+    return x.booked ? '<span class="tag">Booked</span>' : '<span class="tag r">Not booked</span>';
+  };
+  const dueRow = x => `<div class="drow"><span class="t">${esc(x.time)}</span><span class="ico" title="${KINDS[x.kind].label}">${svg(x.kind)}</span><div class="m"><b>${esc(x.name)}</b><span>${esc(co(x.co).name)} · ${esc(x.detail)}</span></div>${status(x)}</div>`;
+  const tmr = workday(1), tItems = S.items.filter(x => x.date === tmr);
+  const next = []; for (let i = 1; i <= 7; i++) { const d = addDays(TODAY, i), its = S.items.filter(x => x.date === d); if (its.length) next.push([d, its]); }
+  const outN = S.items.filter(x => !x.booked && x.date > TODAY && x.date <= addDays(TODAY, 7)).length;
+  const hist = S.history || [], hn = k => hist.filter(h => h.outcome === k).length;
+  const charges = hist.reduce((t, h) => t + h.charge, 0), month = TODAY.slice(0, 7), mCharges = hist.filter(h => h.date.slice(0, 7) === month).reduce((t, h) => t + h.charge, 0);
+  el.innerHTML = `<div class="dstats">
+      ${tile('ok', N(onsite.length), 'On site now', ready ? (onsite.length ? `${plural(coList.length, 'company', 'companies')} · ${onsite.filter(v => v.car).length} by car` : 'No one signed in yet') : REGD.err ? 'Register unavailable' : 'Loading…', 'Site register →', 'data-view="register"')}
+      ${tile('ink', dels.length, 'Due at the gate', `${dels.length ? `${bookedDels} of ${dels.length} booked` : 'No deliveries today'}`, 'See today ↓', 'data-go="d-due"')}
+      ${tile('ink', ppl.length, 'Personnel expected', ppl.length ? `${ready ? arrivedP + ' arrived · ' : ''}${ppl.filter(x => x.booked).length} booked in` : 'None booked for today', 'See today ↓', 'data-go="d-due"')}
+      ${tile(att.length ? 'bad' : 'ok', att.length, 'Needs attention', att.length ? 'Unbooked, briefings, sign-outs' : 'All clear', 'Review ↓', 'data-go="d-att"')}
+    </div>
+    <div class="dgrid">
+      <section class="dcard g" id="d-site"><div class="col-h"><h2>Who’s on site</h2>${ready ? `<span class="count">${onsite.length}</span>` : ''}</div>${onsiteBody}
+        <div class="dfoot"><span>${REGD.at ? `Updated ${hm(REGD.at)}` : ''}</span><button class="go" data-view="register">Site register →</button></div></section>
+      <section class="dcard ${att.length ? 'r' : 'g'}" id="d-att"><div class="col-h"><h2>Needs attention</h2><span class="count">${att.length}</span></div>
+        ${att.join('') || '<div class="att-ok">✓ Nothing needs attention right now</div>'}</section>
+      <section class="dcard" id="d-due"><div class="col-h"><h2>Due at the gate today</h2><span class="count">${due.length}</span></div>
+        ${due.map(dueRow).join('') || '<div class="empty">Nothing due at the gate today.</div>'}
+        <div class="dfoot"><span>${esc(fmt(tmr))}: ${plural(tItems.filter(x => x.kind !== 'person').length, 'delivery', 'deliveries')}, ${tItems.filter(x => x.kind === 'person').length} personnel</span><button class="go" data-view="bookings">Bookings →</button></div></section>
+      <section class="dcard" id="d-next"><div class="col-h"><h2>Coming up – next 7 days</h2></div>
+        ${next.map(([d, its]) => { const o = its.filter(x => !x.booked).length; return `<div class="drow"><div class="m"><b>${esc(fmt(d))}</b><span>${plural(its.filter(x => x.kind !== 'person').length, 'delivery', 'deliveries')} · ${its.filter(x => x.kind === 'person').length} personnel</span></div>${o ? `<span class="tag r">${o} not booked</span>` : '<span class="tag g">All booked</span>'}</div>`; }).join('') || '<div class="empty">Nothing booked for the next 7 days.</div>'}
+        <div class="dfoot"><span>${plural(outN, 'booking')} outstanding</span><button class="go" data-view="bookings">Bookings →</button></div></section>
+      <section class="dcard" id="d-gate"><div class="col-h"><h2>Gate record</h2></div>
+        <div class="dbody"><div class="kv"><span>Deliveries since 3 Nov 2026</span><b>${hist.length}</b><span>Got through first time</span><b class="g">${hist.length ? Math.round(hn('ok') / hist.length * 100) : 0}%</b><span>Delayed at gate</span><b class="a">${hn('delay')}</b><span>Rejected at gate</span><b class="r">${hn('rej')}</b><span>Charges this month</span><b>${money(mCharges)}</b><span>Charges since 3 Nov 2026</span><b>${money(charges)}</b></div></div>
+        <div class="dfoot"><span></span><button class="go" data-view="history">Delivery history →</button></div></section>
+      <section class="dcard" id="d-qr"><div class="col-h"><h2>Site sign-in QR code</h2></div>
+        <div class="dbody">${qrBox()}<p class="qrtext">People scan this at the gate to sign in and out – no app or account needed.</p>
+        <div class="qrbtns"><button class="btn red" data-act="poster">Print poster</button><a class="btn" href="${esc(CHECKIN_URL)}" target="_blank" rel="noopener">Open check-in page</a></div></div></section>
+    </div>`;
+}
+
+/* ---- site register (staff) ---- */
+function renderRegister() {
+  const el = document.getElementById('v-register');
+  const { vs, onsite, old, today } = siteNow(), ready = !!REGD.visits, N = n => ready ? n : '–';
+  const nob = onsite.filter(v => !v.briefing).length, cars = onsite.filter(v => v.car).length;
+  const pRow = v => `<div class="item"><span class="pav" aria-hidden="true">${esc(initials(v))}</span><div class="main"><div class="nm">${esc(fullName(v))}</div>
+      <div class="dt">${esc(v.trade)} · in ${hm(v.inAt)}${dayOf(v.inAt) < TODAY ? ' on ' + esc(fmt(dayOf(v.inAt))) : ` · ${dur(Date.now() - new Date(v.inAt))}`}</div>
+      <div>${v.car ? '<span class="tag b">Car</span>' : ''}${v.briefing ? '<span class="tag g">Briefed</span>' : '<span class="tag a">No safety briefing</span>'}${v.staff ? '<span class="tag">Signed in by site team</span>' : ''}</div></div>
+      <div class="acts"><button class="btn" data-act="regout" data-id="${esc(v.id)}">Sign out</button></div></div>`;
+  const groups = []; onsite.forEach(v => { const g = groups.find(x => x[0] === v.company); if (g) g[1].push(v); else groups.push([v.company, [v]]); });
+  const nowList = !ready ? `<div class="empty">${REGD.err ? esc(REGD.err) : 'Loading…'}</div>`
+    : (old.length ? `<div class="grp warn">Didn’t sign out – previous days</div>${old.map(pRow).join('')}` : '')
+      + (groups.map(([c, list]) => `<div class="grp">${esc(c)} · ${list.length}</div>${list.map(pRow).join('')}`).join('') || '<div class="empty">No one is signed in right now.<br>People sign in by scanning the gate QR code.</div>');
+  // attendance history
+  const all = vs.slice().sort((a, b) => b.inAt.localeCompare(a.inAt));
+  const q = rf.q.trim().toLowerCase();
+  const list = all.filter(v => (!q || [v.first, v.last, v.company, v.trade].join(' ').toLowerCase().includes(q))
+    && (!rf.from || dayOf(v.inAt) >= rf.from) && (!rf.to || dayOf(v.inAt) <= rf.to) && (!rf.co || v.company === rf.co) && (!rf.trade || v.trade === rf.trade)
+    && (!rf.car || v.car === (rf.car === 'yes')) && (!rf.brief || v.briefing === (rf.brief === 'yes')));
+  const active = Object.values(rf).some(Boolean);
+  const uniq = k => [...new Set(all.map(v => v[k]))].sort((a, b) => a.localeCompare(b));
+  const sel = (a, b) => a === b ? ' selected' : '', opts = (vals, cur, allL) => `<option value="">${allL}</option>` + vals.map(v => `<option value="${esc(v)}"${sel(v, cur)}>${esc(v)}</option>`).join('');
+  const yn = (k, cur) => `<option value="">Any</option><option value="yes"${sel('yes', cur)}>Yes</option><option value="no"${sel('no', cur)}>No</option>`;
+  const nf = ['from', 'to', 'co', 'trade', 'car', 'brief'].filter(k => rf[k]).length;
+  const spent = v => v.outAt ? new Date(v.outAt) - new Date(v.inAt) : isOpen(v) && dayOf(v.inAt) === TODAY ? Date.now() - new Date(v.inAt) : 0;
+  const outCell = v => v.outAt ? `${hm(v.outAt)}${v.outBy && v.outBy !== 'Self (QR)' ? `<div class="sm">by ${esc(v.outBy)}</div>` : ''}` : isOpen(v) ? (dayOf(v.inAt) === TODAY ? '<span class="tag g">On site</span>' : '<span class="tag a">Not signed out</span>') : `<span class="tag a">${esc(v.outBy)}</span>`;
+  const aRow = v => `<tr><td class="ad dsk nw">${esc(fmt(dayOf(v.inAt)))}</td><td class="an"><b>${esc(fullName(v))}</b></td>
+      <td class="dsk">${esc(v.company)}<div class="sm">${esc(v.trade)}</div></td><td class="dsk nw">${hm(v.inAt)}</td><td class="dsk nw">${outCell(v)}</td>
+      <td class="num dsk">${spent(v) ? dur(spent(v)) : '–'}</td><td class="dsk">${v.car ? 'Yes' : 'No'}</td><td class="dsk">${v.briefing ? 'Yes' : '<span class="tag a">No</span>'}</td>
+      <td class="mob">${esc(fmt(dayOf(v.inAt)))} · ${esc(v.company)} · ${esc(v.trade)}<br>${hm(v.inAt)} – ${v.outAt ? hm(v.outAt) : isOpen(v) ? (dayOf(v.inAt) === TODAY ? 'on site' : 'not signed out') : esc(v.outBy)}${spent(v) ? ' · ' + dur(spent(v)) : ''}${v.car ? ' · Car' : ''}${v.briefing ? '' : ' · <b style="color:var(--amber)">No briefing</b>'}</td></tr>`;
+  const totalMs = list.reduce((t, v) => t + spent(v), 0), people = new Set(list.map(v => norm(fullName(v)))).size;
+  el.innerHTML = `<div class="dstats">
+      ${tile('ok', N(onsite.length), 'On site now', ready ? `${plural(groups.length, 'company', 'companies')}${old.length ? ` · ${old.length} not signed out` : ''}` : 'Loading…', 'Fire roll call ↓', 'data-go="reg-now"')}
+      ${tile('ink', N(new Set(today.map(v => norm(fullName(v)))).size), 'Signed in today', ready ? plural(today.length, 'visit') : '', 'History ↓', 'data-go="reg-hist"')}
+      ${tile(nob ? 'amb' : 'ok', N(nob), 'No safety briefing', 'Of those on site now', 'Fire roll call ↓', 'data-go="reg-now"')}
+      ${tile('ink', N(cars), 'Arrived by car', 'Of those on site now', 'Fire roll call ↓', 'data-go="reg-now"')}
+    </div>
+    ${regBanner()}
+    <div class="rcols">
+      <section class="col ok" id="reg-now"><div class="col-h"><h2>On site now</h2><span class="count">${N(onsite.length)}</span><button class="btn add" data-act="regin">+ Sign someone in</button></div>
+        ${nowList}
+        <div class="dfoot"><span>${REGD.at ? `Updated ${hm(REGD.at)} · refreshes every 30 seconds` : ''}</span><span><button class="link" data-act="regload">Refresh</button>${REGD.sheet ? ` · <a class="link" href="${esc(REGD.sheet)}" target="_blank" rel="noopener">Open Google Sheet</a>` : ''}</span></div></section>
+      <section class="dcard"><div class="col-h"><h2>Gate QR code</h2></div><div class="dbody">${qrBox()}
+        <p class="qrtext">Scan to sign in and out. The first visit asks for name, company, trade, car and safety briefing – after that the phone remembers them.</p>
+        <div class="qrbtns"><button class="btn red" data-act="poster">Print poster</button><a class="btn" href="${esc(CHECKIN_URL)}" target="_blank" rel="noopener">Open check-in page</a><button class="btn" data-act="copyci">Copy link</button></div></div></section>
+    </div>
+    <section class="hcard" id="reg-hist"><div class="col-h"><h2>Attendance history</h2><button class="btn add" data-act="regcsv">Download CSV</button></div>
+      <div class="hfilt rfilt${rfOpen ? ' open' : ''}">
+        <label class="hf q"><span>Search</span><input id="rf-q" type="search" data-rf="q" value="${esc(rf.q)}" placeholder="Name, company or trade" autocomplete="off"></label>
+        <button class="hf-more" data-act="rfmore" aria-expanded="${rfOpen}"><span>Filters${nf ? ` <i>${nf}</i>` : ''}</span><span aria-hidden="true">${rfOpen ? '▴' : '▾'}</span></button>
+        <label class="hf x"><span>From</span><input type="date" data-rf="from" max="${TODAY}" value="${rf.from}"></label>
+        <label class="hf x"><span>To</span><input type="date" data-rf="to" max="${TODAY}" value="${rf.to}"></label>
+        <label class="hf x"><span>Company</span><select data-rf="co">${opts(uniq('company'), rf.co, 'All companies')}</select></label>
+        <label class="hf x"><span>Trade</span><select data-rf="trade">${opts(uniq('trade'), rf.trade, 'All trades')}</select></label>
+        <label class="hf x"><span>Arrived by car</span><select data-rf="car">${yn('car', rf.car)}</select></label>
+        <label class="hf x"><span>Safety briefing</span><select data-rf="brief">${yn('brief', rf.brief)}</select></label>
+        <div class="hf-foot">${active ? `<span>Showing <b>${list.length}</b> of ${all.length} visits</span><button class="link" data-act="rfclear">Clear filters</button>` : `<span>Showing all <b>${all.length}</b> visits</span>`}</div>
+      </div>
+      <table class="atable"><thead><tr><th>Date</th><th>Name</th><th>Company / trade</th><th>In</th><th>Out</th><th class="num">On site</th><th>Car</th><th>Briefing</th></tr></thead>
+      <tbody>${list.slice(0, rfShow).map(aRow).join('') || `<tr><td colspan="9" class="empty">${ready ? (all.length ? 'No visits match these filters.' : 'No visits yet. They’ll appear here as people sign in with the QR code.') : 'Loading…'}</td></tr>`}</tbody>
+      ${list.length ? `<tfoot><tr><td colspan="9">${plural(list.length, 'visit')} · ${plural(people, 'person', 'people')} · ${dur(totalMs)} on site in total</td></tr></tfoot>` : ''}</table>
+      ${list.length > rfShow ? `<button class="amore" data-act="rfshow">Show all ${list.length} visits</button>` : ''}
+      <div class="rhint">${rf.from && rf.from < addDays(TODAY, -90) ? '' : 'Covers the last 90 days – set “From” to look further back. '}Visits are kept in a Google Sheet in the site owner’s Drive.</div>
+    </section>`;
+  REG_LIST = list;
+}
+let REG_LIST = [];
+function regCsv() {
+  const q = v => { let s = String(v == null ? '' : v); if (/^[=+\-@]/.test(s)) s = '\'' + s; return /[",\r\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; };
+  const rows = [['Date', 'First name', 'Surname', 'Company', 'Trade', 'Signed in', 'Signed out', 'Time on site', 'Arrived by car', 'Safety briefing', 'Signed out by']]
+    .concat(REG_LIST.map(v => [dayOf(v.inAt), v.first, v.last, v.company, v.trade, hm(v.inAt), v.outAt ? hm(v.outAt) : '', v.outAt ? dur(new Date(v.outAt) - new Date(v.inAt)) : '', v.car ? 'Yes' : 'No', v.briefing ? 'Yes' : 'No', v.outBy || (isOpen(v) ? 'Still on site' : '')]));
+  try {
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob(['\ufeff' + rows.map(r => r.map(q).join(',')).join('\r\n')], { type: 'text/csv;charset=utf-8' }));
+    a.download = `site-attendance-${TODAY}.csv`; document.body.appendChild(a); a.click();
+    setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
+    toast(`Downloaded ${plural(REG_LIST.length, 'visit')} as CSV`);
+  } catch (e) { toast('Download isn’t available here'); }
+}
+const yesNoSel = (name, label) => `<label class="f">${label}<select name="${name}" required><option value="">Choose…</option><option value="yes">Yes</option><option value="no">No</option></select></label>`;
+const datalists = () => `<datalist id="ci-cos">${COMPANIES.map(c => `<option value="${esc(c.name)}">`).join('')}</datalist><datalist id="ci-trades">${TRADES.map(t => `<option value="${esc(t)}">`).join('')}</datalist>`;
+function regInForm() {
+  modal(`<h3>Sign someone in</h3><div class="sub">For a visitor without a phone. They’ll show as “signed in by site team”.</div>
+    <form id="regInForm"><div class="f2"><label class="f">First name<input name="first" required maxlength="40" autocomplete="off"></label><label class="f">Surname<input name="last" required maxlength="40" autocomplete="off"></label></div>
+      <label class="f">Company<input name="company" required maxlength="60" list="ci-cos" autocomplete="off"></label>
+      <label class="f">Trade<input name="trade" required maxlength="40" list="ci-trades" autocomplete="off"></label>
+      <div class="f2">${yesNoSel('car', 'Arrived by car?')}${yesNoSel('briefing', 'Had the safety briefing?')}</div>${datalists()}
+      <div class="mrow"><button type="button" class="btn" data-act="close">Cancel</button><button class="btn red">Sign in</button></div></form>`);
+  document.querySelector('#regInForm input').focus();
+}
+function regOutConfirm(id) {
+  const v = (REGD.visits || []).find(x => x.id === id); if (!v) return;
+  modal(`<h3>Sign out ${esc(fullName(v))}?</h3><div class="sub">${esc(v.company)} · ${esc(v.trade)} · signed in ${dayOf(v.inAt) === TODAY ? 'at' : esc(fmt(dayOf(v.inAt)))} ${hm(v.inAt)}</div>
+    <div class="note">Use this when someone has left site without signing out. It’s recorded as signed out by ${esc(REDS10_STAFF)}.</div>
+    <div class="mrow"><button class="btn" data-act="close">Cancel</button><button class="btn red" data-act="regoutgo" data-id="${esc(id)}">Sign out</button></div>`);
+}
+document.addEventListener('click', async e => {
+  const el = e.target.closest('[data-act]'); if (!el) return;
+  const a = el.dataset.act;
+  if (a === 'poster') return posterModal();
+  if (a === 'printposter') return printPoster();
+  if (a === 'copyci') return copyCheckin();
+  if (a === 'regload') return loadRegister(true);
+  if (a === 'regin') return regInForm();
+  if (a === 'regout') return regOutConfirm(el.dataset.id);
+  if (a === 'regcsv') return regCsv();
+  if (a === 'rfmore') { rfOpen = !rfOpen; return renderSite(); }
+  if (a === 'rfclear') { rf = { ...RF0 }; rfShow = 60; return renderSite(); }
+  if (a === 'rfshow') { rfShow = 100000; return renderSite(); }
+  if (a === 'regoutgo') {
+    if (el.disabled) return; el.disabled = true; el.textContent = 'Signing out…';
+    const res = await api({ action: 'staffcheckout', token: SESSION && SESSION.token, id: el.dataset.id });
+    close();
+    if (!res.ok) return toast(regMsg(res));
+    toast(`${fullName(res.visit)} signed out`); return loadRegister(true);
+  }
+});
+document.addEventListener('submit', async e => {
+  if (e.target.id !== 'regInForm') return;
+  e.preventDefault();
+  const f = new FormData(e.target), g = k => String(f.get(k) || '').trim().replace(/\s+/g, ' ');
+  const btn = e.target.querySelector('.btn.red'); if (btn.disabled) return; btn.disabled = true; btn.textContent = 'Signing in…';
+  const res = await api({ action: 'staffcheckin', token: SESSION && SESSION.token, person: { first: g('first'), last: g('last'), company: g('company'), trade: g('trade'), car: g('car') === 'yes', briefing: g('briefing') === 'yes' } });
+  if (!res.ok) { btn.disabled = false; btn.textContent = 'Sign in'; return toast(regMsg(res)); }
+  close(); toast(`${fullName(res.visit)} signed in`); loadRegister(true);
+});
+document.addEventListener('input', e => {
+  if (e.target.dataset.rf !== 'q') return;
+  rf.q = e.target.value; rfShow = 60; renderSite();
+});
+document.addEventListener('change', e => {
+  const k = e.target.dataset.rf; if (!k || k === 'q') return;
+  rf[k] = e.target.value; rfShow = 60; renderSite();
+  if (k === 'from' && rf.from && rf.from < REGD.from) loadRegister(true);
+});
+setInterval(() => {
+  if (document.hidden || !SESSION || ci || auth) return;
+  const a = document.activeElement;
+  if (a && a.tagName === 'SELECT') return; // don't close an open dropdown
+  if (view === 'dashboard' || view === 'register') loadRegister(true);
+}, 30000);
+document.addEventListener('visibilitychange', () => { if (!document.hidden && SESSION && (view === 'dashboard' || view === 'register')) loadRegister(true); });
+
+/* ---- QR check-in page (no account needed) ---- */
+let ci = null;
+const ciStore = () => lsGet(CI_KEY) || {};
+const ciSave = o => lsSet(CI_KEY, { ...ciStore(), ...o });
+function deviceId() {
+  const s = ciStore(); if (s.deviceId) return s.deviceId;
+  const id = crypto.randomUUID ? crypto.randomUUID() : [...crypto.getRandomValues(new Uint8Array(16))].map(b => b.toString(16).padStart(2, '0')).join('');
+  ciSave({ deviceId: id }); return id;
+}
+function openCheckin() {
+  const st = ciStore();
+  closeAuth(); close();
+  ci = { step: st.person ? (st.visit && !stale(st.visit) ? 'in' : 'welcome') : 'form', err: '', busy: false, ans: {}, bad: {} };
+  renderCheckin(); setHash('#checkin');
+  if (st.person) ciSync();
+}
+function closeCheckin() { ci = null; const w = document.getElementById('ci'); if (w) w.remove(); gate(); if (location.hash === '#checkin') setHash(''); }
+async function ciSync() {
+  const res = await api({ action: 'visit', deviceId: deviceId() });
+  if (!ci || ci.busy || !['in', 'welcome'].includes(ci.step)) return;
+  if (res.ok) { ciSave({ visit: res.visit || null }); ci.step = res.visit && !stale(res.visit) ? 'in' : 'welcome'; ci.last = res.visit && stale(res.visit) ? res.visit : null; ci.warn = ''; }
+  else if (res.error === 'network') ci.warn = ci.step === 'in' ? 'You’re offline – this is your last saved status.' : '';
+  else ci.err = regMsg(res);
+  renderCheckin();
+}
+function renderCheckin() {
+  let w = document.getElementById('ci');
+  if (!w) { w = document.createElement('div'); w.id = 'ci'; w.className = 'reg-wrap'; w.setAttribute('role', 'dialog'); w.setAttribute('aria-modal', 'true'); w.setAttribute('aria-label', 'Site sign in'); document.body.appendChild(w); gate(); }
+  const st = ciStore(), p = st.person, v = st.visit, r = ci;
+  if (!p) r.step = 'form'; else if (r.step === 'in' && !v) r.step = 'welcome';
+  const er = k => r.bad[k] ? `<div class="reg-err" id="cierr-${k}">${esc(r.bad[k])}</div>` : '';
+  const inp = (k, label, val, attrs, hint) => `<label class="f">${label}<input name="${k}" value="${esc(val || '')}" ${attrs}${r.bad[k] ? ` class="bad" aria-invalid="true" aria-describedby="cierr-${k}"` : ''}>${er(k)}${hint && !r.bad[k] ? `<div class="reg-hint">${hint}</div>` : ''}</label>`;
+  const yn = (k, q, val, hint) => `<fieldset class="yn${r.bad[k] ? ' bad' : ''}"><legend>${q}</legend>${hint ? `<div class="reg-hint">${hint}</div>` : ''}<div class="yn-o"><label><input type="radio" name="${k}" value="yes"${val === true ? ' checked' : ''}><span>Yes</span></label><label><input type="radio" name="${k}" value="no"${val === false ? ' checked' : ''}><span>No</span></label></div>${er(k)}</fieldset>`;
+  const err = r.err ? `<p class="reg-err ci-err" role="alert">${esc(r.err)}</p>` : '';
+  const btn = (label, busy) => `<button class="btn red big"${r.busy ? ' disabled' : ''}>${r.busy ? busy : label}</button>`;
+  const brief = val => yn('briefing', 'Have you had the site safety briefing?', val, 'The safety induction given by the site team on your first day.');
+  let body;
+  if (r.step === 'form') {
+    const d = r.draft || p || {};
+    body = `<h1>${p ? 'Your details' : 'Sign in to site'}</h1><p class="lead">${p ? 'Update your details – they’re saved on this phone for next time.' : 'First time here? Fill this in once – this phone will remember you next time.'}</p>
+      <form id="ciForm" novalidate>
+        <div class="f2">${inp('first', 'First name', d.first, 'autocomplete="given-name" maxlength="40"')}${inp('last', 'Surname', d.last, 'autocomplete="family-name" maxlength="40"')}</div>
+        ${inp('company', 'Company you work for', d.company, 'list="ci-cos" maxlength="60" autocomplete="organization"')}
+        ${inp('trade', 'Your trade', d.trade, 'list="ci-trades" maxlength="40" autocomplete="off"', 'For example dryliner, electrician or visitor')}
+        ${yn('car', 'Did you arrive by car today?', r.ans.car)}
+        ${brief(r.ans.briefing !== undefined ? r.ans.briefing : d.briefing)}
+        ${err}${btn(p ? 'Save and sign in' : 'Sign in to site', 'Signing in…')}
+      </form>${datalists()}
+      ${p ? '<div class="auth-alt"><button class="link" data-ci="cancel">Cancel</button></div>' : ''}
+      <p class="reg-small ci-priv"><b>Your information</b> is used only for the site register and fire roll call, and saved on this phone so you don’t have to type it again. Concept prototype – no ID documents are needed, so don’t enter anything sensitive.</p>`;
+  } else if (r.step === 'welcome') {
+    body = `<h1>Welcome back, ${esc(p.first)}</h1><p class="lead">${esc(SITE)} · ${esc(fmt(TODAY))}</p>
+      ${r.last ? `<p class="reg-note warn">You didn’t sign out last time (${esc(fmt(dayOf(r.last.inAt)))}). Just sign in for today.</p>` : ''}
+      <div class="ci-me"><span class="pav" aria-hidden="true">${esc(initials(p))}</span><div class="m"><b>${esc(fullName(p))}</b><span>${esc(p.trade)} · ${esc(p.company)}</span></div><button class="link" data-ci="edit">Edit</button></div>
+      <form id="ciQuick" novalidate>${yn('car', 'Did you arrive by car today?', r.ans.car)}${p.briefing ? '' : brief(r.ans.briefing)}${err}${btn('Sign in to site', 'Signing in…')}</form>
+      <div class="auth-alt">Not ${esc(p.first)}? <button class="link" data-ci="forget">Use different details</button></div>`;
+  } else if (r.step === 'in') {
+    body = `<div class="reg-ok">${okSvg}</div><h1>You’re signed in</h1><p class="lead"><b>${esc(fullName(p))}</b> · ${esc(p.company)}</p>
+      <div class="ci-time"><div><span>Signed in</span><b>${hm(v.inAt)}</b></div><div><span>Time on site</span><b>${dur(Date.now() - new Date(v.inAt))}</b></div><div><span>By car</span><b>${v.car ? 'Yes' : 'No'}</b></div></div>
+      ${v.briefing ? '' : '<p class="reg-note warn" style="margin-top:14px"><b>Safety briefing needed.</b> Go to the site office for your safety briefing before you start work.</p>'}
+      ${r.warn ? `<p class="reg-note" style="margin-top:14px">${esc(r.warn)}</p>` : ''}${err}
+      <button class="btn red big" data-ci="out"${r.busy ? ' disabled' : ''}>${r.busy ? 'Signing out…' : 'Sign out – I’m leaving site'}</button>
+      <p class="reg-small">Please sign out every time you leave site. The register is used for the fire roll call.</p>`;
+  } else {
+    const d = r.done;
+    body = `<div class="ci-out"><div class="reg-ok">${okSvg}</div><h1>You’re signed out</h1><p class="lead">Thanks, ${esc(p.first)} – have a safe journey.</p>
+      <div class="ci-time"><div><span>Signed in</span><b>${hm(d.inAt)}</b></div><div><span>Signed out</span><b>${hm(d.outAt || new Date())}</b></div><div><span>On site</span><b>${dur(new Date(d.outAt || Date.now()) - new Date(d.inAt))}</b></div></div>
+      ${d.outBy && d.outBy !== 'Self (QR)' ? `<p class="reg-small">The site team had already signed you out (${esc(d.outBy)}).</p>` : ''}
+      <p class="reg-small">Next time, scan the QR code at the gate and tap <b>Sign in</b> – your details are saved.</p>
+      <button class="btn big" data-ci="again">Sign in again</button></div>`;
+  }
+  w.innerHTML = `<div class="banner"><b>CONCEPT PROTOTYPE</b>Unofficial · fictional site · supports, does not replace, MOD access procedures</div>
+    <div class="topbar"><div class="tb-in"><div class="brand"><span class="mark" aria-hidden="true"></span><span class="bn">Site Ops</span></div><span class="concept">Site register</span></div></div>
+    <main class="reg-main"><div class="reg-card ci-card">${body}</div>
+    <p class="reg-foot">${esc(SITE)}<br><button class="link" data-ci="staff">Site team? Open Site Ops</button></p></main>`;
+  const b = w.querySelector('input.bad, .yn.bad input'); if (b) b.focus();
+}
+async function ciIn(person, car) {
+  ci.busy = true; ci.err = ''; renderCheckin();
+  const res = await api({ action: 'checkin', deviceId: deviceId(), person: { ...person, car } });
+  if (!ci) return;
+  ci.busy = false;
+  if (!res.ok) { ci.err = regMsg(res); return renderCheckin(); }
+  ciSave({ person, visit: res.visit });
+  Object.assign(ci, { step: 'in', ans: {}, bad: {}, draft: null, last: null, warn: '' });
+  renderCheckin(); window.scrollTo(0, 0);
+}
+async function ciOut() {
+  const st = ciStore(); if (!st.visit || ci.busy) return;
+  ci.busy = true; ci.err = ''; renderCheckin();
+  const res = await api({ action: 'checkout', deviceId: deviceId(), id: st.visit.id });
+  if (!ci) return;
+  ci.busy = false;
+  if (!res.ok && res.error !== 'novisit') { ci.err = regMsg(res); return renderCheckin(); }
+  ci.done = res.visit || { ...st.visit, outAt: new Date().toISOString() };
+  ciSave({ visit: null }); ci.step = 'out'; renderCheckin();
+}
+document.addEventListener('click', e => {
+  const el = e.target.closest('[data-ci]'); if (!el || !ci) return;
+  const a = el.dataset.ci, p = ciStore().person;
+  if (a === 'edit') { Object.assign(ci, { step: 'form', draft: { ...p }, bad: {}, err: '' }); return renderCheckin(); }
+  if (a === 'cancel') { Object.assign(ci, { step: ciStore().visit ? 'in' : 'welcome', draft: null, bad: {}, err: '' }); return renderCheckin(); }
+  if (a === 'forget') { ciSave({ person: null, visit: null }); Object.assign(ci, { step: 'form', draft: null, ans: {}, bad: {}, err: '', last: null }); return renderCheckin(); }
+  if (a === 'out') return ciOut();
+  if (a === 'again') { Object.assign(ci, { step: 'welcome', ans: {}, bad: {}, err: '', last: null }); return renderCheckin(); }
+  if (a === 'staff') { closeCheckin(); if (!SESSION) openAuth('signin'); else render(); }
+});
+document.addEventListener('change', e => {
+  if (!ci || e.target.type !== 'radio' || !e.target.closest('#ci')) return;
+  ci.ans[e.target.name] = e.target.value === 'yes';
+  if (ci.bad[e.target.name]) { delete ci.bad[e.target.name]; const fs = e.target.closest('.yn'); fs.classList.remove('bad'); const m = fs.querySelector('.reg-err'); if (m) m.remove(); }
+});
+document.addEventListener('submit', e => {
+  const fm = e.target; if (!ci || (fm.id !== 'ciForm' && fm.id !== 'ciQuick')) return;
+  e.preventDefault(); if (ci.busy) return;
+  const f = new FormData(fm), g = k => String(f.get(k) || '').trim().replace(/\s+/g, ' '), r = ci;
+  const ans = k => f.get(k) === 'yes' ? true : f.get(k) === 'no' ? false : undefined;
+  r.bad = {}; r.err = '';
+  const car = ans('car'); if (car === undefined) r.bad.car = 'Please choose Yes or No';
+  let person;
+  if (fm.id === 'ciForm') {
+    person = { first: g('first'), last: g('last'), company: g('company'), trade: g('trade'), briefing: ans('briefing') };
+    r.draft = person; r.ans = { car, briefing: person.briefing };
+    if (!person.first) r.bad.first = 'Enter your first name';
+    if (!person.last) r.bad.last = 'Enter your surname';
+    if (!person.company) r.bad.company = 'Enter the company you work for';
+    if (!person.trade) r.bad.trade = 'Enter your trade';
+    if (person.briefing === undefined) r.bad.briefing = 'Please choose Yes or No';
+  } else {
+    person = { ...ciStore().person };
+    if (!person.briefing) { const b = ans('briefing'); if (b === undefined) r.bad.briefing = 'Please choose Yes or No'; else person.briefing = b; }
+    r.ans = { car, briefing: person.briefing };
+  }
+  if (Object.keys(r.bad).length) return renderCheckin();
+  ciIn(person, car);
+});
+setInterval(() => { if (ci && ci.step === 'in' && !ci.busy) renderCheckin(); }, 30000);
+
 const BANNER = LIVE ? 'Unofficial · fictional data · booking emails are simulated – sign-in codes are really emailed · supports, does not replace, MOD access procedures' : 'Unofficial · fictional data · no emails are sent · supports, does not replace, MOD access procedures';
 if (LIVE) { document.querySelector('.banner').innerHTML = `<b>CONCEPT PROTOTYPE</b>${BANNER}`; const lg = document.querySelector('.legal'); lg.textContent = lg.textContent.replace('no emails are sent', 'booking emails are simulated (only sign-in codes are really emailed)'); }
 window.addEventListener('hashchange', () => {
+  if (location.hash === '#checkin') { if (!ci) openCheckin(); return; }
+  if (ci) { closeCheckin(); if (!SESSION) openAuth('signin'); }
   if (location.hash === '#register' && !(auth && auth.mode === 'register')) openAuth('register');
   if (location.hash === '#signin' && !(auth && auth.mode === 'signin')) openAuth('signin');
 });
 if (SESSION && !SESSION.token) { SESSION = null; lsSet(SESSION_KEY, null); } // old guest sessions: an account is now required
 applyUser();
-if (location.hash === '#register') openAuth('register');
+if (location.hash === '#checkin') openCheckin();
+else if (location.hash === '#register') openAuth('register');
 else if (!SESSION || location.hash === '#signin') openAuth('signin');
-else if (SESSION.token) api({ action: 'me', token: SESSION.token }).then(res => {
+if (SESSION && SESSION.token && location.hash !== '#checkin') api({ action: 'me', token: SESSION.token }).then(res => {
   if (res.ok) { SESSION.user = res.user; lsSet(SESSION_KEY, SESSION); applyUser(); }
   else if (res.error === 'session') { SESSION = null; lsSet(SESSION_KEY, null); applyUser(); openAuth('signin', { note: AUTH_ERR.session }); }
 });
