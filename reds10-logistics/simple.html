@@ -1316,6 +1316,7 @@ const AUTH_ERR = {
   quota: 'The daily email limit has been reached. Try again tomorrow.',
   expired: 'This code has expired. Use “Resend code” to get a new one.',
   tries: 'Too many attempts. Use “Resend code” to get a new one.',
+  blocked: 'Sign-in can’t work in this preview because it blocks outside connections. Use the live site instead.',
   network: 'We couldn’t reach the sign-in service. Check your connection and try again.',
   server: 'Something went wrong on our side. Please try again.',
   bad_request: 'Something went wrong. Please try again.'
@@ -1363,10 +1364,19 @@ function localRegister(q, db) {
   if (open) { if (Date.now() - new Date(open.inAt) < 16 * 36e5) return { ok: true, visit: pub(open), already: true }; open.outBy = 'Not signed out'; keep(); }
   const p = okP(q.person); return p ? add(p, dev) : { ok: false, error: 'bad_request' };
 }
+/* Some viewers (such as an artifact preview) block all outside connections. Say so, rather than blaming the user's connection. */
+let BLOCKED = false;
+document.addEventListener('securitypolicyviolation', e => { if (LIVE && /connect-src|default-src/.test(e.effectiveDirective || e.violatedDirective || '') && String(e.blockedURI).startsWith('https://script.google')) { const first = !BLOCKED; BLOCKED = true; if (first && auth) renderAuth(); } });
+const API_RETRY = ['me', 'login', 'visit', 'register']; // safe to ask twice: nothing is created or emailed
 async function api(body) {
   if (!LIVE) return localApi(body);
-  try { const r = await fetch(REG_API, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(body) }); return await r.json(); }
-  catch (e) { return { ok: false, error: 'network' }; }
+  for (let n = 0; ; n++) {
+    try { const r = await fetch(REG_API, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(body) }); return await r.json(); }
+    catch (e) {
+      await new Promise(ok => setTimeout(ok, n || !API_RETRY.includes(body.action) ? 0 : 1200));
+      if (BLOCKED || n || !API_RETRY.includes(body.action)) return { ok: false, error: BLOCKED ? 'blocked' : 'network' };
+    }
+  }
 }
 
 function setSession(res) { SESSION = { token: res.token, user: res.user }; lsSet(SESSION_KEY, SESSION); applyUser(); }
@@ -1431,7 +1441,7 @@ function renderAuth() {
   const steps = reg ? `<ol class="reg-steps">${['Details', 'Verify email', 'Password', 'Done'].map((t, i) => `<li class="${i + 1 < r.step ? 'done' : i + 1 === r.step ? 'on' : ''}">${i + 1}. ${t}</li>`).join('')}</ol>` : '';
   w.innerHTML = `<div class="banner"><b>CONCEPT PROTOTYPE</b>${BANNER}</div>
     <div class="topbar"><div class="tb-in"><div class="brand"><span class="mark" aria-hidden="true"></span><span class="bn">Site Ops</span></div><span class="concept">Unofficial concept</span></div></div>
-    <main class="reg-main"><div class="reg-card">${steps}${body}</div><p class="reg-foot">${LIVE ? 'Sign-in codes are really emailed. Booking and chase emails in the app are simulated.' : 'Demo mode – no emails are sent. Accounts are only kept in this browser.'}</p></main>`;
+    <main class="reg-main"><div class="reg-card">${BLOCKED ? `<div class="reg-note warn" role="alert" style="margin:0 0 16px"><b>This is a preview – sign-in doesn’t work here.</b><br>It blocks the connection to the sign-in service. Your account is fine: open the live site and sign in there.<br><a class="btn red" style="display:inline-block;margin:10px 0 2px" href="${esc(PUBLIC_URL)}" target="_blank" rel="noopener">Open the live site</a></div>` : ''}${steps}${body}</div><p class="reg-foot">${LIVE ? 'Sign-in codes are really emailed. Booking and chase emails in the app are simulated.' : 'Demo mode – no emails are sent. Accounts are only kept in this browser.'}</p></main>`;
   w.scrollTop = 0;
   const f = w.querySelector('input.bad') || [...w.querySelectorAll('input:not([hidden])')].find(i => !i.value) || w.querySelector('input:not([hidden])');
   if (f) f.focus(); else { const d = w.querySelector('[data-auth=done]'); if (d) d.focus(); }
@@ -2878,6 +2888,7 @@ applyUser();
 if (location.hash === '#checkin') openCheckin();
 else if (location.hash === '#register') openAuth('register');
 else if (!SESSION || location.hash === '#signin') openAuth('signin');
+if (LIVE && auth) api({ action: 'me', token: 'hello' }); // wakes the service up, and shows straight away if this viewer blocks it
 if (SESSION && SESSION.token && location.hash !== '#checkin') api({ action: 'me', token: SESSION.token }).then(res => {
   if (res.ok) { SESSION.user = res.user; lsSet(SESSION_KEY, SESSION); applyUser(); }
   else if (res.error === 'session') { SESSION = null; lsSet(SESSION_KEY, null); applyUser(); openAuth('signin', { note: AUTH_ERR.session }); }
