@@ -10,18 +10,19 @@
 :root {
   --bg: #F4F5F7; --card: #FFFFFF; --ink: #16191D; --muted: #636B75; --line: #E3E6EA;
   --red: #D6102D; --red-bg: #FDECEE; --green: #13824A; --green-bg: #E7F5EE; --amber: #A85A00; --amber-bg: #FFF4E0;
+  --top: #FFFFFF; --top-ink: #1E2227; --top-mut: #5F6771; --top-line: #D5D9DF; --on-green: #FFFFFF; --stick: 62px;
   --char: #1E2227; --shadow: 0 1px 2px rgba(16,24,40,.06), 0 1px 3px rgba(16,24,40,.08);
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
     --bg: #111418; --card: #1A1E23; --ink: #ECEEF1; --muted: #9AA3AD; --line: #2C3238;
-    --red: #FF4D63; --red-bg: #3A1A20; --green: #3CC27F; --green-bg: #15301F; --amber: #F0A43A; --amber-bg: #3A2A12;
+    --red: #FF4D63; --red-bg: #3A1A20; --green: #3CC27F; --green-bg: #15301F; --amber: #F0A43A; --amber-bg: #3A2A12; --top: #171B20; --top-ink: #ECEEF1; --top-mut: #A3ACB6; --top-line: #343B43; --on-green: #07150D;
     --char: #0B0D10; --shadow: none;
   }
 }
 :root[data-theme="dark"] {
   --bg: #111418; --card: #1A1E23; --ink: #ECEEF1; --muted: #9AA3AD; --line: #2C3238;
-  --red: #FF4D63; --red-bg: #3A1A20; --green: #3CC27F; --green-bg: #15301F; --amber: #F0A43A; --amber-bg: #3A2A12;
+  --red: #FF4D63; --red-bg: #3A1A20; --green: #3CC27F; --green-bg: #15301F; --amber: #F0A43A; --amber-bg: #3A2A12; --top: #171B20; --top-ink: #ECEEF1; --top-mut: #A3ACB6; --top-line: #343B43; --on-green: #07150D;
   --char: #0B0D10; --shadow: none;
 }
 * { box-sizing: border-box; }
@@ -30,17 +31,17 @@ button { font: inherit; cursor: pointer; }
 .banner { background: var(--char); color: #C9CED4; font-size: 12px; text-align: center; padding: 6px 16px; }
 .banner b { color: #fff; background: #D6102D; padding: 1px 6px; border-radius: 4px; margin-right: 6px; font-size: 11px; letter-spacing: .03em; }
 .wrap { max-width: 1100px; margin: 0 auto; padding: 0 16px 40px; position: relative; }
-.topbar { background: #fff; border-bottom: 4px solid #D6102D; }
+.topbar { background: var(--top); border-bottom: 4px solid #D6102D; }
 .tb-in { max-width: 1100px; margin: 0 auto; padding: 12px 16px; display: flex; align-items: center; gap: 12px; }
-.brand { display: flex; align-items: center; gap: 10px; color: #1E2227; }
+.brand { display: flex; align-items: center; gap: 10px; color: var(--top-ink); }
 .mark { width: 30px; height: 30px; background: #D6102D; clip-path: polygon(0 0, 100% 0, 100% 70%, 70% 100%, 0 100%); flex: none; }
 .bn { font: 800 26px/1 "Barlow Condensed", Barlow, sans-serif; letter-spacing: -.01em; }
 .bl { font: 600 13px/1 Barlow, sans-serif; text-transform: uppercase; letter-spacing: .18em; color: #6B737D; padding-left: 10px; border-left: 1px solid #D5D9DF; }
-.user { display: flex; align-items: center; gap: 10px; padding-left: 14px; margin-left: 4px; border-left: 1px solid #D5D9DF; font-size: 13.5px; color: #4A525C; }
-.user b { color: #1E2227; }
-.av { width: 30px; height: 30px; border-radius: 50%; background: #1E2227; color: #fff; display: grid; place-items: center; font-weight: 700; font-size: 12px; letter-spacing: .02em; flex: none; }
-.signout { border: 1px solid #D5D9DF; background: #fff; color: #1E2227; border-radius: 8px; padding: 5px 10px; font: 600 12.5px Barlow, sans-serif; cursor: pointer; }
-.signout:hover { border-color: #1E2227; }
+.user { display: flex; align-items: center; gap: 10px; padding-left: 14px; margin-left: 4px; border-left: 1px solid var(--top-line); font-size: 13.5px; color: var(--top-mut); }
+.user b { color: var(--top-ink); }
+.av { width: 30px; height: 30px; border-radius: 50%; background: var(--top-ink); color: var(--top); display: grid; place-items: center; font-weight: 700; font-size: 12px; letter-spacing: .02em; flex: none; }
+.signout { border: 1px solid var(--top-line); background: var(--top); color: var(--top-ink); border-radius: 8px; padding: 5px 10px; font: 600 12.5px Barlow, sans-serif; cursor: pointer; }
+.signout:hover { border-color: var(--top-ink); }
 .reg-wrap { position: fixed; inset: 0; z-index: 40; overflow-y: auto; background: var(--bg); }
 .reg-main { max-width: 460px; margin: 0 auto; padding: 28px 16px 48px; }
 .reg-card { background: var(--card); border: 1px solid var(--line); border-top: 8px solid #D6102D; border-radius: 14px; padding: 22px 22px 20px; }
@@ -84,7 +85,7 @@ label.f input.bad { border-color: var(--red); background: var(--red-bg); }
 .so-card .btn { width: 100%; padding: 11px; font-size: 15px; justify-content: center; }
 @media (max-width: 430px) { .ln { display: none; } }
 @media (max-width: 560px) { .lia, .concept { display: none; } .user { margin-left: auto; padding-left: 0; border-left: 0; } }
-.concept { margin-left: auto; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .1em; color: #D6102D; border: 1.5px solid #D6102D; border-radius: 4px; padding: 3px 8px; }
+.concept { margin-left: auto; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .1em; color: var(--red); border: 1.5px solid currentColor; border-radius: 4px; padding: 3px 8px; }
 .hero { background: linear-gradient(112deg, #1E2227 0 64%, #D6102D 64% 66.5%, #2A2F35 66.5%); color: #fff; }
 .hero-in { max-width: 1100px; margin: 0 auto; padding: 30px 16px 74px; display: flex; align-items: flex-end; gap: 16px; flex-wrap: wrap; }
 .eyebrow { color: #FF6B7E; font-weight: 700; font-size: 12.5px; text-transform: uppercase; letter-spacing: .12em; }
@@ -118,7 +119,7 @@ h1 { font-size: 22px; margin: 0; line-height: 1.2; }
 .stat:hover { transform: translateY(-2px); box-shadow: 0 6px 18px rgba(16,24,40,.12); }
 .stat .go { margin-top: 8px; font-size: 13px; font-weight: 700; color: var(--muted); }
 .stat.ok .go { color: var(--green); } .stat.bad .go { color: var(--red); }
-.col { scroll-margin-top: 12px; }
+.col { scroll-margin-top: var(--stick); }
 .col.flash { animation: flash 1.4s ease-out; }
 @keyframes flash { 0% { box-shadow: 0 0 0 4px #D6102D; } 100% { box-shadow: var(--shadow); } }
 .ok.col.flash { animation-name: flashg; }
@@ -140,7 +141,7 @@ h1 { font-size: 22px; margin: 0; line-height: 1.2; }
 .sp:hover { background: var(--bg); }
 .sp.on { background: var(--bg); box-shadow: inset 0 -3px 0 var(--ink); }
 .types .tc.g { background: var(--green-bg); color: var(--green); margin-left: -3px; }
-.types button.on .tc.g { background: var(--green); color: #fff; }
+.types button.on .tc.g { background: var(--green); color: var(--on-green); }
 .types-key { font-size: 12px; color: var(--muted); margin: -6px 0 14px; display: flex; gap: 14px; }
 .types-key i { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 5px; }
 .kind { display: inline-block; font-size: 10.5px; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; padding: 1px 6px; border-radius: 4px; margin-left: 6px; vertical-align: 2px; }
@@ -205,11 +206,11 @@ h1 { font-size: 22px; margin: 0; line-height: 1.2; }
 .addbtn .plus { margin-left: auto; width: 22px; height: 22px; border-radius: 50%; background: #D6102D; color: #fff; display: grid; place-items: center; font-size: 17px; line-height: 1; flex: none; }
 @media (max-width: 560px) { .addbtn { flex-direction: column; align-items: flex-start; gap: 6px; position: relative; padding: 10px; font-size: 14px; } .addbtn .plus { position: absolute; top: 8px; right: 8px; } }
 [hidden] { display: none !important; }
-.tabs { background: #fff; border-bottom: 1px solid #E3E6EA; }
+.tabs { background: var(--top); border-bottom: 1px solid var(--line); position: sticky; top: 0; z-index: 9; }
 .tabs-in { max-width: 1100px; margin: 0 auto; padding: 0 16px; display: flex; gap: 4px; }
-.tab { border: 0; background: none; font: 700 15px Barlow, sans-serif; color: #6B737D; padding: 12px 12px 10px; border-bottom: 4px solid transparent; cursor: pointer; }
-.tab:hover { color: #1E2227; }
-.tab.on { color: #1E2227; border-bottom-color: #D6102D; }
+.tab { border: 0; background: none; font: 700 15px Barlow, sans-serif; color: var(--top-mut); padding: 12px 12px 10px; border-bottom: 4px solid transparent; cursor: pointer; }
+.tab:hover { color: var(--top-ink); }
+.tab.on { color: var(--top-ink); border-bottom-color: #D6102D; }
 .hcard { background: var(--card); border: 1px solid var(--line); border-radius: 14px; box-shadow: var(--shadow); overflow: hidden; margin-bottom: 16px; }
 .hcard .col-h { border-top: 8px solid var(--ink); }
 .hsum { display: grid; grid-template-columns: repeat(4, 1fr); border-bottom: 1px solid var(--line); }
@@ -299,7 +300,7 @@ h1 { font-size: 22px; margin: 0; line-height: 1.2; }
 a.btn { text-decoration: none; display: inline-flex; align-items: center; }
 .btn:hover { border-color: var(--muted); }
 .btn.red { background: #D6102D; border-color: #D6102D; color: #fff; }
-.btn.green { background: var(--green); border-color: var(--green); color: #fff; }
+.btn.green { background: var(--green); border-color: var(--green); color: var(--on-green); }
 .link { border: 0; background: none; color: var(--muted); font-size: 12px; text-decoration: underline; padding: 0; }
 .empty { padding: 26px 16px; text-align: center; color: var(--muted); }
 .foot { display: flex; gap: 10px; justify-content: space-between; align-items: center; margin-top: 18px; flex-wrap: wrap; color: var(--muted); font-size: 12px; }
@@ -326,7 +327,7 @@ label.f textarea { display: block; width: 100%; margin-top: 4px; padding: 8px 10
 .log a { color: var(--ink); font-weight: 700; }
 .log dt { color: var(--muted); font-weight: 600; } .log dd { margin: 0; }
 label.f input, label.f select { display: block; width: 100%; margin-top: 4px; padding: 8px 10px; border: 1px solid var(--line); border-radius: 8px; background: var(--bg); color: var(--ink); font: inherit; }
-.toast { position: fixed; bottom: 18px; left: 50%; transform: translateX(-50%); background: var(--char); color: #fff; padding: 10px 16px; border-radius: 10px; font-size: 14px; z-index: 60; max-width: calc(100% - 32px); }
+.toast { position: fixed; display: flex; align-items: center; gap: 14px; width: max-content; box-shadow: 0 6px 24px rgba(0,0,0,.28); bottom: calc(18px + env(safe-area-inset-bottom)); left: 50%; transform: translateX(-50%); background: var(--char); color: #fff; padding: 10px 16px; border-radius: 10px; font-size: 14px; z-index: 60; max-width: calc(100% - 32px); }
 @media (max-width: 760px) {
   .hero { background: linear-gradient(112deg, #1E2227 0 80%, #D6102D 80% 83%, #2A2F35 83%); }
   .hero h1 { font-size: 36px; }
@@ -351,7 +352,7 @@ label.f input, label.f select { display: block; width: 100%; margin-top: 4px; pa
 .stat.amb .n, .stat.amb .go { color: var(--amber); }
 .stat.ink .go { color: var(--ink); }
 .dgrid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; align-items: start; }
-.dcard { background: var(--card); border: 1px solid var(--line); border-radius: 14px; box-shadow: var(--shadow); overflow: hidden; scroll-margin-top: 12px; }
+.dcard { background: var(--card); border: 1px solid var(--line); border-radius: 14px; box-shadow: var(--shadow); overflow: hidden; scroll-margin-top: var(--stick); }
 .dcard .col-h { border-top: 8px solid var(--ink); }
 .dcard.g .col-h { border-top-color: var(--green); } .dcard.r .col-h { border-top-color: var(--red); } .dcard.a .col-h { border-top-color: var(--amber); }
 .dcard .count { background: var(--bg); color: var(--ink); }
@@ -480,10 +481,10 @@ body.gated > *:not(.reg-wrap):not(.toast):not(script) { display: none !important
 :root { --c1: #2F4B6E; --c2: #D6E0EB; }
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --c1: #8FB4F5; --c2: #243247; } }
 :root[data-theme="dark"] { --c1: #8FB4F5; --c2: #243247; }
-.wf-h { display: flex; align-items: baseline; gap: 6px 12px; flex-wrap: wrap; margin: 26px 0 10px; scroll-margin-top: 12px; }
+.wf-h { display: flex; align-items: baseline; gap: 6px 12px; flex-wrap: wrap; margin: 26px 0 10px; scroll-margin-top: var(--stick); }
 .wf-h h2 { font: 800 28px/1.1 "Barlow Condensed", Barlow, sans-serif; margin: 0; }
 .wf-h span { color: var(--muted); font-size: 14px; }
-.wtabs { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; margin: 26px 0 14px; padding: 2px 0; scroll-margin-top: 12px; }
+.wtabs { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; margin: 26px 0 14px; padding: 2px 0; scroll-margin-top: var(--stick); }
 .wtabs::-webkit-scrollbar { display: none; }
 .wtabs button { flex: none; border: 1px solid var(--line); background: var(--card); color: var(--ink); border-radius: 99px; padding: 7px 14px; font-weight: 700; font-size: 14px; white-space: nowrap; }
 .wtabs button:hover { border-color: var(--muted); }
@@ -618,6 +619,52 @@ body.gated > *:not(.reg-wrap):not(.toast):not(script) { display: none !important
 .aunum span { flex: 1 1 220px; }
 .aunum input { width: 64px; padding: 6px 8px; border: 1px solid var(--line); border-radius: 8px; background: var(--bg); color: var(--ink); font: inherit; text-align: center; }
 @media (max-width: 760px) { .dgrid.two { grid-template-columns: 1fr; } .qsrc { margin-left: 0; width: 100%; } .aubar { gap: 10px; padding: 11px 12px; } .aubar .go { display: none; } }
+/* ---------- interaction polish ---------- */
+.toast button { border: 0; background: none; color: #FF9AA8; font-weight: 800; padding: 6px 4px; margin: -6px 0; text-decoration: underline; text-underline-offset: 3px; flex: none; }
+.modal:focus { outline: none; } body.has-modal { overflow: hidden; }
+:where(button, a, summary, [tabindex]):focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }
+.hero :where(button):focus-visible { outline-color: #fff; }
+.tab:focus-visible { outline-color: var(--top-ink); outline-offset: -4px; }
+#v-history > .toolbar { margin-top: -50px; position: relative; }
+.dcols { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; align-items: start; }
+.dcols > div, .rside { display: grid; gap: 16px; min-width: 0; }
+#d-due .drow { align-items: flex-start; } #d-due .drow .t { padding-top: 2px; } #d-due .drow .m b, #d-due .drow .m span { white-space: normal; }
+.rcols { margin-bottom: 0; }
+#wf-nav { margin: 0 0 14px; }
+.rn-find { padding: 10px 16px; border-bottom: 1px solid var(--line); }
+.rn-find input { width: 100%; padding: 8px 10px; border: 1px solid var(--line); border-radius: 8px; background: var(--bg); color: var(--ink); font: inherit; font-size: 14px; }
+.stat { display: flex; flex-direction: column; justify-content: flex-start; align-items: stretch; } .stat .go { margin-top: auto; padding-top: 8px; }
+.dfoot .gos { display: flex; gap: 14px; margin-left: auto; } .dfoot .gos .go { margin-left: 0; }
+.lrow.und .m b { text-decoration: line-through; color: var(--muted); }
+@media (max-width: 960px) {
+  .dcols { grid-template-columns: 1fr 1fr; } .dcols > div { display: contents; }
+  #d-att { order: 1; } #d-due { order: 2; } #d-site { order: 3; } #d-next { order: 4; } #d-gate { order: 5; } #d-qr { order: 6; }
+}
+@media (max-width: 760px) {
+  .dcols { grid-template-columns: minmax(0, 1fr); }
+  .hero { background: linear-gradient(112deg, #1E2227 0 88%, #D6102D 88% 91%, #2A2F35 91%); }
+  .hero-in { padding: 18px 16px 62px; gap: 12px; }
+  .hero h1 { font-size: 31px; margin: 4px 0; } .hero p { font-size: 14.5px; line-height: 1.4; padding-right: 34px; } .hero .eyebrow { font-size: 11px; letter-spacing: .08em; }
+  .stat { padding: 11px 14px; border-top-width: 6px; } .dstats .stat { padding: 10px 14px; } .stat .go { display: none; }
+  .dstats .stat .s { line-height: 1.3; }
+  .btn, .signout, .wtabs button, .alf button, .hf input, .hf select, .rn-find input, label.f input, label.f select, .hedit { min-height: 40px; }
+  .btn { padding: 8px 13px; font-size: 14px; } a.btn { display: inline-flex; align-items: center; }
+  .att .btn { min-height: 40px; padding: 6px 12px; } .att { align-items: center; }
+  .hf input, .hf select, .rn-find input, label.f input, label.f select, label.f textarea { font-size: 16px; }
+  .tagbtn { padding: 6px 11px; font-size: 12.5px; }
+  .foot .link, .dfoot .link, .dfoot .go, .hf-foot .link, .qsrc .link, .qact .link, .sim-note .link, .reg-links .link { padding: 10px 6px; margin: -6px -6px; }
+  .dfoot .go { margin-left: auto; } .dfoot .gos .go { margin-left: 0; }
+  .sim-note { font-size: 13px; padding: 8px 12px; } .sim-note > span:not(.tag) { flex: 1 1 200px; }
+  /* booking cards: Remove sits top right, actions share one row */
+  #v-bookings .item { position: relative; } #v-bookings .nm { padding-right: 66px; }
+  #v-bookings .more { position: absolute; top: 2px; right: 8px; margin: 0; } #v-bookings .more .link { padding: 11px 8px; }
+  #v-bookings .acts, #list-bad .acts { padding-left: 0; } #v-bookings .acts .btn { flex: 1 1 0; white-space: nowrap; padding: 8px 6px; }
+  #list-ok .acts .btn { flex: 0 0 auto; margin-left: 58px; padding: 8px 13px; }
+  /* on-site list: Sign out beside the name */
+  #reg-now .item { flex-wrap: nowrap; padding: 9px 14px; gap: 10px; } #reg-now .acts { width: auto; padding: 0; }
+}
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; } }
+@media print { #toasts { display: none; } }
 </style>
 </head>
 <body>
@@ -648,10 +695,11 @@ body.gated > *:not(.reg-wrap):not(.toast):not(script) { display: none !important
   <div id="v-register" hidden></div>
   <div id="v-history" hidden></div>
   <div id="v-auto" hidden></div>
-  <div class="foot"><button class="link" data-auth="register">Create an account</button><button class="link" data-act="reset">Reset demo data</button></div>
+  <div class="foot"><button class="link" data-auth="register" id="f-reg">Create an account</button><button class="link" data-act="reset">Reset demo data</button></div>
   <div class="legal">Unofficial concept prototype created for an interview demonstration. Not affiliated with or endorsed by any contractor or the Ministry of Defence. All names, companies, vehicles and emails are fictional, no emails are sent – the email automation reads a simulated mailbox – and it supports – does not replace – authorised MOD access procedures. The QR site register asks only for name, company, trade, arrival by car and safety briefing – never ID documents – and is for demonstration only.</div>
 </div>
 <div id="modal"></div>
+<div id="toasts" role="status" aria-live="polite"></div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
 <script>
@@ -850,7 +898,7 @@ function hForm(id, kind) {
   const h = id ? S.history.find(x => x.id === id) : { kind: kind || 'delivery', date: addDays(TODAY, -1), time: '09:00', co: COMPANIES[0].id, name: '', detail: '', proof: kind === 'routine' ? 'Booked by us' : 'CC email', outcome: 'ok', charge: 0, note: '' };
   const cat = id ? catOf(h) : '', sel = (a, b) => a === b ? ' selected' : '', opts = (o, v) => Object.entries(o).map(([k, l]) => `<option value="${esc(k)}"${sel(k, v)}>${esc(l)}</option>`).join('');
   const what = h.kind === 'routine' ? 'our order' : 'delivery';
-  modal(`<h3>${id ? 'Edit ' + what : 'Add ' + what + ' to history'}</h3><form id="hform" data-id="${id || ''}">
+  modal(`<h3>${id ? 'Edit ' + what : 'Add ' + what + ' to the delivery log'}</h3><form id="hform" data-id="${id || ''}">
     <label class="f">Type<select name="kind">${opts({ delivery: 'Delivery (subcontractor books)', routine: 'Our order (we book)' }, h.kind)}</select></label>
     <label class="f">Company<select name="co">${COMPANIES.map(c => `<option value="${c.id}"${sel(c.id, h.co)}>${esc(c.name)}</option>`).join('')}</select></label>
     <label class="f">What was delivered<input name="name" required value="${esc(h.name)}" placeholder="e.g. Plasterboard"></label>
@@ -910,7 +958,7 @@ function renderHistory() {
       <td class="o"><span class="oc o-${h.outcome}">${OUTCOMES[h.outcome]}</span></td>
       <td class="num${!h.charge && !h.note ? ' nil' : ''}">${h.charge ? `<div class="chg">${money(h.charge)}</div><div class="sm">${esc(h.note)}</div>` : `<div class="chg zero">–</div>${h.note ? `<div class="sm">${esc(h.note)}</div>` : ''}`}</td>
       <td class="e"><button class="hedit" data-act="hedit" data-id="${h.id}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M14 6l4 4"/></svg>Edit</button></td></tr>`; };
-  document.getElementById('v-history').innerHTML = `<div class="toolbar"><div class="tb-l">Add to delivery history</div>
+  document.getElementById('v-history').innerHTML = `<div class="toolbar"><div class="tb-l">Add to the delivery log</div>
     <div class="addgrid two"><button class="addbtn" data-act="hadd" data-kind="delivery"><span class="ai"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 6h12v10H2z"/><path d="M14 9h4l4 4v3h-8"/><circle cx="6" cy="18" r="2"/><circle cx="18" cy="18" r="2"/></svg></span><span>Delivery</span><span class="plus" aria-hidden="true">+</span></button><button class="addbtn" data-act="hadd" data-kind="routine"><span class="ai"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17 2l3 3-3 3"/><path d="M4 11V9a4 4 0 0 1 4-4h12"/><path d="M7 22l-3-3 3-3"/><path d="M20 13v2a4 4 0 0 1-4 4H4"/></svg></span><span>Our order</span><span class="plus" aria-hidden="true">+</span></button></div></div>
     <div class="hcard">
     <div class="col-h"><h2>Delivery log</h2><button class="count allpill${active ? '' : ' on'}" data-act="hfclear" title="Show all" style="color:var(--ink);background:var(--bg)">All <b>${all.length}</b></button></div>
@@ -969,9 +1017,45 @@ function render() {
 }
 
 /* ---------- modals ---------- */
-const modal = html => { document.getElementById('modal').innerHTML = `<div class="modal-bg" data-act="close"><div class="modal" role="dialog" aria-modal="true">${html}</div></div>`; };
-const close = () => { document.getElementById('modal').innerHTML = ''; };
-function toast(msg) { const t = document.createElement('div'); t.className = 'toast'; t.textContent = msg; document.body.appendChild(t); setTimeout(() => t.remove(), 2600); }
+const SMOOTH = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth';
+let modalFrom = null;
+const modal = html => {
+  const w = document.getElementById('modal'); if (!w.firstChild) modalFrom = document.activeElement;
+  w.innerHTML = `<div class="modal-bg" data-act="close"><div class="modal" role="dialog" aria-modal="true" tabindex="-1">${html}</div></div>`;
+  document.body.classList.add('has-modal');
+  const d = w.querySelector('.modal'), h = d.querySelector('h3'); if (h) { h.id = 'm-title'; d.setAttribute('aria-labelledby', 'm-title'); }
+  d.focus({ preventScroll: true });
+};
+const close = () => {
+  const w = document.getElementById('modal'); if (!w.firstChild) return;
+  w.innerHTML = ''; document.body.classList.remove('has-modal');
+  const f = modalFrom; modalFrom = null; if (f && f.isConnected && f !== document.body) f.focus({ preventScroll: true });
+};
+document.addEventListener('keydown', e => { // keep Tab inside an open dialog
+  if (e.key !== 'Tab') return; const d = document.querySelector('#modal .modal'); if (!d) return;
+  const f = [...d.querySelectorAll('button, a[href], input, select, textarea, summary')].filter(x => !x.disabled && x.offsetParent); if (!f.length) return;
+  const at = document.activeElement, first = f[0], last = f[f.length - 1];
+  if (e.shiftKey ? at === first || at === d : at === last) { e.preventDefault(); (e.shiftKey ? last : first).focus(); }
+  else if (!d.contains(at)) { e.preventDefault(); first.focus(); }
+});
+/* One message at a time. Pass undoable()'s result as the second argument to offer Undo. */
+let toastT = 0, UNDO = null;
+function toast(msg, undo) {
+  const w = document.getElementById('toasts'); clearTimeout(toastT); UNDO = undo ? undo() : null;
+  w.innerHTML = `<div class="toast"><span>${esc(msg)}</span>${UNDO ? '<button type="button" data-undo>Undo</button>' : ''}</div>`;
+  const end = () => { if (w.matches(':focus-within')) { toastT = setTimeout(end, 1500); return; } w.innerHTML = ''; UNDO = null; };
+  toastT = setTimeout(end, UNDO ? 8000 : 3200);
+}
+/* Call before a change; anything that sends an email is never undoable. */
+const undoState = () => JSON.stringify({ items: S.items, history: S.history, queue: S.auto && S.auto.queue, snooze: S.auto && S.auto.snooze });
+function undoable() { const before = undoState(), seen = new Set(((S.auto && S.auto.log) || []).map(l => l.id)); return () => ({ before, seen, after: undoState() }); }
+document.addEventListener('click', e => {
+  if (!e.target.closest('[data-undo]') || !UNDO) return;
+  const u = UNDO; if (undoState() !== u.after) return toast('Can’t undo – something else has changed since');
+  const b = JSON.parse(u.before); S.items = b.items; S.history = b.history;
+  if (S.auto) { S.auto.queue = b.queue; S.auto.snooze = b.snooze; const L = S.auto.log.filter(l => !u.seen.has(l.id)); L.forEach(l => { l.undone = true; }); if (L.length) auLog('auto', `Undone: ${L[0].t}`, 'Put back as it was', { by: REDS10_STAFF }); }
+  save(); close(); render(); toast('Undone');
+});
 const find = id => S.items.find(x => x.id === id);
 const openFor = coId => S.items.filter(i => i.co === coId && i.kind !== 'routine' && !i.booked && i.date >= TODAY && i.date <= addDays(TODAY, 28)).sort((a, b) => a.date.localeCompare(b.date));
 
@@ -1106,11 +1190,21 @@ function addForm(pre = {}) {
 }
 
 /* ---------- events ---------- */
+function go(v, sec, back) {
+  const from = view; view = v; if (sec) { wtab = sec; lsSet(KEY + '-wtab', sec); }
+  try { localStorage.setItem(KEY + '-page', view); } catch (err) { /* ignore */ }
+  close(); render(); window.scrollTo(0, 0);
+  if (!back && v !== from) try { history.pushState({ v }, ''); } catch (err) { /* ignore */ }
+}
+window.addEventListener('popstate', e => { // browser Back / Forward moves between tabs
+  const v = e.state && e.state.v; if (!VIEWS.includes(v) || ci || auth) return;
+  if (v === view) close(); else go(v, '', true);
+});
 document.addEventListener('click', e => {
   const g = e.target.closest('[data-go]');
-  if (g) { const sec = document.getElementById(g.dataset.go); sec.scrollIntoView({ behavior: 'smooth', block: 'start' }); sec.classList.remove('flash'); void sec.offsetWidth; sec.classList.add('flash'); return; }
+  if (g) { const sec = document.getElementById(g.dataset.go); sec.scrollIntoView({ behavior: SMOOTH, block: 'start' }); sec.classList.remove('flash'); void sec.offsetWidth; sec.classList.add('flash'); return; }
   const vw = e.target.closest('[data-view]');
-  if (vw) { view = vw.dataset.view; try { localStorage.setItem(KEY + '-page', view); } catch (err) { /* ignore */ } close(); render(); window.scrollTo(0, 0); return; }
+  if (vw) { go(vw.dataset.view, vw.dataset.sec); return; }
   const ht = e.target.closest('[data-htype]');
   if (ht) { htype = ht.dataset.htype; render(); return; }
   const ty = e.target.closest('[data-type]');
@@ -1137,8 +1231,8 @@ document.addEventListener('click', e => {
   if (a === 'hedit') return hForm(id);
   if (a === 'hremove') {
     const h = S.history.find(x => x.id === id);
-    if (el.dataset.sure) { S.history = S.history.filter(x => x.id !== id); save(); close(); render(); toast(`${h.name} removed from history`); return; }
-    return modal(`<h3>Remove from history?</h3><div class="sub">${esc(h.name)} · ${esc(co(h.co).name)} · ${esc(fmt(h.date))} ${esc(h.time)}</div>
+    if (el.dataset.sure) { const u = undoable(); S.history = S.history.filter(x => x.id !== id); save(); close(); render(); toast(`${h.name} removed from the delivery log`, u); return; }
+    return modal(`<h3>Remove from the delivery log?</h3><div class="sub">${esc(h.name)} · ${esc(co(h.co).name)} · ${esc(fmt(h.date))} ${esc(h.time)}</div>
       <div class="mrow"><button class="btn" data-act="hedit" data-id="${id}">Back</button><button class="btn red" data-act="hremove" data-sure="1" data-id="${id}">Remove</button></div>`);
   }
   if (a === 'add') return addForm(el.dataset.kind ? { kind: el.dataset.kind } : {});
@@ -1149,15 +1243,15 @@ document.addEventListener('click', e => {
   if (a === 'addfor') { const x = find(id); return addForm({ kind: x.kind === 'routine' ? 'routine' : 'delivery', co: x.co, date: x.date }); }
   if (a === 'remove') {
     const x = find(id), c = co(x.co), what = x.kind === 'person' ? 'operative' : x.kind === 'routine' ? 'order' : 'delivery';
-    if (el.dataset.sure) { S.items = S.items.filter(i => i.id !== id); save(); close(); render(); toast(`${x.name} removed`); return; }
+    if (el.dataset.sure) { const u = undoable(); S.items = S.items.filter(i => i.id !== id); save(); close(); render(); toast(`${x.name} removed`, u); return; }
     return modal(`<h3>Remove this ${what}?</h3><div class="sub">${esc(x.name)} · ${esc(c.name)} · ${esc(fmt(x.date))} ${esc(x.time)}</div>
       <div class="note">Use this if the ${what} is cancelled or was added by mistake. It comes off both lists.</div>
       <div class="mrow"><button class="btn" data-act="close">Cancel</button><button class="btn red" data-act="remove" data-sure="1" data-id="${id}">Remove</button></div>`);
   }
   if (a === 'copy') { const t = document.querySelector('.modal').dataset.body; try { navigator.clipboard.writeText(t).then(() => toast('Copied'), () => toast('Copy not available here')); } catch (_) { toast('Copy not available here'); } return; }
-  if (a === 'chased') { const x = find(id), list = openFor(x.co); list.forEach(i => { i.chased = TODAY; }); save(); close(); render(); toast(`${co(x.co).name}: ${list.length} marked as chased`); return; }
-  if (a === 'confirm') { const x = find(id); x.booked = { how: el.dataset.how, on: TODAY }; if (el.dataset.how === 'Booked by us') x.booked.email = ourEmail(x, TODAY); save(); close(); render(); toast(`${x.name} booked in (${{ 'CC email': 'CC’d email', 'Phone call': 'phone call', 'Booked by us': 'booked by us' }[el.dataset.how]})`); return; }
-  if (a === 'undo') { const x = find(id); x.booked = null; save(); close(); render(); toast(`${x.name} moved back to “Outstanding bookings”`); return; }
+  if (a === 'chased') { const x = find(id), list = openFor(x.co), u = undoable(); list.forEach(i => { i.chased = TODAY; }); save(); close(); render(); toast(`${co(x.co).name}: ${list.length} marked as chased`, u); return; }
+  if (a === 'confirm') { const x = find(id), u = undoable(); x.booked = { how: el.dataset.how, on: TODAY }; if (el.dataset.how === 'Booked by us') x.booked.email = ourEmail(x, TODAY); save(); close(); render(); toast(`${x.name} booked in (${{ 'CC email': 'CC’d email', 'Phone call': 'phone call', 'Booked by us': 'booked by us' }[el.dataset.how]})`, el.dataset.how === 'Booked by us' ? null : u); return; }
+  if (a === 'undo') { const x = find(id), u = undoable(); x.booked = null; save(); close(); render(); toast(`${x.name} moved back to “Outstanding bookings”`, u); return; }
   if (a === 'reset') {
     if (el.dataset.sure) { S = seed(); auInit(); save(); close(); render(); toast('Demo data reset'); return; }
     modal(`<h3>Reset demo data?</h3><div class="sub">Your changes will be lost.</div><div class="mrow"><button class="btn" data-act="close">Cancel</button><button class="btn red" data-act="reset" data-sure="1">Reset</button></div>`);
@@ -1167,10 +1261,10 @@ document.addEventListener('submit', e => {
   const fm = e.target;
   if (fm.id === 'ccf' || fm.id === 'callf') {
     e.preventDefault();
-    const x = find(fm.dataset.id), f = new FormData(fm), g = k => String(f.get(k) || '').trim();
+    const x = find(fm.dataset.id), f = new FormData(fm), g = k => String(f.get(k) || '').trim(), u = undoable();
     if (fm.id === 'ccf') x.booked = { how: 'CC email', on: TODAY, email: { from: g('from'), to: `Guardroom bookings <${GUARDROOM}>`, cc: `Site Logistics <${REDS10_CC}>`, at: g('at') || fmt(TODAY), subject: g('subject'), body: g('body') } };
     else { x.booked = { how: 'Phone call', on: TODAY, call: { spokeTo: g('spokeTo'), phone: g('phone'), takenBy: g('takenBy'), at: g('at'), notes: g('notes') } }; try { localStorage.setItem(KEY + '-me', g('takenBy')); } catch (err) { /* ignore */ } }
-    save(); close(); render(); toast(fm.id === 'ccf' ? `${x.name} booked in – email attached` : `${x.name} booked in – spoke to ${g('spokeTo')}`);
+    save(); close(); render(); toast(fm.id === 'ccf' ? `${x.name} booked in – email attached` : `${x.name} booked in – spoke to ${g('spokeTo')}`, u);
     return;
   }
   if (fm.id === 'chasef') {
@@ -1185,18 +1279,19 @@ document.addEventListener('submit', e => {
     const f = new FormData(fm), g = k => String(f.get(k) || '').trim(), cat = g('cat'), paid = cat === 'wait' || cat === 'ours';
     const rec = { kind: g('kind'), co: g('co'), name: g('name'), detail: g('detail') || 'Vehicle', date: g('date'), time: g('time') || '09:00', proof: g('proof'), outcome: g('outcome'), cat,
       charge: paid ? Math.max(0, Math.round((parseFloat(g('charge')) || 0) * 100) / 100) : 0, note: g('note') || (cat ? CATS[cat] : '') };
+    const u = undoable();
     if (fm.dataset.id) Object.assign(S.history.find(x => x.id === fm.dataset.id), rec); else S.history.push({ id: 'H' + Date.now(), ...rec });
-    save(); close(); render(); toast(fm.dataset.id ? `${rec.name} updated` : `${rec.name} added to delivery history`);
+    save(); close(); render(); toast(fm.dataset.id ? `${rec.name} updated` : `${rec.name} added to the delivery log`, u);
     return;
   }
   if (fm.id !== 'add') return;
   e.preventDefault();
   const f = new FormData(e.target), kind = f.get('kind');
-  const reps = f.get('weekly') ? 4 : 1;
+  const reps = f.get('weekly') ? 4 : 1, u = undoable();
   for (let w = 0; w < reps; w++) S.items.push({ id: 'I' + Date.now() + '-' + w, kind, name: f.get('name').trim(), detail: f.get('detail').trim() || (kind === 'person' ? 'Operative' : 'Vehicle'), co: f.get('co'), date: addDays(f.get('date'), 7 * w), time: f.get('time') || '07:30', booked: null, chased: null });
   const qid = e.target.dataset.q;
   if (qid && S.auto) { const q = auGet(qid); if (q && q.status === 'pending') { q.status = 'done'; q.by = REDS10_STAFF; } auLog('book', `Booking added: ${f.get('name').trim()}`, `${co(f.get('co')).name} · ${fmt(f.get('date'))} · added from the Review queue`, { by: REDS10_STAFF, mid: q && q.mid }); }
-  save(); close(); render(); toast(reps > 1 ? `Added ${reps} weekly bookings to “Outstanding bookings”` : 'Added to “Outstanding bookings”');
+  save(); close(); render(); toast(reps > 1 ? `Added ${reps} weekly bookings to “Outstanding bookings”` : 'Added to “Outstanding bookings”', u);
 });
 document.addEventListener('keydown', e => { if (e.key === 'Escape') close(); });
 /* ---------- accounts: register, sign in, sign out ----------
@@ -1275,7 +1370,7 @@ async function api(body) {
 }
 
 function setSession(res) { SESSION = { token: res.token, user: res.user }; lsSet(SESSION_KEY, SESSION); applyUser(); }
-function setHash(h) { try { if (location.hash !== h) history.replaceState(null, '', h || location.pathname + location.search); } catch (e) { /* ignore */ } }
+function setHash(h) { try { if (location.hash !== h) history.replaceState(history.state, '', h || location.pathname + location.search); } catch (e) { /* ignore */ } }
 function openAuth(mode, o = {}) {
   auth = { mode, step: mode === 'register' ? 1 : 'pw', first: '', last: '', email: o.email || '', err: {}, note: o.note || '' };
   renderAuth(); setHash(mode === 'register' ? '#register' : '#signin');
@@ -1433,6 +1528,7 @@ function applyUser() {
   el.querySelector('.av').textContent = u ? (u.first[0] + u.last[0]).toUpperCase() : 'G';
   el.querySelector('.lia').textContent = u ? 'Logged in as ' : 'Browsing as ';
   el.querySelector('b').innerHTML = u ? `${esc(u.first)}<span class="ln"> ${esc(u.last)}</span>` : 'Guest';
+  document.getElementById('f-reg').hidden = !!u;
   const b = el.querySelector('.signout'); b.textContent = u ? 'Sign out' : 'Sign in'; b.dataset.auth = u ? 'signout' : 'signinpage';
 }
 /* ---------- Site Ops: QR site register, dashboard ----------
@@ -1644,9 +1740,9 @@ function renderDash() {
   const att = [];
   S.items.filter(x => !x.booked && x.date >= TODAY && hoursTo(x.date, x.time) < 24).sort((a, b) => (a.date + a.time).localeCompare(b.date + b.time)).forEach(x => {
     if (x.kind === 'person' && inToday(x)) return;
-    att.push(`<div class="att r"><div class="m"><b>${esc(x.name)}</b> not booked with the guardroom<span>${esc(co(x.co).name)} · ${x.date === TODAY ? 'today' : 'tomorrow'} ${esc(x.time)}</span></div><button class="btn" data-view="bookings">Deliveries</button></div>`);
+    att.push(`<div class="att r"><div class="m"><b>${esc(x.name)}</b> not booked with the guardroom<span>${esc(co(x.co).name)} · ${x.date === TODAY ? 'today' : 'tomorrow'} ${esc(x.time)}</span></div>${x.kind === 'routine' ? `<button class="btn" data-act="bookus" data-id="${x.id}">Book now</button>` : `<button class="btn" data-act="urgent" data-id="${x.id}">Contact</button>`}</div>`);
   });
-  onsite.filter(v => !v.briefing).forEach(v => att.push(`<div class="att"><div class="m"><b>${esc(fullName(v))}</b> on site with no safety briefing<span>${esc(v.company)} · ${esc(v.trade)} · in ${hm(v.inAt)}</span></div><button class="btn" data-view="register">Workforce</button></div>`));
+  onsite.filter(v => !v.briefing).forEach(v => att.push(`<div class="att"><div class="m"><b>${esc(fullName(v))}</b> on site with no safety briefing<span>${esc(v.company)} · ${esc(v.trade)} · in ${hm(v.inAt)}</span></div><button class="btn" data-wfp="${esc(norm(fullName(v)))}">View</button></div>`));
   old.forEach(v => att.push(`<div class="att"><div class="m"><b>${esc(fullName(v))}</b> didn’t sign out<span>${esc(v.company)} · signed in ${esc(fmt(dayOf(v.inAt)))} ${hm(v.inAt)}</span></div><button class="btn" data-act="regout" data-id="${esc(v.id)}">Sign out</button></div>`));
   if (REGD.err) att.push(`<div class="att"><div class="m"><b>Sign-in records unavailable</b><span>${esc(REGD.err)}</span></div><button class="btn" data-act="regload">Retry</button></div>`);
   const bookedDels = dels.filter(x => x.booked).length, arrivedP = ppl.filter(inToday).length;
@@ -1669,33 +1765,39 @@ function renderDash() {
   const hist = S.history || [], hn = k => hist.filter(h => h.outcome === k).length;
   const charges = hist.reduce((t, h) => t + h.charge, 0), month = TODAY.slice(0, 7), mCharges = hist.filter(h => h.date.slice(0, 7) === month).reduce((t, h) => t + h.charge, 0);
   el.innerHTML = `<div class="dstats">
-      ${tile('ok', N(onsite.length), 'On site now', ready ? (onsite.length ? `${plural(coList.length, 'company', 'companies')} · ${onsite.filter(v => v.car).length} by car` : 'No one signed in yet') : REGD.err ? 'Sign-ins unavailable' : 'Loading…', 'Workforce →', 'data-view="register"')}
+      ${tile('ok', N(onsite.length), 'On site now', ready ? (onsite.length ? `${plural(coList.length, 'company', 'companies')} · ${onsite.filter(v => v.car).length} by car` : 'No one signed in yet') : REGD.err ? 'Sign-ins unavailable' : 'Loading…', 'Workforce →', 'data-view="register" data-sec="overview"')}
       ${tile('ink', dels.length, 'Due at the gate', `${dels.length ? `${bookedDels} of ${dels.length} booked` : 'No deliveries today'}`, 'See today ↓', 'data-go="d-due"')}
       ${tile('ink', ppl.length, 'Personnel expected', ppl.length ? `${ready ? arrivedP + ' arrived · ' : ''}${ppl.filter(x => x.booked).length} booked in` : 'None booked for today', 'See today ↓', 'data-go="d-due"')}
       ${tile(att.length ? 'bad' : 'ok', att.length, 'Needs attention', att.length ? 'Unbooked, briefings, sign-outs' : 'All clear', 'Review ↓', 'data-go="d-att"')}
     </div>
     ${S.auto && S.auto.cfg.notify.overview ? auBar() : ''}
-    <div class="dgrid">
-      <section class="dcard g" id="d-site"><div class="col-h"><h2>Who’s on site</h2>${ready ? `<span class="count">${onsite.length}</span>` : ''}</div>${onsiteBody}
-        <div class="dfoot"><span>${REGD.at ? `Updated ${hm(REGD.at)}` : ''}${SIM.on ? ' · includes simulated people' : ''}</span><button class="go" data-view="register">Workforce →</button></div></section>
+    <div class="dcols">
+      <div>
       <section class="dcard ${att.length ? 'r' : 'g'}" id="d-att"><div class="col-h"><h2>Needs attention</h2><span class="count">${att.length}</span></div>
         ${att.join('') || '<div class="att-ok">✓ Nothing needs attention right now</div>'}</section>
-      <section class="dcard" id="d-due"><div class="col-h"><h2>Due at the gate today</h2><span class="count">${due.length}</span></div>
-        ${due.map(dueRow).join('') || '<div class="empty">Nothing due at the gate today.</div>'}
-        <div class="dfoot"><span>${esc(fmt(tmr))}: ${plural(tItems.filter(x => x.kind !== 'person').length, 'delivery', 'deliveries')}, ${tItems.filter(x => x.kind === 'person').length} personnel</span><button class="go" data-view="bookings">Deliveries &amp; access →</button></div></section>
       <section class="dcard" id="d-next"><div class="col-h"><h2>Coming up – next 7 days</h2></div>
         ${next.map(([d, its]) => { const o = its.filter(x => !x.booked).length; return `<div class="drow"><div class="m"><b>${esc(fmt(d))}</b><span>${plural(its.filter(x => x.kind !== 'person').length, 'delivery', 'deliveries')} · ${its.filter(x => x.kind === 'person').length} personnel</span></div>${o ? `<span class="tag r">${o} not booked</span>` : '<span class="tag g">All booked</span>'}</div>`; }).join('') || '<div class="empty">Nothing booked for the next 7 days.</div>'}
         <div class="dfoot"><span>${plural(outN, 'booking')} outstanding</span><button class="go" data-view="bookings">Deliveries &amp; access →</button></div></section>
+      </div><div>
+      <section class="dcard" id="d-due"><div class="col-h"><h2>Due at the gate today</h2><span class="count">${due.length}</span></div>
+        ${due.map(dueRow).join('') || '<div class="empty">Nothing due at the gate today.</div>'}
+        <div class="dfoot"><span>${esc(fmt(tmr))}: ${plural(tItems.filter(x => x.kind !== 'person').length, 'delivery', 'deliveries')}, ${tItems.filter(x => x.kind === 'person').length} personnel</span><button class="go" data-view="bookings">Deliveries &amp; access →</button></div></section>
       <section class="dcard" id="d-gate"><div class="col-h"><h2>Gate record</h2></div>
         <div class="dbody"><div class="kv"><span>Deliveries since 3 Nov 2026</span><b>${hist.length}</b><span>Got through first time</span><b class="g">${hist.length ? Math.round(hn('ok') / hist.length * 100) : 0}%</b><span>Delayed at gate</span><b class="a">${hn('delay')}</b><span>Rejected at gate</span><b class="r">${hn('rej')}</b><span>Charges this month</span><b>${money(mCharges)}</b><span>Charges since 3 Nov 2026</span><b>${money(charges)}</b></div></div>
         <div class="dfoot"><span></span><button class="go" data-view="history">Delivery log →</button></div></section>
+      </div><div>
+      <section class="dcard g" id="d-site"><div class="col-h"><h2>Who’s on site</h2>${ready ? `<span class="count">${onsite.length}</span>` : ''}</div>${onsiteBody}
+        <div class="dfoot"><span>${REGD.at ? `Updated ${hm(REGD.at)}` : ''}${SIM.on ? ' · includes simulated people' : ''}</span><span class="gos"><button class="go" data-view="register" data-sec="roll">Fire roll call</button><button class="go" data-view="register" data-sec="overview">Workforce →</button></span></div></section>
       <section class="dcard" id="d-qr"><div class="col-h"><h2>Site sign-in QR code</h2></div>
         <div class="dbody">${qrBox()}<p class="qrtext">People scan this at the gate to sign in and out – no app or account needed.</p>
         <div class="qrbtns"><button class="btn red" data-act="poster">Print poster</button><a class="btn" href="${esc(CHECKIN_URL)}" target="_blank" rel="noopener">Open check-in page</a></div></div></section>
+      </div>
     </div>`;
 }
 
 /* ---- site register (staff) ---- */
+let rnq = '';
+document.addEventListener('input', e => { if (e.target.id === 'rn-q') { rnq = e.target.value; renderSite(); } });
 function renderRegister() {
   const el = document.getElementById('v-register');
   const { vs, onsite, old, today } = siteNow(), ready = !!REGD.visits, N = n => ready ? n : '–';
@@ -1704,10 +1806,12 @@ function renderRegister() {
       <div class="dt"><span class="who">${esc(v.company)}</span> · ${esc(v.trade)} · in ${hm(v.inAt)}${dayOf(v.inAt) < TODAY ? ' on ' + esc(fmt(dayOf(v.inAt))) : ` · ${dur(Date.now() - new Date(v.inAt))}`}</div>
       <div>${v.car ? '<span class="tag b">Car</span>' : ''}${v.briefing ? '<span class="tag g">Briefed</span>' : '<span class="tag a">No safety briefing</span>'}${v.staff ? '<span class="tag">Signed in by site team</span>' : ''}</div></div>
       <div class="acts"><button class="btn" data-act="regout" data-id="${esc(v.id)}">Sign out</button></div></div>`;
-  const groups = []; onsite.forEach(v => { const g = groups.find(x => x[0] === v.company); if (g) g[1].push(v); else groups.push([v.company, [v]]); });
+  const rq = rnq.trim().toLowerCase(), hit = v => !rq || [fullName(v), v.company, v.trade].join(' ').toLowerCase().includes(rq), fo = old.filter(hit);
+  const groups = [], shown = []; onsite.forEach(v => { if (hit(v)) { const g = shown.find(x => x[0] === v.company); if (g) g[1].push(v); else shown.push([v.company, [v]]); } });
+  onsite.forEach(v => { const g = groups.find(x => x[0] === v.company); if (g) g[1].push(v); else groups.push([v.company, [v]]); });
   const nowList = !ready ? `<div class="empty">${REGD.err ? esc(REGD.err) : 'Loading…'}</div>`
-    : (old.length ? `<div class="grp warn">Didn’t sign out – previous days</div>${old.map(pRow).join('')}` : '')
-      + (groups.map(([c, list]) => `<div class="grp">${esc(c)} · ${list.length}</div>${list.map(pRow).join('')}`).join('') || '<div class="empty">No one is signed in right now.<br>People sign in by scanning the gate QR code.</div>');
+    : (fo.length ? `<div class="grp warn">Didn’t sign out – previous days</div>${fo.map(pRow).join('')}` : '')
+      + (shown.map(([c, list]) => `<div class="grp">${esc(c)} · ${list.length}</div>${list.map(pRow).join('')}`).join('') || (rq && onsite.length ? (fo.length ? '' : '<div class="empty">No one on site matches that.</div>') : '<div class="empty">No one is signed in right now.<br>People sign in by scanning the gate QR code.</div>'));
   // attendance history
   const all = vs.slice().sort((a, b) => b.inAt.localeCompare(a.inAt));
   const q = rf.q.trim().toLowerCase();
@@ -1726,21 +1830,20 @@ function renderRegister() {
       <td class="num dsk">${spent(v) ? dur(spent(v)) : '–'}</td><td class="dsk">${v.car ? 'Yes' : 'No'}</td><td class="dsk">${v.briefing ? 'Yes' : '<span class="tag a">No</span>'}</td>
       <td class="mob">${esc(fmt(dayOf(v.inAt)))} · ${esc(v.company)} · ${esc(v.trade)}<br>${hm(v.inAt)} – ${v.outAt ? hm(v.outAt) : isOpen(v) ? (dayOf(v.inAt) === TODAY ? 'on site' : 'not signed out') : esc(v.outBy)}${spent(v) ? ' · ' + dur(spent(v)) : ''}${v.car ? ' · Car' : ''}${v.briefing ? '' : ' · <b style="color:var(--amber)">No briefing</b>'}</td></tr>`;
   const totalMs = list.reduce((t, v) => t + spent(v), 0), nPeople = new Set(list.map(v => norm(fullName(v)))).size;
+  const nowSec = `<section class="col ok" id="reg-now"><div class="col-h"><h2>On site now</h2><span class="count">${N(onsite.length)}</span><button class="btn add" data-act="regin">+ Sign someone in</button></div>
+        ${onsite.length + old.length > 8 ? `<div class="rn-find"><input id="rn-q" type="search" value="${esc(rnq)}" placeholder="Find someone – name, company or trade" aria-label="Find someone on site" autocomplete="off"></div>` : ''}
+        ${nowList}
+        <div class="dfoot"><span>${REGD.at ? `Updated ${hm(REGD.at)} · refreshes every 30 seconds` : ''}</span><span><button class="link" data-act="regload">Refresh</button>${REGD.sheet ? ` · <a class="link" href="${esc(REGD.sheet)}" target="_blank" rel="noopener">Open Google Sheet</a>` : ''}</span></div></section>`;
+  const qrSec = `<section class="dcard"><div class="col-h"><h2>Gate QR code</h2></div><div class="dbody">${qrBox()}
+        <p class="qrtext">Scan to sign in and out. The first visit asks for name, company, trade, car and safety briefing – after that the phone remembers them.</p>
+        <div class="qrbtns"><button class="btn red" data-act="poster">Print poster</button><a class="btn" href="${esc(CHECKIN_URL)}" target="_blank" rel="noopener">Open check-in page</a><button class="btn" data-act="copyci">Copy link</button></div></div></section>`;
   el.innerHTML = `<div class="dstats">
-      ${tile('ok', N(onsite.length), 'On site now', ready ? `${plural(groups.length, 'company', 'companies')} · ${onsite.filter(v => v.car).length} by car${old.length ? ` · ${old.length} not signed out` : ''}` : 'Loading…', 'On site now ↓', 'data-go="reg-now"')}
+      ${tile('ok', N(onsite.length), 'On site now', ready ? `${plural(groups.length, 'company', 'companies')} · ${onsite.filter(v => v.car).length} by car${old.length ? ` · ${old.length} not signed out` : ''}` : 'Loading…', 'See who ↓', 'data-wtab="overview"')}
       ${tile('ink', N(new Set(today.map(v => norm(fullName(v)))).size), 'Signed in today', ready ? plural(today.length, 'visit') : '', 'Attendance ↓', 'data-wtab="attendance"')}
       ${tile(nob ? 'amb' : 'ok', N(nob), 'No safety briefing', `Of those on site now${ready && wfp.length ? ` · ${Math.round(wfp.filter(p => p.inducted).length / wfp.length * 100)}% inducted` : ''}`, 'Inductions ↓', 'data-wtab="inductions"')}
       ${tile(alerts ? 'bad' : 'ok', alerts, 'Competency alerts', 'Expired or expiring in 30 days', 'Competency ↓', 'data-wtab="competency"')}
     </div>
-    ${regBanner()}${simNote()}
-    <div class="rcols">
-      <section class="col ok" id="reg-now"><div class="col-h"><h2>On site now</h2><span class="count">${N(onsite.length)}</span><button class="btn add" data-act="regin">+ Sign someone in</button></div>
-        ${nowList}
-        <div class="dfoot"><span>${REGD.at ? `Updated ${hm(REGD.at)} · refreshes every 30 seconds` : ''}</span><span><button class="link" data-act="regload">Refresh</button>${REGD.sheet ? ` · <a class="link" href="${esc(REGD.sheet)}" target="_blank" rel="noopener">Open Google Sheet</a>` : ''}</span></div></section>
-      <section class="dcard"><div class="col-h"><h2>Gate QR code</h2></div><div class="dbody">${qrBox()}
-        <p class="qrtext">Scan to sign in and out. The first visit asks for name, company, trade, car and safety briefing – after that the phone remembers them.</p>
-        <div class="qrbtns"><button class="btn red" data-act="poster">Print poster</button><a class="btn" href="${esc(CHECKIN_URL)}" target="_blank" rel="noopener">Open check-in page</a><button class="btn" data-act="copyci">Copy link</button></div></div></section>
-    </div>
+    ${regBanner()}
     ${workforceHtml(`<section class="hcard" id="reg-hist"><div class="col-h"><h2>Attendance records</h2><button class="btn add" data-act="regcsv">Download CSV</button></div>
       <div class="hfilt rfilt${rfOpen ? ' open' : ''}">
         <label class="hf q"><span>Search</span><input id="rf-q" type="search" data-rf="q" value="${esc(rf.q)}" placeholder="Name, company or trade" autocomplete="off"></label>
@@ -1758,7 +1861,7 @@ function renderRegister() {
       ${list.length ? `<tfoot><tr><td colspan="9">${plural(list.length, 'visit')} · ${plural(nPeople, 'person', 'people')} · ${dur(totalMs)} on site in total</td></tr></tfoot>` : ''}</table>
       ${list.length > rfShow ? `<button class="amore" data-act="rfshow">Show all ${list.length} visits</button>` : ''}
       <div class="rhint">${rf.from && rf.from < addDays(TODAY, -90) ? '' : 'Covers the last 90 days – set “From” to look further back. '}Visits are kept in a Google Sheet in the site owner’s Drive.</div>
-    </section>`)}`;
+    </section>`, nowSec, qrSec)}`;
   REG_LIST = list;
   const nav = el.querySelector('.wtabs'), on = nav && nav.querySelector('.on');
   if (on && on.offsetLeft + on.offsetWidth > nav.clientWidth) nav.scrollLeft = on.offsetLeft - 16;
@@ -1849,7 +1952,7 @@ const WF_KEY = KEY + '-workforce';
 let WF = lsGet(WF_KEY) || {};
 WF.comp = WF.comp || {}; WF.parking = WF.parking || 40; WF.roll = WF.roll || null;
 const wfSave = () => lsSet(WF_KEY, WF);
-const WTABS = { overview: 'Overview', roll: 'Fire roll call', attendance: 'Attendance', directory: 'Directory', inductions: 'Inductions', competency: 'Competency', forecast: 'Forecast', analytics: 'Analytics' };
+const WTABS = { overview: 'On site now', roll: 'Fire roll call', attendance: 'Attendance', directory: 'Directory', inductions: 'Inductions', competency: 'Competency', forecast: 'Forecast', analytics: 'Analytics' };
 let wtab = WTABS[lsGet(KEY + '-wtab')] ? lsGet(KEY + '-wtab') : 'overview';
 let wdf = { q: '', co: '', st: '' }, aper = 'daily';
 const QUALS = ['CSCS card', 'IPAF (MEWP)', 'PASMA (towers)', 'SMSTS', 'SSSTS', 'First aid at work', 'Asbestos awareness', 'Working at height', 'Manual handling', 'Fire marshal'];
@@ -1887,15 +1990,15 @@ function bars(pts, unit) {
 const hbars = (list, fmtV) => { const max = Math.max(1, ...list.map(x => x[1])); return list.map(([l, n]) => `<div class="cobar"><div class="top"><span>${esc(l)}</span><b>${fmtV ? fmtV(n) : n}</b></div><div class="bar"><i style="width:${Math.round(n / max * 100)}%"></i></div></div>`).join(''); };
 const countBy = (list, k) => { const o = {}; list.forEach(v => { o[v[k]] = (o[v[k]] || 0) + 1; }); return Object.entries(o).sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])); };
 
-function workforceHtml(attendance) {
+function workforceHtml(attendance, nowSec, qrSec) {
   const { onsite, old } = siteNow(), ready = !!REGD.visits, ps = people(), ind = ps.filter(p => p.inducted).length;
   const head = `<nav class="wtabs" id="wf-nav" aria-label="Workforce sections">${Object.entries(WTABS).map(([k, l]) => `<button class="${wtab === k ? 'on' : ''}" data-wtab="${k}"${wtab === k ? ' aria-current="true"' : ''}>${l}</button>`).join('')}</nav>`;
   let body = '';
   if (wtab === 'attendance') body = attendance;
-  else if (!ready) body = `<div class="hcard"><div class="empty">${REGD.err ? esc(REGD.err) : 'Loading the site register…'}</div></div>`;
+  else if (!ready && wtab !== 'overview') body = `<div class="hcard"><div class="empty">${REGD.err ? esc(REGD.err) : 'Loading the site register…'}</div></div>`;
   else if (wtab === 'overview') {
     const cars = onsite.filter(v => v.car).length, cap = WF.parking, pct = Math.min(100, Math.round(cars / cap * 100));
-    body = `<div class="dgrid">
+    body = `<div class="rcols">${nowSec}<div class="rside">${ready ? `
       <section class="dcard g"><div class="col-h"><h2>Company breakdown</h2><span class="count">${onsite.length}</span></div><div class="dbody">${onsite.length ? hbars(countBy(onsite, 'company')) : '<div class="empty">No one on site right now.</div>'}</div></section>
       <section class="dcard"><div class="col-h"><h2>Trade breakdown</h2><span class="count">${onsite.length}</span></div><div class="dbody">${onsite.length ? hbars(countBy(onsite, 'trade')) : '<div class="empty">No one on site right now.</div>'}</div></section>
       <section class="dcard ${cars > cap ? 'r' : ''}"><div class="col-h"><h2>Parking monitor</h2></div><div class="dbody">
@@ -1903,8 +2006,8 @@ function workforceHtml(attendance) {
         <div class="pbar${cars > cap ? ' over' : ''}"><i style="width:${pct}%"></i></div>
         ${cars > cap ? '<p class="reg-note warn" style="margin:12px 0 0">More cars than spaces – check the car park.</p>' : ''}
         <label class="f">Car park spaces<input type="number" min="1" max="999" data-wf="parking" value="${cap}" style="max-width:120px"></label>
-        <p class="hc-s" style="margin:8px 0 0">From people on site who answered “arrived by car” at check-in.</p></div></section>
-    </div>`;
+        <p class="hc-s" style="margin:8px 0 0">From people on site who answered “arrived by car” at check-in.</p></div></section>` : ''}
+      ${qrSec}</div></div>`;
   } else if (wtab === 'roll') {
     const list = [...old, ...onsite], r = WF.roll && dayOf(WF.roll.at) === TODAY ? WF.roll : null, marks = r ? r.marks : {};
     const done = list.filter(v => marks[v.id]).length;
@@ -1961,7 +2064,7 @@ function workforceHtml(attendance) {
       <section class="hcard"><div class="col-h"><h2>Labour forecast – expected vs actual</h2></div><div class="dbody">
         <div class="legend"><span><i class="lg-e"></i>Booked (expected)</span><span><i class="lg-v"></i>Signed in (actual)</span></div>${bars(pts, 'People')}
         ${ctab(['Day', 'Booked', 'Signed in'], days.map(d => [esc(fmt(d)), booked(d), d > TODAY ? '–' : actual(d)]))}
-        <p class="hc-s" style="margin:10px 0 0">Expected comes from personnel bookings on the Bookings page; actual from the QR register.</p></div></section>
+        <p class="hc-s" style="margin:10px 0 0">Expected comes from personnel bookings on the Deliveries &amp; access page; actual from the QR register.</p></div></section>
       <section class="hcard"><div class="col-h"><h2>Today by company</h2></div><table class="atable plain"><thead><tr><th>Company</th><th class="num">Expected</th><th class="num">Signed in</th></tr></thead><tbody>
         ${Object.entries(byCo).sort((a, b) => a[0].localeCompare(b[0])).map(([c, [e, a]]) => `<tr><td>${esc(c)}</td><td class="num">${e}</td><td class="num">${a}${a < e ? ' <span class="tag a">' + (a - e) + '</span>' : ''}</td></tr>`).join('') || '<tr><td colspan="3" class="empty">No one booked or signed in today.</td></tr>'}</tbody></table></section>`;
   } else {
@@ -1985,7 +2088,7 @@ function workforceHtml(attendance) {
         ${ctab([unit[0].toUpperCase() + unit.slice(1), 'People', 'Visits', 'Hours'], B.map(b => [esc(b.name), b.people, b.visits, hrs(b.ms)]))}</div></section>
       <section class="hcard"><div class="col-h"><h2>Labour hours by company</h2></div><div class="dbody">${Object.keys(coHrs).length ? hbars(Object.entries(coHrs).sort((a, b) => b[1] - a[1]), hrs) : '<div class="empty">No visits in this period.</div>'}</div></section>`;
   }
-  return head + body;
+  return head + simNote() + body;
 }
 function wfPerson(key) {
   const p = people().find(x => x.key === key); if (!p) return;
@@ -2013,7 +2116,7 @@ function printHtml(html) {
 }
 document.addEventListener('click', e => {
   const wt = e.target.closest('[data-wtab]');
-  if (wt) { wtab = wt.dataset.wtab; lsSet(KEY + '-wtab', wtab); renderSite(); const n = document.getElementById('wf-nav'); if (n && !wt.closest('#wf-nav')) document.getElementById('wf-nav').scrollIntoView({ behavior: 'smooth', block: 'start' }); return; }
+  if (wt) { wtab = wt.dataset.wtab; lsSet(KEY + '-wtab', wtab); renderSite(); const n = document.getElementById('wf-nav'); if (n && !wt.closest('#wf-nav')) document.getElementById('wf-nav').scrollIntoView({ behavior: SMOOTH, block: 'start' }); return; }
   const ap = e.target.closest('[data-aper]');
   if (ap) { aper = ap.dataset.aper; return renderSite(); }
   const pr = e.target.closest('[data-wfp]');
@@ -2552,6 +2655,7 @@ function auApprove(id, edited) {
   return msg;
 }
 const auNewFromDup = q => { const x = find(q.itemIds[0]); return { kind: x.kind, people: x.kind === 'person' ? [x.name] : [], trades: [x.detail], what: x.name, vehicle: x.detail, date: q.date || x.date, time: q.time || x.time, booked: false }; };
+const AU_SENDS = ['chase', 'order', 'details']; // these send an email when approved, so they can’t be undone
 function auDismiss(id) {
   const q = auGet(id); if (!q) return;
   if (q.type === 'chase') { S.auto.snooze[q.co] = TODAY; auLog('auto', `Chase skipped: ${co(q.co).name}`, `Won’t be suggested again for ${S.auto.cfg.rechase} days`, { by: REDS10_STAFF }); return; }
@@ -2616,7 +2720,7 @@ function auLogHtml() {
     const d = dayOf(l.at), n = diff(d, TODAY), lab = n === 0 ? 'Today' : n === 1 ? 'Yesterday' : fmt(d);
     if (lab !== last) { rows += `<div class="grp">${lab}</div>`; last = lab; }
     const view = l.mail || l.mid ? `<button class="btn" data-act="aulogview" data-id="${esc(l.id)}">View</button>` : '';
-    rows += `<div class="drow lrow"><span class="t">${hm(l.at)}</span><span class="lk k-${l.k}" title="${K[l.k]}">${svg(ICON[l.k])}</span><div class="m"><b>${esc(l.t)}</b><span>${esc(l.s)}${l.by && l.by !== 'Site Ops' ? ` · ${esc(l.by)}` : ''}</span></div>${view}</div>`;
+    rows += `<div class="drow lrow${l.undone ? ' und' : ''}"><span class="t">${hm(l.at)}</span><span class="lk k-${l.k}" title="${K[l.k]}">${svg(ICON[l.k])}</span><div class="m"><b>${esc(l.t)}</b><span>${esc(l.s)}${l.by && l.by !== 'Site Ops' ? ` · ${esc(l.by)}` : ''}${l.undone ? ' · undone' : ''}</span></div>${view}</div>`;
   });
   return `<section class="dcard" id="au-log"><div class="col-h"><h2>Activity log</h2><span class="count">${all.length}</span></div>
     <div class="alf">${Object.entries(K).map(([k, l]) => `<button class="${alf === k ? 'on' : ''}" data-alf="${k}">${l}${k !== 'all' ? ` <b>${all.filter(x => x.k === k).length}</b>` : ''}</button>`).join('')}</div>
@@ -2657,7 +2761,7 @@ function auSettingsHtml() {
 function renderAuto() {
   const el = document.getElementById('v-auto'), A = S.auto, P = auPending(), bulk = auBulkList();
   const read24 = A.mail.filter(m => m.at && Date.now() - new Date(m.at) < 864e5), logi = read24.filter(m => auType(m) !== 'other').length;
-  const done = A.log.filter(l => dayOf(l.at) === TODAY && l.by !== 'Site Ops' && (l.k === 'book' || l.k === 'send')).length;
+  const done = A.log.filter(l => dayOf(l.at) === TODAY && l.by !== 'Site Ops' && !l.undone && (l.k === 'book' || l.k === 'send')).length;
   const autoN = A.log.filter(l => Date.now() - new Date(l.at) < 864e5 && l.k === 'auto' && l.by === 'Site Ops').length;
   const head = `<div class="dstats">
       ${tile(P.length ? 'bad' : 'ok', P.length, 'Awaiting approval', P.length ? `${P.filter(q => q.conf === 'high').length} high confidence · ${P.filter(q => q.conf !== 'high').length} to check` : 'All clear', 'Review queue ↓', 'data-atab="queue"')}
@@ -2717,22 +2821,22 @@ function auPasteModal() {
 }
 document.addEventListener('click', e => {
   const at = e.target.closest('[data-atab]');
-  if (at) { atab = at.dataset.atab; lsSet(KEY + '-atab', atab); renderAuto(); if (!at.closest('#au-nav')) { const n = document.getElementById('au-nav'); if (n) n.scrollIntoView({ behavior: 'smooth', block: 'start' }); } return; }
+  if (at) { atab = at.dataset.atab; lsSet(KEY + '-atab', atab); renderAuto(); if (!at.closest('#au-nav')) { const n = document.getElementById('au-nav'); if (n) n.scrollIntoView({ behavior: SMOOTH, block: 'start' }); } return; }
   const lf = e.target.closest('[data-alf]');
   if (lf) { alf = lf.dataset.alf; renderAuto(); return; }
   const el = e.target.closest('[data-act]'); if (!el || !S.auto) return;
   const a = el.dataset.act, id = el.dataset.id;
   if (a === 'aumail') { const m = auMail(id); if (m) auMailModal(m); return; }
   if (a === 'aulogview') { const l = S.auto.log.find(x => x.id === id); if (!l) return; if (l.mail) return auMailModal({ subject: l.mail.subject, from: l.mail.from, to: l.mail.to, cc: l.mail.cc, body: l.mail.body, at: l.at }, `Sent ${esc(auWhen(l.at))} · simulated – not actually sent`); const m = auMail(l.mid); if (m) auMailModal(m); return; }
-  if (a === 'auok') { const msg = auApprove(id); save(); close(); render(); if (msg) toast(msg); return; }
-  if (a === 'auno') { auDismiss(id); save(); render(); toast('Removed from the Review queue'); return; }
+  if (a === 'auok') { const q = auGet(id), u = undoable(), msg = auApprove(id); save(); close(); render(); if (msg) toast(msg, q && AU_SENDS.includes(q.type) ? null : u); return; }
+  if (a === 'auno') { const u = undoable(); auDismiss(id); save(); render(); toast('Removed from the Review queue', u); return; }
   if (a === 'auedit') return auEditModal(id);
   if (a === 'auadd') {
     const q = auGet(id), x = (q.itemIds || []).map(find).filter(Boolean)[0], nx = q.type === 'dup' && x ? auNewFromDup(q) : q;
     return addForm({ kind: nx.kind === 'routine' ? 'routine' : nx.kind === 'person' ? 'person' : 'delivery', co: q.co || COMPANIES[0].id, date: nx.date || addDays(TODAY, 1), time: nx.time, name: nx.kind === 'person' ? (nx.people || [])[0] || '' : nx.what, detail: nx.kind === 'person' ? (nx.trades || [])[0] || '' : nx.vehicle || '', q: id });
   }
   if (a === 'aubulk') return auBulkModal();
-  if (a === 'aubulkgo') { const L = auBulkList(); L.forEach(q => auApprove(q.id)); save(); close(); render(); toast(`${L.length} items approved`); return; }
+  if (a === 'aubulkgo') { const L = auBulkList(), u = undoable(), sends = L.some(q => AU_SENDS.includes(q.type)); L.forEach(q => auApprove(q.id)); save(); close(); render(); toast(`${L.length} items approved`, sends ? null : u); return; }
   if (a === 'aucheck') { S.auto.checked = new Date().toISOString(); auLog('auto', 'Checked the mailbox', 'No new emails', { by: REDS10_STAFF }); save(); render(); toast('Mailbox checked – no new emails'); return; }
   if (a === 'ausim') { const m = S.auto.mail.find(x => x.pool && !x.done); if (!m) return; S.auto.checked = new Date().toISOString(); auIngest({ ...m, at: new Date().toISOString() }); save(); render(); return; }
   if (a === 'aupaste') return auPasteModal();
@@ -2779,6 +2883,7 @@ if (SESSION && SESSION.token && location.hash !== '#checkin') api({ action: 'me'
   else if (res.error === 'session') { SESSION = null; lsSet(SESSION_KEY, null); applyUser(); openAuth('signin', { note: AUTH_ERR.session }); }
 });
 render();
+try { history.replaceState({ v: view }, ''); } catch (e) { /* ignore */ }
 </script>
 </body>
 </html>
