@@ -1417,7 +1417,7 @@ function renderDash() {
     : `<div class="dbody"><div class="dbig"><b>${onsite.length}</b><span>${onsite.length === 1 ? 'person' : 'people'} · ${plural(coList.length, 'company', 'companies')} · ${onsite.filter(v => v.car).length} by car</span></div>
       ${coList.slice(0, 6).map(([c, n]) => `<div class="cobar"><div class="top"><span>${esc(c)}</span><b>${n}</b></div><div class="bar"><i style="width:${Math.round(n / max * 100)}%"></i></div></div>`).join('')}
       ${coList.length > 6 ? `<div class="hc-s" style="margin-top:8px">+ ${plural(coList.length - 6, 'more company', 'more companies')}</div>` : ''}
-      <div class="dsub">Latest arrivals</div>${onsite.slice().sort((a, b) => b.inAt.localeCompare(a.inAt)).slice(0, 4).map(v => `<div class="arr"><b>${hm(v.inAt)}</b><span>${esc(fullName(v))} · ${esc(v.trade)}</span></div>`).join('')}</div>`;
+      <div class="dsub">Latest arrivals</div>${onsite.slice().sort((a, b) => b.inAt.localeCompare(a.inAt)).slice(0, 4).map(v => `<div class="arr"><b>${hm(v.inAt)}</b><span>${esc(fullName(v))} · ${esc(v.company)}</span></div>`).join('')}</div>`;
   const status = x => {
     if (x.kind === 'person') { const v = inToday(x); if (v) return `<span class="tag g">On site ${hm(v.inAt)}</span>`; }
     return x.booked ? '<span class="tag">Booked</span>' : '<span class="tag r">Not booked</span>';
@@ -1460,7 +1460,7 @@ function renderRegister() {
   const { vs, onsite, old, today } = siteNow(), ready = !!REGD.visits, N = n => ready ? n : '–';
   const nob = onsite.filter(v => !v.briefing).length, cars = onsite.filter(v => v.car).length;
   const pRow = v => `<div class="item"><span class="pav" aria-hidden="true">${esc(initials(v))}</span><div class="main"><div class="nm">${esc(fullName(v))}</div>
-      <div class="dt">${esc(v.trade)} · in ${hm(v.inAt)}${dayOf(v.inAt) < TODAY ? ' on ' + esc(fmt(dayOf(v.inAt))) : ` · ${dur(Date.now() - new Date(v.inAt))}`}</div>
+      <div class="dt"><span class="who">${esc(v.company)}</span> · ${esc(v.trade)} · in ${hm(v.inAt)}${dayOf(v.inAt) < TODAY ? ' on ' + esc(fmt(dayOf(v.inAt))) : ` · ${dur(Date.now() - new Date(v.inAt))}`}</div>
       <div>${v.car ? '<span class="tag b">Car</span>' : ''}${v.briefing ? '<span class="tag g">Briefed</span>' : '<span class="tag a">No safety briefing</span>'}${v.staff ? '<span class="tag">Signed in by site team</span>' : ''}</div></div>
       <div class="acts"><button class="btn" data-act="regout" data-id="${esc(v.id)}">Sign out</button></div></div>`;
   const groups = []; onsite.forEach(v => { const g = groups.find(x => x[0] === v.company); if (g) g[1].push(v); else groups.push([v.company, [v]]); });
