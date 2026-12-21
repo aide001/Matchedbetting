@@ -59,7 +59,6 @@ label.f .pw-wrap input { margin-top: 0; padding-right: 64px; }
 .pw-eye:hover { color: var(--ink); }
 .auth-alt { margin-top: 14px; text-align: center; font-size: 14px; color: var(--muted); }
 .auth-alt .link { font-size: 14px; color: var(--ink); font-weight: 700; cursor: pointer; }
-.auth-alt .link.quiet { font-weight: 600; color: var(--muted); }
 .reg-note { background: var(--bg); border-left: 4px solid var(--ink); border-radius: 6px; padding: 8px 12px; font-size: 14px; margin: 0 0 12px; }
 .reg-foot { text-align: center; font-size: 12.5px; color: var(--muted); margin: 14px 0 0; }
 .reg-hint { font-size: 12.5px; color: var(--muted); margin-top: 5px; }
@@ -988,8 +987,7 @@ function renderAuth() {
       ${pw('password', 'Password', 'new-password')}${r.err.password ? '' : '<div class="reg-hint">At least 8 characters. A short phrase is easiest to remember.</div>'}
       ${pw('confirm', 'Confirm password', 'new-password')}${btn('Save password', 'Saving…')}</form>
     <div class="reg-links"><button class="link" data-auth="skippw">${skip}</button></div>`;
-  const signinFoot = `<div class="auth-alt">New here? <button class="link" data-auth="goregister">Create an account</button></div>
-    <div class="auth-alt"><button class="link quiet" data-auth="guest">Look around as a guest</button></div>`;
+  const signinFoot = `<div class="auth-alt">New here? <button class="link" data-auth="goregister">Create an account</button></div>`;
   const u = SESSION && SESSION.user;
   let body;
   if (reg && r.step === 1) body = `<h1>Create your account</h1><p class="lead">Register to use Guardroom Bookings. We’ll email you a code to confirm your email address.</p>
@@ -1074,7 +1072,6 @@ document.addEventListener('click', e => {
     SESSION = null; lsSet(SESSION_KEY, null); applyUser(); close();
     return openAuth('signin', { note: 'You’ve signed out.' });
   }
-  if (a === 'guest') { SESSION = { guest: true }; lsSet(SESSION_KEY, SESSION); applyUser(); closeAuth(); return toast('Browsing as a guest – sign in to use your own account'); }
   if (!r) return;
   if (a === 'pweye') { const i = el.previousElementSibling, show = i.type === 'password'; i.type = show ? 'text' : 'password'; el.textContent = show ? 'Hide' : 'Show'; el.setAttribute('aria-label', show ? 'Hide password' : 'Show password'); return; }
   if (a === 'usecode' || a === 'forgot') { const f = document.querySelector('#authLogin [name=email]'); if (f) r.email = f.value.trim().toLowerCase(); r.forgot = a === 'forgot'; r.step = 'code1'; r.err = {}; r.note = ''; return renderAuth(); }
@@ -1122,6 +1119,7 @@ window.addEventListener('hashchange', () => {
   if (location.hash === '#register' && !(auth && auth.mode === 'register')) openAuth('register');
   if (location.hash === '#signin' && !(auth && auth.mode === 'signin')) openAuth('signin');
 });
+if (SESSION && !SESSION.token) { SESSION = null; lsSet(SESSION_KEY, null); } // old guest sessions: an account is now required
 applyUser();
 if (location.hash === '#register') openAuth('register');
 else if (!SESSION || location.hash === '#signin') openAuth('signin');
