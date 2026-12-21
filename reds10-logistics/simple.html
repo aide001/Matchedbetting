@@ -480,6 +480,9 @@ body.gated > *:not(.reg-wrap):not(.toast):not(script) { display: none !important
 :root { --c1: #2F4B6E; --c2: #D6E0EB; }
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --c1: #8FB4F5; --c2: #243247; } }
 :root[data-theme="dark"] { --c1: #8FB4F5; --c2: #243247; }
+.wf-h { display: flex; align-items: baseline; gap: 6px 12px; flex-wrap: wrap; margin: 26px 0 10px; scroll-margin-top: 12px; }
+.wf-h h2 { font: 800 28px/1.1 "Barlow Condensed", Barlow, sans-serif; margin: 0; }
+.wf-h span { color: var(--muted); font-size: 14px; }
 .wtabs { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; margin: 0 0 14px; padding: 2px 0; scroll-margin-top: 12px; }
 .wtabs::-webkit-scrollbar { display: none; }
 .wtabs button { flex: none; border: 1px solid var(--line); background: var(--card); color: var(--ink); border-radius: 99px; padding: 7px 14px; font-weight: 700; font-size: 14px; white-space: nowrap; }
@@ -543,7 +546,6 @@ body.gated > *:not(.reg-wrap):not(.toast):not(script) { display: none !important
 <section class="hero"><div class="hero-in">
   <div><div class="eyebrow">Harbour Point accommodation (fictional) · <span id="today"></span></div><h1 id="h-title">Today on site</h1><p id="h-sub"></p></div>
   <div class="seg" id="seg-range" role="tablist"><button data-range="7">Next 7 days</button><button data-range="28">Next 4 weeks</button></div>
-  <div class="seg" id="seg-reg" role="tablist" aria-label="Site register sections" hidden><button data-regsub="register">Register</button><button data-regsub="workforce">Workforce</button></div>
 </div></section>
 <div class="wrap">
   <div id="v-dash" hidden></div>
@@ -845,7 +847,7 @@ function render() {
   const HERO = {
     dashboard: [`Today on site – ${parse(TODAY).getDate()}\u00a0${['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'][parse(TODAY).getMonth()]}\u00a0${parse(TODAY).getFullYear()}`, 'Live highlights for today – who’s on site, what’s due at the gate and anything that needs attention.'],
     bookings: ['Guardroom Bookings', 'All personnel and deliveries must be arranged with the guardroom at least 24 hours prior to arrival.'],
-    register: regSub === 'workforce' ? ['Workforce', 'Headcount, inductions, competency, fire roll call, forecasting and trends – built on the QR site register.'] : ['Site register', 'Everyone signs in and out with the gate QR code – a live list for the fire roll call, plus attendance history.'],
+    register: ['Site register', 'Everyone signs in and out with the gate QR code – live headcount, fire roll call, attendance and workforce records in one place.'],
     history: ['Delivery history', 'Record of all deliveries since the project commenced on 3 November 2026.']
   };
   document.querySelectorAll('.tab[data-view]').forEach(b => { b.classList.toggle('on', b.dataset.view === view); if (b.dataset.view === view) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); });
@@ -854,8 +856,6 @@ function render() {
   document.getElementById('v-register').hidden = view !== 'register';
   document.getElementById('v-history').hidden = view !== 'history';
   document.getElementById('seg-range').hidden = view !== 'bookings';
-  document.getElementById('seg-reg').hidden = view !== 'register';
-  document.querySelectorAll('[data-regsub]').forEach(b => b.classList.toggle('on', b.dataset.regsub === regSub));
   document.getElementById('h-title').textContent = HERO[view][0];
   document.getElementById('h-sub').textContent = HERO[view][1];
   document.title = view === 'dashboard' ? 'Site Ops' : `${HERO[view][0]} · Site Ops`;
@@ -1519,9 +1519,8 @@ function renderDash() {
 /* ---- site register (staff) ---- */
 function renderRegister() {
   const el = document.getElementById('v-register');
-  if (regSub === 'workforce') return renderWorkforce(el);
   const { vs, onsite, old, today } = siteNow(), ready = !!REGD.visits, N = n => ready ? n : '–';
-  const nob = onsite.filter(v => !v.briefing).length, cars = onsite.filter(v => v.car).length;
+  const nob = onsite.filter(v => !v.briefing).length, wfp = people(), alerts = Object.values(WF.comp).flat().filter(r => compStatus(r) !== 'ok').length;
   const pRow = v => `<div class="item"><span class="pav" aria-hidden="true">${esc(initials(v))}</span><div class="main"><div class="nm">${esc(fullName(v))}</div>
       <div class="dt"><span class="who">${esc(v.company)}</span> · ${esc(v.trade)} · in ${hm(v.inAt)}${dayOf(v.inAt) < TODAY ? ' on ' + esc(fmt(dayOf(v.inAt))) : ` · ${dur(Date.now() - new Date(v.inAt))}`}</div>
       <div>${v.car ? '<span class="tag b">Car</span>' : ''}${v.briefing ? '<span class="tag g">Briefed</span>' : '<span class="tag a">No safety briefing</span>'}${v.staff ? '<span class="tag">Signed in by site team</span>' : ''}</div></div>
@@ -1547,12 +1546,12 @@ function renderRegister() {
       <td class="dsk">${esc(v.company)}<div class="sm">${esc(v.trade)}</div></td><td class="dsk nw">${hm(v.inAt)}</td><td class="dsk nw">${outCell(v)}</td>
       <td class="num dsk">${spent(v) ? dur(spent(v)) : '–'}</td><td class="dsk">${v.car ? 'Yes' : 'No'}</td><td class="dsk">${v.briefing ? 'Yes' : '<span class="tag a">No</span>'}</td>
       <td class="mob">${esc(fmt(dayOf(v.inAt)))} · ${esc(v.company)} · ${esc(v.trade)}<br>${hm(v.inAt)} – ${v.outAt ? hm(v.outAt) : isOpen(v) ? (dayOf(v.inAt) === TODAY ? 'on site' : 'not signed out') : esc(v.outBy)}${spent(v) ? ' · ' + dur(spent(v)) : ''}${v.car ? ' · Car' : ''}${v.briefing ? '' : ' · <b style="color:var(--amber)">No briefing</b>'}</td></tr>`;
-  const totalMs = list.reduce((t, v) => t + spent(v), 0), people = new Set(list.map(v => norm(fullName(v)))).size;
+  const totalMs = list.reduce((t, v) => t + spent(v), 0), nPeople = new Set(list.map(v => norm(fullName(v)))).size;
   el.innerHTML = `<div class="dstats">
-      ${tile('ok', N(onsite.length), 'On site now', ready ? `${plural(groups.length, 'company', 'companies')}${old.length ? ` · ${old.length} not signed out` : ''}` : 'Loading…', 'Fire roll call ↓', 'data-go="reg-now"')}
-      ${tile('ink', N(new Set(today.map(v => norm(fullName(v)))).size), 'Signed in today', ready ? plural(today.length, 'visit') : '', 'History ↓', 'data-go="reg-hist"')}
-      ${tile(nob ? 'amb' : 'ok', N(nob), 'No safety briefing', 'Of those on site now', 'Fire roll call ↓', 'data-go="reg-now"')}
-      ${tile('ink', N(cars), 'Arrived by car', 'Of those on site now', 'Fire roll call ↓', 'data-go="reg-now"')}
+      ${tile('ok', N(onsite.length), 'On site now', ready ? `${plural(groups.length, 'company', 'companies')} · ${onsite.filter(v => v.car).length} by car${old.length ? ` · ${old.length} not signed out` : ''}` : 'Loading…', 'On site now ↓', 'data-go="reg-now"')}
+      ${tile('ink', N(new Set(today.map(v => norm(fullName(v)))).size), 'Signed in today', ready ? plural(today.length, 'visit') : '', 'Attendance ↓', 'data-wtab="attendance"')}
+      ${tile(nob ? 'amb' : 'ok', N(nob), 'No safety briefing', `Of those on site now${ready && wfp.length ? ` · ${Math.round(wfp.filter(p => p.inducted).length / wfp.length * 100)}% inducted` : ''}`, 'Inductions ↓', 'data-wtab="inductions"')}
+      ${tile(alerts ? 'bad' : 'ok', alerts, 'Competency alerts', 'Expired or expiring in 30 days', 'Competency ↓', 'data-wtab="competency"')}
     </div>
     ${regBanner()}
     <div class="rcols">
@@ -1563,7 +1562,7 @@ function renderRegister() {
         <p class="qrtext">Scan to sign in and out. The first visit asks for name, company, trade, car and safety briefing – after that the phone remembers them.</p>
         <div class="qrbtns"><button class="btn red" data-act="poster">Print poster</button><a class="btn" href="${esc(CHECKIN_URL)}" target="_blank" rel="noopener">Open check-in page</a><button class="btn" data-act="copyci">Copy link</button></div></div></section>
     </div>
-    <section class="hcard" id="reg-hist"><div class="col-h"><h2>Attendance history</h2><button class="btn add" data-act="regcsv">Download CSV</button></div>
+    ${workforceHtml(`<section class="hcard" id="reg-hist"><div class="col-h"><h2>Attendance records</h2><button class="btn add" data-act="regcsv">Download CSV</button></div>
       <div class="hfilt rfilt${rfOpen ? ' open' : ''}">
         <label class="hf q"><span>Search</span><input id="rf-q" type="search" data-rf="q" value="${esc(rf.q)}" placeholder="Name, company or trade" autocomplete="off"></label>
         <button class="hf-more" data-act="rfmore" aria-expanded="${rfOpen}"><span>Filters${nf ? ` <i>${nf}</i>` : ''}</span><span aria-hidden="true">${rfOpen ? '▴' : '▾'}</span></button>
@@ -1577,11 +1576,13 @@ function renderRegister() {
       </div>
       <table class="atable"><thead><tr><th>Date</th><th>Name</th><th>Company / trade</th><th>In</th><th>Out</th><th class="num">On site</th><th>Car</th><th>Briefing</th></tr></thead>
       <tbody>${list.slice(0, rfShow).map(aRow).join('') || `<tr><td colspan="9" class="empty">${ready ? (all.length ? 'No visits match these filters.' : 'No visits yet. They’ll appear here as people sign in with the QR code.') : 'Loading…'}</td></tr>`}</tbody>
-      ${list.length ? `<tfoot><tr><td colspan="9">${plural(list.length, 'visit')} · ${plural(people, 'person', 'people')} · ${dur(totalMs)} on site in total</td></tr></tfoot>` : ''}</table>
+      ${list.length ? `<tfoot><tr><td colspan="9">${plural(list.length, 'visit')} · ${plural(nPeople, 'person', 'people')} · ${dur(totalMs)} on site in total</td></tr></tfoot>` : ''}</table>
       ${list.length > rfShow ? `<button class="amore" data-act="rfshow">Show all ${list.length} visits</button>` : ''}
       <div class="rhint">${rf.from && rf.from < addDays(TODAY, -90) ? '' : 'Covers the last 90 days – set “From” to look further back. '}Visits are kept in a Google Sheet in the site owner’s Drive.</div>
-    </section>`;
+    </section>`)}`;
   REG_LIST = list;
+  const nav = el.querySelector('.wtabs'), on = nav && nav.querySelector('.on');
+  if (on && on.offsetLeft + on.offsetWidth > nav.clientWidth) nav.scrollLeft = on.offsetLeft - 16;
 }
 let REG_LIST = [];
 function regCsv() {
@@ -1667,8 +1668,7 @@ const WF_KEY = KEY + '-workforce';
 let WF = lsGet(WF_KEY) || {};
 WF.comp = WF.comp || {}; WF.parking = WF.parking || 40; WF.roll = WF.roll || null;
 const wfSave = () => lsSet(WF_KEY, WF);
-let regSub = lsGet(KEY + '-regsub') === 'workforce' ? 'workforce' : 'register';
-const WTABS = { overview: 'Overview', roll: 'Fire roll call', directory: 'Directory', inductions: 'Inductions', competency: 'Competency', forecast: 'Forecast', analytics: 'Analytics' };
+const WTABS = { overview: 'Overview', roll: 'Fire roll call', attendance: 'Attendance', directory: 'Directory', inductions: 'Inductions', competency: 'Competency', forecast: 'Forecast', analytics: 'Analytics' };
 let wtab = WTABS[lsGet(KEY + '-wtab')] ? lsGet(KEY + '-wtab') : 'overview';
 let wdf = { q: '', co: '', st: '' }, aper = 'daily';
 const QUALS = ['CSCS card', 'IPAF (MEWP)', 'PASMA (towers)', 'SMSTS', 'SSSTS', 'First aid at work', 'Asbestos awareness', 'Working at height', 'Manual handling', 'Fire marshal'];
@@ -1706,20 +1706,13 @@ function bars(pts, unit) {
 const hbars = (list, fmtV) => { const max = Math.max(1, ...list.map(x => x[1])); return list.map(([l, n]) => `<div class="cobar"><div class="top"><span>${esc(l)}</span><b>${fmtV ? fmtV(n) : n}</b></div><div class="bar"><i style="width:${Math.round(n / max * 100)}%"></i></div></div>`).join(''); };
 const countBy = (list, k) => { const o = {}; list.forEach(v => { o[v[k]] = (o[v[k]] || 0) + 1; }); return Object.entries(o).sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])); };
 
-function renderWorkforce(el) {
-  const { onsite, old } = siteNow(), ready = !!REGD.visits, N = n => ready ? n : '–', ps = people();
-  const ind = ps.filter(p => p.inducted).length;
-  const recs = Object.values(WF.comp).flat(), alerts = recs.filter(r => compStatus(r) !== 'ok').length;
-  const noCscs = onsite.filter(v => !cscsOf(norm(fullName(v)))).length;
-  const head = `<div class="dstats">
-      ${tile('ok', N(onsite.length), 'Live headcount', ready ? `${plural(new Set(onsite.map(v => v.company)).size, 'company', 'companies')} on site` : 'Loading…', 'Overview ↓', 'data-wtab="overview"')}
-      ${tile('ink', N(ps.length), 'Workforce directory', 'People registered (90 days)', 'Directory ↓', 'data-wtab="directory"')}
-      ${tile(ps.length && ind < ps.length ? 'amb' : 'ok', ready && ps.length ? Math.round(ind / ps.length * 100) + '%' : N(0), 'Inducted', ready ? `${ind} of ${ps.length} people` : '', 'Inductions ↓', 'data-wtab="inductions"')}
-      ${tile(alerts ? 'bad' : noCscs ? 'amb' : 'ok', alerts, 'Competency alerts', `${noCscs} on site with no CSCS recorded`, 'Competency ↓', 'data-wtab="competency"')}
-    </div>${regBanner()}
+function workforceHtml(attendance) {
+  const { onsite, old } = siteNow(), ready = !!REGD.visits, ps = people(), ind = ps.filter(p => p.inducted).length;
+  const head = `<div class="wf-h" id="wf-nav-h"><h2>Workforce</h2><span>Headcount, attendance, inductions, competency, forecasting and trends</span></div>
     <nav class="wtabs" id="wf-nav" aria-label="Workforce sections">${Object.entries(WTABS).map(([k, l]) => `<button class="${wtab === k ? 'on' : ''}" data-wtab="${k}"${wtab === k ? ' aria-current="true"' : ''}>${l}</button>`).join('')}</nav>`;
   let body = '';
-  if (!ready) body = `<div class="hcard"><div class="empty">${REGD.err ? esc(REGD.err) : 'Loading the site register…'}</div></div>`;
+  if (wtab === 'attendance') body = attendance;
+  else if (!ready) body = `<div class="hcard"><div class="empty">${REGD.err ? esc(REGD.err) : 'Loading the site register…'}</div></div>`;
   else if (wtab === 'overview') {
     const cars = onsite.filter(v => v.car).length, cap = WF.parking, pct = Math.min(100, Math.round(cars / cap * 100));
     body = `<div class="dgrid">
@@ -1731,8 +1724,7 @@ function renderWorkforce(el) {
         ${cars > cap ? '<p class="reg-note warn" style="margin:12px 0 0">More cars than spaces – check the car park.</p>' : ''}
         <label class="f">Car park spaces<input type="number" min="1" max="999" data-wf="parking" value="${cap}" style="max-width:120px"></label>
         <p class="hc-s" style="margin:8px 0 0">From people on site who answered “arrived by car” at check-in.</p></div></section>
-    </div>
-    <section class="hcard" style="margin-top:16px"><div class="col-h"><h2>Attendance records</h2></div><div class="dbody">Arrival, departure and hours on site for every visit are in <button class="link" data-regsub="register" data-go2="reg-hist" style="font-size:inherit">Register → Attendance history</button>, with filters and CSV download.</div></section>`;
+    </div>`;
   } else if (wtab === 'roll') {
     const list = [...old, ...onsite], r = WF.roll && dayOf(WF.roll.at) === TODAY ? WF.roll : null, marks = r ? r.marks : {};
     const done = list.filter(v => marks[v.id]).length;
@@ -1813,9 +1805,7 @@ function renderWorkforce(el) {
         ${ctab([unit[0].toUpperCase() + unit.slice(1), 'People', 'Visits', 'Hours'], B.map(b => [esc(b.name), b.people, b.visits, hrs(b.ms)]))}</div></section>
       <section class="hcard"><div class="col-h"><h2>Labour hours by company</h2></div><div class="dbody">${Object.keys(coHrs).length ? hbars(Object.entries(coHrs).sort((a, b) => b[1] - a[1]), hrs) : '<div class="empty">No visits in this period.</div>'}</div></section>`;
   }
-  el.innerHTML = head + body;
-  const nav = el.querySelector('.wtabs'), on = nav && nav.querySelector('.on');
-  if (on && on.offsetLeft + on.offsetWidth > nav.clientWidth) nav.scrollLeft = on.offsetLeft - 16;
+  return head + body;
 }
 function wfPerson(key) {
   const p = people().find(x => x.key === key); if (!p) return;
@@ -1842,10 +1832,8 @@ function printHtml(html) {
   setTimeout(() => { try { window.print(); } catch (e) { toast('Printing isn’t available here – open the public link to print'); } setTimeout(() => document.body.classList.remove('printing'), 500); }, 60);
 }
 document.addEventListener('click', e => {
-  const sub = e.target.closest('[data-regsub]');
-  if (sub) { regSub = sub.dataset.regsub; lsSet(KEY + '-regsub', regSub); close(); render(); const g = sub.dataset.go2; if (g) setTimeout(() => { const s = document.getElementById(g); if (s) s.scrollIntoView({ behavior: 'smooth' }); }, 50); else window.scrollTo(0, 0); return; }
   const wt = e.target.closest('[data-wtab]');
-  if (wt) { wtab = wt.dataset.wtab; lsSet(KEY + '-wtab', wtab); renderSite(); const n = document.getElementById('wf-nav'); if (n && wt.classList.contains('stat')) n.scrollIntoView({ behavior: 'smooth', block: 'start' }); return; }
+  if (wt) { wtab = wt.dataset.wtab; lsSet(KEY + '-wtab', wtab); renderSite(); const n = document.getElementById('wf-nav'); if (n && !wt.closest('#wf-nav')) document.getElementById('wf-nav-h').scrollIntoView({ behavior: 'smooth', block: 'start' }); return; }
   const ap = e.target.closest('[data-aper]');
   if (ap) { aper = ap.dataset.aper; return renderSite(); }
   const pr = e.target.closest('[data-wfp]');
