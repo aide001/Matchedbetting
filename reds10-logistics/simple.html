@@ -533,6 +533,10 @@ body.gated > *:not(.reg-wrap):not(.toast):not(script) { display: none !important
 @media (max-width: 560px) { .bc-x b { display: none; } }
 .ctab .atable thead, .atable.plain thead { display: table-header-group; } .ctab .atable tbody tr, .atable.plain tbody tr { display: table-row; } .ctab .atable tbody td, .atable.plain tbody td { display: table-cell; padding: 8px 12px !important; border-bottom: 1px solid var(--line); }
 .atable.plain tbody td:first-child { padding-left: 16px !important; }
+.sim-note { display: flex; flex-wrap: wrap; gap: 4px 8px; align-items: baseline; border-left-color: var(--amber); }
+.sim-note .tag { margin: 0; }
+.sim-note > span:not(.tag) { flex: 1 1 300px; }
+.sim-note .link { font-size: 13px; color: var(--ink); font-weight: 700; }
 .rollprint table { width: 100%; border-collapse: collapse; text-align: left; font-size: 14px; margin-top: 12px; }
 .rollprint th, .rollprint td { border: 1px solid #9AA3AD; padding: 6px 8px; }
 @media (max-width: 760px) { .dstats.wf-mini { grid-template-columns: 1fr 1fr; } }
@@ -1496,6 +1500,94 @@ function copyCheckin() {
   try { navigator.clipboard.writeText(CHECKIN_URL).then(() => toast('Check-in link copied'), () => toast('Copy not available here')); } catch (e) { toast('Copy not available here'); }
 }
 
+/* ---- simulated workforce: fictional people and sign-in history so the register has something to show ----
+   Made up in the browser and merged with real QR sign-ins. Nothing is written to the Google Sheet.
+   The same people and times come back every time (seeded), and staff sign-outs of simulated people
+   are remembered in this browser. Can be hidden from the Workforce page. */
+const SIM_KEY = KEY + '-sim';
+let SIM = lsGet(SIM_KEY) || { on: true, out: {} };
+const simSave = () => lsSet(SIM_KEY, SIM);
+const SIM_TEAM_NAME = 'Site team';
+// [name, company id (or SIM_TEAM_NAME), trade, how often they're on site, usually drives, first week on site]
+const SIM_EXTRA = [
+  ['Jamie Walsh', 'AP', 'Dryliner', .85, 1, 1], ['Piotr Zielinski', 'AP', 'Dryliner', .8, 0, 1], ['Sean Murphy', 'AP', 'Labourer', .9, 0, 1],
+  ['Darren Cole', 'SF', 'Floor layer', 0, 1, 99], ['Kevin Shaw', 'SF', 'Floor layer', .8, 1, 4], ['Tony Marsh', 'SF', 'Floor layer', .7, 0, 5],
+  ['Aaron Lewis', 'BE', 'Electrician', .85, 1, 0], ['Kyle Bennett', 'BE', 'Electrician', .75, 1, 0], ['Ravi Chauhan', 'BE', 'Electrician', .7, 0, 2],
+  ['Gareth Jones', 'MM', 'Pipefitter', .85, 1, 1], ['Lewis Grant', 'MM', 'Plumber', .75, 1, 2], ['Martin Hall', 'MM', 'Plumber', .7, 0, 2],
+  ['Nicola Webb', 'HO', 'Furniture installer', .6, 1, 5],
+  ['Rob Fletcher', 'CD', 'Decorator', .8, 1, 5],
+  ['Steve Carver', 'PC', 'Groundworker', .85, 1, 0], ['Dean Mills', 'PC', 'Plant operator', .75, 1, 0], ['Liam O’Brien', 'PC', 'Groundworker', .7, 0, 0],
+  ['Josh Turner', 'VC', 'Ceiling fixer', .8, 1, 3],
+  ['Hannah Moore', SIM_TEAM_NAME, 'Site manager', .97, 1, 0], ['Matt Ryan', SIM_TEAM_NAME, 'Logistics coordinator', .95, 1, 0], ['Peter Okafor', SIM_TEAM_NAME, 'Health & safety advisor', .6, 1, 0],
+];
+const SIM_CO_WEEK = { PC: 0, BE: 0, AP: 1, MM: 1, VC: 3, SF: 4, HO: 4, CD: 5 };
+const SIM_HOLS = ['12-25', '12-26', '01-01'];
+const simHash = s => { let h = 2166136261; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; };
+const simR = s => (simHash(s) % 100003) / 100003;
+function simRoster() {
+  const soon = workday(6), seen = new Set(), out = [];
+  const add = (name, coId, trade, p, car, wk) => { if (seen.has(norm(name))) return; seen.add(norm(name)); const [first, ...rest] = name.split(' '); out.push({ first, last: rest.join(' '), company: coId === SIM_TEAM_NAME ? SIM_TEAM_NAME : co(coId).name, coId, trade, p, car, wk }); };
+  S.items.filter(x => x.kind === 'person' && x.date <= soon).forEach(x => add(x.name, x.co, x.detail, .8, simR(x.name + 'car') < .55, SIM_CO_WEEK[x.co] || 0));
+  SIM_EXTRA.forEach(r => add(...r));
+  return out;
+}
+const simAt = (d, mins) => { const t = parse(d); t.setMinutes(mins); return t.toISOString(); };
+function simVisits() {
+  const roster = simRoster(), now = Date.now(), nowMin = new Date().getHours() * 60 + new Date().getMinutes();
+  const start = PROJECT_START > addDays(TODAY, -120) ? PROJECT_START : addDays(TODAY, -120);
+  const lastWork = pastWorkday(1), out = [];
+  const booked = new Set(S.items.filter(x => x.kind === 'person').map(x => x.date + '|' + norm(x.name)));
+  for (let d = start; d <= TODAY; d = addDays(d, 1)) {
+    const dow = parse(d).getDay(), wk = Math.floor(diff(PROJECT_START, d) / 7);
+    if (dow === 0 || SIM_HOLS.includes(d.slice(5))) continue;
+    roster.forEach(p => {
+      const k = d + '|' + p.first + p.last, forced = booked.has(d + '|' + norm(p.first + ' ' + p.last));
+      let prob = wk < p.wk ? 0 : p.p;
+      if (p.coId === 'PC' && wk > 4) prob *= .5;           // groundworks winding down
+      if (dow === 6) prob = p.coId === SIM_TEAM_NAME ? .3 : prob * .15;
+      if (dow === 5) prob *= .9;
+      const newcomer = p.first === 'Darren' && d === TODAY && dow > 0 && dow < 6;
+      const stuck = d === lastWork && d < TODAY && p.first === 'Sean' && p.last === 'Murphy';
+      if (!forced && !newcomer && !stuck && simR(k + 'p') >= prob) return;
+      const team = p.coId === SIM_TEAM_NAME;
+      const late = d === TODAY && (newcomer || nowMin >= 1020 && simR(k + 'late') < .3);   // some work a later shift for evening works
+      const inM = late ? 690 + Math.floor(simR(k + 'i') * 100) : (team ? 420 : 400) + Math.floor(simR(k + 'i') * (team ? 40 : 75)) + (dow === 6 ? 30 : 0);
+      const outM = late ? 1290 : (dow === 5 ? 870 : dow === 6 ? 780 : team ? 1035 : 960) + Math.floor(simR(k + 'o') * 75);
+      if (d === TODAY && nowMin < inM) return;                                       // not arrived yet
+      const id = `SIM-${d}-${simHash(k).toString(36)}`, v = { id, sim: true, first: p.first, last: p.last, company: p.company, trade: p.trade, car: p.car ? simR(k + 'c') < .85 : simR(k + 'c') < .1, briefing: !newcomer, inAt: simAt(d, inM), outAt: '', outBy: '', staff: false };
+      if (d === TODAY && new Date(simAt(d, outM)).getTime() > now) { /* still on site */ }
+      else if (stuck) { /* didn’t sign out yesterday */ }
+      else if (d < TODAY && simR(k + 'x') < .02) v.outBy = 'Not signed out';
+      else { v.outAt = simAt(d, outM); v.outBy = simR(k + 'b') < .05 ? 'Site Logistics' : 'Self (QR)'; }
+      Object.assign(v, SIM.out[id] || {});
+      out.push(v);
+    });
+  }
+  return out;
+}
+function simComp() {
+  if (WF.simSeeded) return;
+  const SET = { 'seanmurphy': -12, 'deanmills': -40, 'jamiewalsh': 9, 'kylebennett': 21, 'joshturner': 27 };
+  simRoster().forEach(p => {
+    const key = norm(p.first + ' ' + p.last), r = simR(key + 'cscs');
+    if (WF.comp[key] || (r < .1 && !(key in SET))) return;
+    const level = p.coId === SIM_TEAM_NAME ? (p.trade === 'Site manager' ? 'Black – Manager' : 'Gold – Supervisor') : /Labourer|Plant/.test(p.trade) ? 'Green – Labourer' : 'Blue – Skilled worker';
+    const recs = [{ type: 'CSCS card', level, expiry: addDays(TODAY, key in SET ? SET[key] : 60 + Math.floor(r * 1000)) }];
+    if (/Electrician|Ceiling/.test(p.trade) && simR(key + 'ipaf') < .6) recs.push({ type: 'IPAF (MEWP)', expiry: addDays(TODAY, 90 + Math.floor(simR(key + 'ix') * 900)) });
+    if (/Dryliner|Decorator/.test(p.trade) && simR(key + 'pasma') < .5) recs.push({ type: 'PASMA (towers)', expiry: addDays(TODAY, 90 + Math.floor(simR(key + 'px') * 900)) });
+    if (p.trade === 'Site manager') recs.push({ type: 'SMSTS', expiry: addDays(TODAY, 400) }, { type: 'First aid at work', expiry: addDays(TODAY, 18) });
+    if (p.trade === 'Health & safety advisor') recs.push({ type: 'Fire marshal', expiry: addDays(TODAY, 300) });
+    WF.comp[key] = recs;
+  });
+  WF.simSeeded = true; wfSave();
+}
+function simMerge(real) {
+  if (!SIM.on) return real;
+  simComp();
+  return [...real, ...simVisits()].sort((a, b) => b.inAt.localeCompare(a.inAt));
+}
+const simNote = () => `<p class="reg-note sim-note">${SIM.on ? `<span class="tag a">Simulated</span><span>Includes <b>made-up people</b> and sign-in history since ${esc(fmt(PROJECT_START))} so the register has something to show – fictional, not saved to the Google Sheet.</span>` : '<span>Simulated people are hidden – only real QR sign-ins are shown.</span>'} <button class="link" data-act="simtoggle">${SIM.on ? 'Hide simulated people' : 'Show simulated people'}</button></p>`;
+
 /* ---- staff: register data ---- */
 let REGD = { visits: null, from: '', loading: false, err: '', at: 0, sheet: '' };
 const RF0 = { q: '', from: '', to: '', co: '', trade: '', car: '', brief: '' };
@@ -1510,7 +1602,7 @@ async function loadRegister(force) {
   REGD.loading = false;
   if (!SESSION || SESSION.token !== tok) return;
   REGD.at = Date.now();
-  if (res.ok) Object.assign(REGD, { visits: res.visits || [], from, err: '', sheet: res.sheet || '' });
+  if (res.ok) Object.assign(REGD, { real: res.visits || [], visits: simMerge(res.visits || []), from, err: '', sheet: res.sheet || '' });
   else if (res.error === 'session') { SESSION = null; lsSet(SESSION_KEY, null); applyUser(); return openAuth('signin', { note: AUTH_ERR.session }); }
   else REGD.err = regMsg(res);
   renderSite();
@@ -1585,7 +1677,7 @@ function renderDash() {
     ${S.auto && S.auto.cfg.notify.overview ? auBar() : ''}
     <div class="dgrid">
       <section class="dcard g" id="d-site"><div class="col-h"><h2>Who’s on site</h2>${ready ? `<span class="count">${onsite.length}</span>` : ''}</div>${onsiteBody}
-        <div class="dfoot"><span>${REGD.at ? `Updated ${hm(REGD.at)}` : ''}</span><button class="go" data-view="register">Workforce →</button></div></section>
+        <div class="dfoot"><span>${REGD.at ? `Updated ${hm(REGD.at)}` : ''}${SIM.on ? ' · includes simulated people' : ''}</span><button class="go" data-view="register">Workforce →</button></div></section>
       <section class="dcard ${att.length ? 'r' : 'g'}" id="d-att"><div class="col-h"><h2>Needs attention</h2><span class="count">${att.length}</span></div>
         ${att.join('') || '<div class="att-ok">✓ Nothing needs attention right now</div>'}</section>
       <section class="dcard" id="d-due"><div class="col-h"><h2>Due at the gate today</h2><span class="count">${due.length}</span></div>
@@ -1640,7 +1732,7 @@ function renderRegister() {
       ${tile(nob ? 'amb' : 'ok', N(nob), 'No safety briefing', `Of those on site now${ready && wfp.length ? ` · ${Math.round(wfp.filter(p => p.inducted).length / wfp.length * 100)}% inducted` : ''}`, 'Inductions ↓', 'data-wtab="inductions"')}
       ${tile(alerts ? 'bad' : 'ok', alerts, 'Competency alerts', 'Expired or expiring in 30 days', 'Competency ↓', 'data-wtab="competency"')}
     </div>
-    ${regBanner()}
+    ${regBanner()}${simNote()}
     <div class="rcols">
       <section class="col ok" id="reg-now"><div class="col-h"><h2>On site now</h2><span class="count">${N(onsite.length)}</span><button class="btn add" data-act="regin">+ Sign someone in</button></div>
         ${nowList}
@@ -1674,8 +1766,8 @@ function renderRegister() {
 let REG_LIST = [];
 function regCsv() {
   const q = v => { let s = String(v == null ? '' : v); if (/^[=+\-@]/.test(s)) s = '\'' + s; return /[",\r\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; };
-  const rows = [['Date', 'First name', 'Surname', 'Company', 'Trade', 'Signed in', 'Signed out', 'Time on site', 'Arrived by car', 'Safety briefing', 'Signed out by']]
-    .concat(REG_LIST.map(v => [dayOf(v.inAt), v.first, v.last, v.company, v.trade, hm(v.inAt), v.outAt ? hm(v.outAt) : '', v.outAt ? dur(new Date(v.outAt) - new Date(v.inAt)) : '', v.car ? 'Yes' : 'No', v.briefing ? 'Yes' : 'No', v.outBy || (isOpen(v) ? 'Still on site' : '')]));
+  const rows = [['Date', 'First name', 'Surname', 'Company', 'Trade', 'Signed in', 'Signed out', 'Time on site', 'Arrived by car', 'Safety briefing', 'Signed out by', 'Simulated']]
+    .concat(REG_LIST.map(v => [dayOf(v.inAt), v.first, v.last, v.company, v.trade, hm(v.inAt), v.outAt ? hm(v.outAt) : '', v.outAt ? dur(new Date(v.outAt) - new Date(v.inAt)) : '', v.car ? 'Yes' : 'No', v.briefing ? 'Yes' : 'No', v.outBy || (isOpen(v) ? 'Still on site' : ''), v.sim ? 'Yes – fictional' : 'No']));
   try {
     const a = document.createElement('a');
     a.href = URL.createObjectURL(new Blob(['\ufeff' + rows.map(r => r.map(q).join(',')).join('\r\n')], { type: 'text/csv;charset=utf-8' }));
@@ -1711,11 +1803,13 @@ document.addEventListener('click', async e => {
   if (a === 'regin') return regInForm();
   if (a === 'regout') return regOutConfirm(el.dataset.id);
   if (a === 'regcsv') return regCsv();
+  if (a === 'simtoggle') { SIM.on = !SIM.on; simSave(); if (REGD.visits) REGD.visits = simMerge(REGD.real || []); toast(SIM.on ? 'Showing simulated people' : 'Simulated people hidden'); return renderSite(); }
   if (a === 'rfmore') { rfOpen = !rfOpen; return renderSite(); }
   if (a === 'rfclear') { rf = { ...RF0 }; rfShow = 60; return renderSite(); }
   if (a === 'rfshow') { rfShow = 100000; return renderSite(); }
   if (a === 'regoutgo') {
     if (el.disabled) return; el.disabled = true; el.textContent = 'Signing out…';
+    if (el.dataset.id.startsWith('SIM-')) { const v = (REGD.visits || []).find(x => x.id === el.dataset.id); SIM.out[el.dataset.id] = { outAt: new Date().toISOString(), outBy: REDS10_STAFF }; simSave(); close(); if (v) toast(`${fullName(v)} signed out (simulated person)`); REGD.visits = simMerge(REGD.real || []); return renderSite(); }
     const res = await api({ action: 'staffcheckout', token: SESSION && SESSION.token, id: el.dataset.id });
     close();
     if (!res.ok) return toast(regMsg(res));
