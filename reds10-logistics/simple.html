@@ -53,6 +53,15 @@ button { font: inherit; cursor: pointer; }
 .reg-steps li.done { color: var(--green); border-top-color: var(--green); }
 .reg-card .btn.big { display: flex; width: 100%; justify-content: center; padding: 12px; font-size: 15.5px; font-weight: 700; margin-top: 18px; cursor: pointer; }
 .reg-card .btn.big[disabled] { opacity: .65; cursor: progress; }
+.pw-wrap { position: relative; display: block; margin-top: 4px; }
+label.f .pw-wrap input { margin-top: 0; padding-right: 64px; }
+.pw-eye { position: absolute; right: 4px; top: 50%; transform: translateY(-50%); border: 0; background: none; color: var(--muted); font: inherit; font-size: 13px; font-weight: 700; padding: 6px 10px; cursor: pointer; }
+.pw-eye:hover { color: var(--ink); }
+.auth-alt { margin-top: 14px; text-align: center; font-size: 14px; color: var(--muted); }
+.auth-alt .link { font-size: 14px; color: var(--ink); font-weight: 700; cursor: pointer; }
+.auth-alt .link.quiet { font-weight: 600; color: var(--muted); }
+.reg-note { background: var(--bg); border-left: 4px solid var(--ink); border-radius: 6px; padding: 8px 12px; font-size: 14px; margin: 0 0 12px; }
+.reg-foot { text-align: center; font-size: 12.5px; color: var(--muted); margin: 14px 0 0; }
 .reg-hint { font-size: 12.5px; color: var(--muted); margin-top: 5px; }
 .reg-err { color: var(--red); font-size: 13px; font-weight: 600; margin-top: 5px; }
 label.f input.bad { border-color: var(--red); background: var(--red-bg); }
@@ -336,7 +345,7 @@ label.f input, label.f select { display: block; width: 100%; margin-top: 4px; pa
 <body>
 
 <div class="banner"><b>CONCEPT PROTOTYPE</b>Unofficial · fictional data · no emails are sent · supports, does not replace, MOD access procedures</div>
-<div class="topbar"><div class="tb-in"><div class="brand"><span class="mark" aria-hidden="true"></span><span class="bn">Logistics</span></div><span class="concept">Unofficial concept</span><div class="user"><span class="av" aria-hidden="true">AR</span><span class="who-l"><span class="lia">Logged in as </span><b>Adrian<span class="ln"> Rochester</span></b></span><button class="signout" data-act="signout">Sign out</button></div></div></div>
+<div class="topbar"><div class="tb-in"><div class="brand"><span class="mark" aria-hidden="true"></span><span class="bn">Logistics</span></div><span class="concept">Unofficial concept</span><div class="user"><span class="av" aria-hidden="true">AR</span><span class="who-l"><span class="lia">Logged in as </span><b>Adrian<span class="ln"> Rochester</span></b></span><button class="signout" data-auth="signout">Sign out</button></div></div></div>
 <nav class="tabs" aria-label="Pages"><div class="tabs-in"><button class="tab" data-view="bookings">Bookings</button><button class="tab" data-view="history">Delivery history</button></div></nav>
 <section class="hero"><div class="hero-in">
   <div><div class="eyebrow">Harbour Point accommodation (fictional) · <span id="today"></span></div><h1 id="h-title">Guardroom Bookings</h1><p id="h-sub">All personnel and deliveries must be arranged with the guardroom at least 24 hours prior to arrival.</p></div>
@@ -358,7 +367,7 @@ label.f input, label.f select { display: block; width: 100%; margin-top: 4px; pa
   </div>
   </div>
   <div id="v-history" hidden></div>
-  <div class="foot"><button class="link" data-act="register">Registration page</button><button class="link" data-act="reset">Reset demo data</button></div>
+  <div class="foot"><button class="link" data-auth="register">Create an account</button><button class="link" data-act="reset">Reset demo data</button></div>
   <div class="legal">Unofficial concept prototype created for an interview demonstration. Not affiliated with or endorsed by any contractor or the Ministry of Defence. All names, companies and vehicles are fictional, no emails are sent, and it supports – does not replace – authorised MOD access procedures.</div>
 </div>
 <div id="modal"></div>
@@ -397,9 +406,9 @@ const svg = k => `<svg viewBox="0 0 24 24" aria-hidden="true">${SVG[k]}</svg>`;
 const KINDS = { person: { label: 'Personnel' }, delivery: { label: 'Delivery' }, routine: { label: 'Our order' } };
 const GUARDROOM = 'guardroom-bookings@site.example';
 const REDS10_CC = 'logistics@logistics-demo.example';
-let USER = { first: 'Adrian', last: 'Rochester' };
-try { const u = JSON.parse(localStorage.getItem('reds10-guardroom-simple-user')); if (u && u.first && u.last) USER = u; } catch (e) { /* ignore */ }
-let REDS10_STAFF = USER.first + ' ' + USER.last;
+let SESSION = null;
+try { SESSION = JSON.parse(localStorage.getItem('reds10-guardroom-simple-session')); } catch (e) { /* ignore */ }
+let REDS10_STAFF = SESSION && SESSION.user ? SESSION.user.first + ' ' + SESSION.user.last : 'Site Logistics';
 function ccEmail(x, on) {
   const c = co(x.co), person = x.kind === 'person';
   return { from: `${c.contact} <${c.email}>`, to: `Guardroom bookings <${GUARDROOM}>`, cc: `Site Logistics <${REDS10_CC}>`, at: `${fmt(on)} 14:12`,
@@ -821,15 +830,8 @@ document.addEventListener('click', e => {
   if (a === 'ccform') return ccForm(id);
   if (a === 'callform') return callForm(id);
   if (a === 'proof') return proof(id);
-  if (a === 'signout') { close(); const w = document.createElement('div'); w.className = 'so-wrap'; w.id = 'signedout'; w.innerHTML = `<div class="so-card" role="dialog" aria-modal="true"><span class="mark" aria-hidden="true"></span><h2>You’ve signed out</h2><p>Demo only – no real accounts or passwords are used.</p><button class="btn red" data-act="signin">Sign in as ${esc(REDS10_STAFF)}</button><button class="link so-reg" data-act="register">New user? Register</button></div>`; document.body.appendChild(w); return; }
-  if (a === 'signin') { const w = document.getElementById('signedout'); if (w) w.remove(); toast(`Signed in as ${REDS10_STAFF}`); return; }
   if (a === 'viewchase') return viewChase(id);
   if (a === 'mailapp') return;
-  if (a === 'register') return openReg();
-  if (a === 'regclose') return closeReg();
-  if (a === 'regback') { reg.step = 1; reg.err = {}; return renderReg(); }
-  if (a === 'regresend') { if (reg.busy) return; const wait = Math.ceil((reg.resendAt - Date.now()) / 1000); if (wait > 0) return toast(`Please wait ${wait}s before asking for another code`); reg.typed = ''; return regSend('code'); }
-  if (a === 'regdone') { USER = { first: reg.first, last: reg.last, email: reg.email }; try { localStorage.setItem('reds10-guardroom-simple-user', JSON.stringify(USER)); } catch (err) { /* ignore */ } applyUser(); closeReg(); const so = document.getElementById('signedout'); if (so) so.remove(); toast(`Signed in as ${REDS10_STAFF}`); return; }
   if (a === 'hfmore') { hfOpen = !hfOpen; render(); return; }
   if (a === 'hfclear') { hf = { ...HF0 }; htype = 'all'; render(); return; }
   if (a === 'hadd') return hForm(null, el.dataset.kind);
@@ -858,7 +860,7 @@ document.addEventListener('click', e => {
   if (a === 'confirm') { const x = find(id); x.booked = { how: el.dataset.how, on: TODAY }; if (el.dataset.how === 'Booked by us') x.booked.email = ourEmail(x, TODAY); save(); close(); render(); toast(`${x.name} booked in (${{ 'CC email': 'CC’d email', 'Phone call': 'phone call', 'Booked by us': 'booked by us' }[el.dataset.how]})`); return; }
   if (a === 'undo') { const x = find(id); x.booked = null; save(); close(); render(); toast(`${x.name} moved back to “Outstanding bookings”`); return; }
   if (a === 'reset') {
-    if (el.dataset.sure) { USER = { first: 'Adrian', last: 'Rochester' }; try { localStorage.removeItem('reds10-guardroom-simple-user'); } catch (err) { /* ignore */ } applyUser(); S = seed(); save(); close(); render(); toast('Demo data reset'); return; }
+    if (el.dataset.sure) { S = seed(); save(); close(); render(); toast('Demo data reset'); return; }
     modal(`<h3>Reset demo data?</h3><div class="sub">Your changes will be lost.</div><div class="mrow"><button class="btn" data-act="close">Cancel</button><button class="btn red" data-act="reset" data-sure="1">Reset</button></div>`);
   }
 });
@@ -888,25 +890,6 @@ document.addEventListener('submit', e => {
     save(); close(); render(); toast(fm.dataset.id ? `${rec.name} updated` : `${rec.name} added to delivery history`);
     return;
   }
-  if (fm.id === 'regf1') {
-    e.preventDefault();
-    const f = new FormData(fm), g = k => String(f.get(k) || '').trim().replace(/\s+/g, ' ');
-    reg.first = g('first'); reg.last = g('last'); reg.email = g('email').toLowerCase(); reg.err = {};
-    if (!reg.first) reg.err.first = 'Enter your first name';
-    if (!reg.last) reg.err.last = 'Enter your surname';
-    if (!reg.email) reg.err.email = 'Enter your email address';
-    else if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(reg.email)) reg.err.email = 'Enter a valid email address, like name@reds10.com';
-    // In live mode the email service decides who may register (it also allows any extra addresses listed there).
-    else if (!LIVE && !reg.email.endsWith('@' + REG_DOMAIN)) reg.err.email = `Only @${REG_DOMAIN} email addresses can register`;
-    if (Object.keys(reg.err).length) return renderReg();
-    if (!reg.busy) regSend('email');
-    return;
-  }
-  if (fm.id === 'regf2') {
-    e.preventDefault();
-    if (!reg.busy) regVerify(String(new FormData(fm).get('code') || '').replace(/\D/g, ''));
-    return;
-  }
   if (fm.id !== 'add') return;
   e.preventDefault();
   const f = new FormData(e.target), kind = f.get('kind');
@@ -915,93 +898,237 @@ document.addEventListener('submit', e => {
   save(); close(); render(); toast(reps > 1 ? `Added ${reps} weekly bookings to “Outstanding bookings”` : 'Added to “Outstanding bookings”');
 });
 document.addEventListener('keydown', e => { if (e.key === 'Escape') close(); });
-/* ---------- registration ----------
-   REG_API = the Google Apps Script web app URL (see email-service/Code.gs). When set, a real
-   verification email is sent and the code is checked on the server. When empty, demo mode:
-   no email is sent and the would-be email is shown on screen. */
+/* ---------- accounts: register, sign in, sign out ----------
+   REG_API = the Google Apps Script web app (email-service/Code.gs). It emails real codes,
+   stores accounts and checks passwords. When REG_API is empty, an in-browser demo stand-in
+   is used instead and the would-be email is shown on screen rather than sent. */
 const REG_API = 'https://script.google.com/macros/s/AKfycbxjEhcoTCZxyc7-GzdypnOAuh0NQm8IbMifTP_XQIRmM2pivMwrN5gZZDMXl2IL42ec8A/exec';
 const LIVE = !!REG_API;
-let reg = null;
 const REG_DOMAIN = 'reds10.com';
-const REG_ERR = { domain: `Only @${REG_DOMAIN} email addresses can register`, wait: 'Please wait 30 seconds before asking for another code', limit: 'Too many codes requested for this address. Try again in an hour.', quota: 'The daily email limit has been reached. Try again tomorrow.', expired: 'This code has expired. Use “Resend code” to get a new one.', tries: 'Too many attempts. Use “Resend code” to get a new one.', network: 'We couldn’t reach the email service. Check your connection and try again.', bad_request: 'Something went wrong. Please try again.' };
-async function regApi(body) {
+const SESSION_KEY = 'reds10-guardroom-simple-session';
+const AUTH_ERR = {
+  domain: `Only @${REG_DOMAIN} email addresses can register`,
+  exists: 'An account with this email already exists. Use “Already have an account? Sign in” below.',
+  noaccount: 'There’s no account for this email yet. Create one first.',
+  badlogin: 'Email or password is incorrect.',
+  nopassword: 'This account doesn’t have a password yet. Use “Email me a code instead”.',
+  locked: 'Too many wrong passwords. Try again in 15 minutes, or use “Email me a code instead”.',
+  weak: 'Use at least 8 characters.',
+  session: 'Your sign-in has expired. Please sign in again.',
+  wait: 'Please wait 30 seconds before asking for another code',
+  limit: 'Too many codes requested for this address. Try again in an hour.',
+  quota: 'The daily email limit has been reached. Try again tomorrow.',
+  expired: 'This code has expired. Use “Resend code” to get a new one.',
+  tries: 'Too many attempts. Use “Resend code” to get a new one.',
+  network: 'We couldn’t reach the sign-in service. Check your connection and try again.',
+  server: 'Something went wrong on our side. Please try again.',
+  bad_request: 'Something went wrong. Please try again.'
+};
+const authMsg = res => res.error === 'wrong' ? `That code doesn’t match. ${res.left} attempt${res.left === 1 ? '' : 's'} left.` : AUTH_ERR[res.error] || AUTH_ERR.bad_request;
+const lsGet = k => { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } };
+const lsSet = (k, v) => { try { if (v == null) localStorage.removeItem(k); else localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* ignore */ } };
+const genCode = () => { const a = new Uint32Array(1); crypto.getRandomValues(a); return String(a[0] % 1000000).padStart(6, '0'); };
+const validEmail = e => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(e);
+let auth = null;
+
+/* In-browser stand-in for the service, used only when REG_API is empty (demo mode). */
+const demoCodes = {};
+async function sha(s) { const b = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(s)); return [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, '0')).join(''); }
+async function localApi(q) {
+  const DB = KEY + '-demo-accounts', db = lsGet(DB) || { users: {}, sess: {} }, keep = () => lsSet(DB, db);
+  const pub = (e, u) => ({ email: e, first: u.first, last: u.last, hasPassword: !!u.pw });
+  const tok = e => { const t = genCode() + genCode() + Date.now(); db.sess[t] = e; keep(); return t; };
+  if (q.action === 'me') { const e = db.sess[q.token]; return e && db.users[e] ? { ok: true, user: pub(e, db.users[e]) } : { ok: false, error: 'session' }; }
+  if (q.action === 'signout') { delete db.sess[q.token]; keep(); return { ok: true }; }
+  if (q.action === 'setpw') { const e = db.sess[q.token]; if (!e) return { ok: false, error: 'session' }; if (String(q.password || '').length < 8) return { ok: false, error: 'weak' }; const s = genCode(); db.users[e].pw = { s, h: await sha(s + q.password) }; keep(); return { ok: true, user: pub(e, db.users[e]) }; }
+  const e = String(q.email || '').toLowerCase(), u = db.users[e];
+  if (!e.endsWith('@' + REG_DOMAIN)) return { ok: false, error: 'domain' };
+  if (q.action === 'login') { if (u && !u.pw) return { ok: false, error: 'nopassword' }; if (!u || await sha(u.pw.s + q.password) !== u.pw.h) return { ok: false, error: 'badlogin' }; return { ok: true, token: tok(e), user: pub(e, u) }; }
+  if (q.action === 'send') { if (q.purpose === 'register' && u) return { ok: false, error: 'exists' }; if (q.purpose === 'signin' && !u) return { ok: false, error: 'noaccount' }; const c = genCode(); demoCodes[e] = { c, tries: 0, exp: Date.now() + 600000, purpose: q.purpose, first: u ? u.first : q.first, last: u ? u.last : q.last }; return { ok: true, demoCode: c, first: demoCodes[e].first }; }
+  if (q.action === 'verify') { const r = demoCodes[e]; if (!r || r.exp < Date.now()) return { ok: false, error: 'expired' }; if (r.tries >= 5) return { ok: false, error: 'tries' }; if (q.code !== r.c) { r.tries++; return { ok: false, error: r.tries >= 5 ? 'tries' : 'wrong', left: 5 - r.tries }; } delete demoCodes[e]; if (r.purpose === 'register') db.users[e] = { first: r.first, last: r.last }; return { ok: true, token: tok(e), user: pub(e, db.users[e]) }; }
+  return { ok: false, error: 'bad_request' };
+}
+async function api(body) {
+  if (!LIVE) return localApi(body);
   try { const r = await fetch(REG_API, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(body) }); return await r.json(); }
   catch (e) { return { ok: false, error: 'network' }; }
 }
-async function regSend(field) {
-  if (!LIVE) { sendCode(); toast('Verification code sent – demo mode, no email sent'); return; }
-  reg.busy = true; reg.err = {}; renderReg();
-  const res = await regApi({ action: 'send', email: reg.email, first: reg.first, last: reg.last });
-  reg.busy = false;
-  if (res.ok) { reg.sentAt = Date.now(); reg.resendAt = Date.now() + 30000; reg.typed = ''; reg.step = 2; renderReg(); toast(`Code sent to ${reg.email}`); return; }
-  reg.err[field] = REG_ERR[res.error] || REG_ERR.bad_request; renderReg();
+
+function setSession(res) { SESSION = { token: res.token, user: res.user }; lsSet(SESSION_KEY, SESSION); applyUser(); }
+function setHash(h) { try { if (location.hash !== h) history.replaceState(null, '', h || location.pathname + location.search); } catch (e) { /* ignore */ } }
+function openAuth(mode, o = {}) {
+  auth = { mode, step: mode === 'register' ? 1 : 'pw', first: '', last: '', email: o.email || '', err: {}, note: o.note || '' };
+  renderAuth(); setHash(mode === 'register' ? '#register' : '#signin');
 }
-async function regVerify(c) {
-  reg.typed = c; reg.err = {};
-  if (c.length !== 6) { reg.err.code = 'Enter the 6-digit code from the email'; return renderReg(); }
-  if (!LIVE) {
-    if (Date.now() - reg.sentAt > 10 * 60 * 1000) reg.err.code = REG_ERR.expired;
-    else if (reg.tries >= 5) reg.err.code = REG_ERR.tries;
-    else if (c !== reg.code) { reg.tries++; const left = 5 - reg.tries; reg.err.code = left ? `That code doesn’t match. ${left} attempt${left === 1 ? '' : 's'} left.` : REG_ERR.tries; }
-    if (!reg.err.code) reg.step = 3;
-    return renderReg();
-  }
-  reg.busy = true; renderReg();
-  const res = await regApi({ action: 'verify', email: reg.email, code: c });
-  reg.busy = false;
-  if (res.ok) reg.step = 3;
-  else reg.err.code = res.error === 'wrong' ? `That code doesn’t match. ${res.left} attempt${res.left === 1 ? '' : 's'} left.` : REG_ERR[res.error] || REG_ERR.bad_request;
-  renderReg();
-}
-const genCode = () => { const a = new Uint32Array(1); crypto.getRandomValues(a); return String(a[0] % 1000000).padStart(6, '0'); };
-function openReg() { reg = { step: 1, first: '', last: '', email: '', err: {} }; renderReg(); try { if (location.hash !== '#register') history.replaceState(null, '', '#register'); } catch (e) { /* ignore */ } }
-function closeReg() { reg = null; const w = document.getElementById('reg'); if (w) w.remove(); try { if (location.hash === '#register') history.replaceState(null, '', location.pathname + location.search); } catch (e) { /* ignore */ } }
-function sendCode() { reg.code = genCode(); reg.sentAt = Date.now(); reg.resendAt = Date.now() + 30000; reg.tries = 0; reg.err = {}; reg.step = 2; renderReg(); }
-function renderReg() {
+function closeAuth() { auth = null; const w = document.getElementById('reg'); if (w) w.remove(); if (location.hash === '#register' || location.hash === '#signin') setHash(''); }
+function finishSignin(msg) { closeAuth(); toast(msg || `Signed in as ${REDS10_STAFF}`); }
+
+function renderAuth() {
   let w = document.getElementById('reg');
-  if (!w) { w = document.createElement('div'); w.id = 'reg'; w.className = 'reg-wrap'; w.setAttribute('role', 'dialog'); w.setAttribute('aria-modal', 'true'); w.setAttribute('aria-label', 'Register'); document.body.appendChild(w); }
-  const r = reg, er = k => r.err[k] ? `<div class="reg-err" id="err-${k}">${esc(r.err[k])}</div>` : '';
-  const inp = (k, label, attrs) => `<label class="f">${label}<input name="${k}" value="${esc(r[k])}" ${attrs}${r.err[k] ? ` class="bad" aria-invalid="true" aria-describedby="err-${k}"` : ''}>${er(k)}</label>`;
-  const steps = ['Your details', 'Verify email', 'Done'].map((t, i) => `<li class="${i + 1 < r.step ? 'done' : i + 1 === r.step ? 'on' : ''}">${i + 1}. ${t}</li>`).join('');
+  if (!w) { w = document.createElement('div'); w.id = 'reg'; w.className = 'reg-wrap'; w.setAttribute('role', 'dialog'); w.setAttribute('aria-modal', 'true'); document.body.appendChild(w); }
+  const r = auth, reg = r.mode === 'register';
+  w.setAttribute('aria-label', reg ? 'Create an account' : 'Sign in');
+  const er = k => r.err[k] ? `<div class="reg-err" id="err-${k}">${esc(r.err[k])}</div>` : '';
+  const bad = k => r.err[k] ? ` class="bad" aria-invalid="true" aria-describedby="err-${k}"` : '';
+  const inp = (k, label, attrs) => `<label class="f">${label}<input name="${k}" value="${esc(r[k])}" ${attrs}${bad(k)}>${er(k)}</label>`;
+  const pw = (k, label, ac) => `<label class="f">${label}<span class="pw-wrap"><input type="password" name="${k}" autocomplete="${ac}" maxlength="200"${bad(k)}><button type="button" class="pw-eye" data-auth="pweye" aria-label="Show password">Show</button></span>${er(k)}</label>`;
+  const btn = (label, busy) => `<button class="btn red big"${r.busy ? ' disabled' : ''}>${r.busy ? busy : label}</button>`;
+  const emailInp = inp('email', reg ? 'Work email address' : 'Email address', `type="email" autocomplete="${reg ? 'email' : 'username'}" inputmode="email" maxlength="120" required placeholder="name@${REG_DOMAIN}"`);
+  const what = reg ? 'verification' : 'sign-in';
+  const demoMail = () => `<div class="reg-demo"><span class="tag">Demo mode – this email was not sent</span>
+      <div class="mail"><div class="hd"><div><b>From</b> Site Logistics &lt;no-reply@logistics.example&gt;</div><div><b>To</b> ${esc(r.email)}</div><div><b>Subject</b> Your ${what} code: ${r.demoCode}</div></div>
+      <pre>Hi ${esc(r.first)},\n\nYour ${what} code is: <b>${r.demoCode}</b>\n\nIt expires in 10 minutes. If you didn’t ask for this, you can ignore this email.\n\nSite Logistics</pre></div></div>`;
+  const codeForm = () => `<h1>Check your email</h1><p class="lead">We’ve sent a 6-digit ${what} code to <b>${esc(r.email)}</b>. Enter it below. The code expires in 10 minutes.</p>
+    <form id="authVerify" novalidate><label class="f">${reg ? 'Verification code' : 'Sign-in code'}<input name="code" value="${esc(r.typed || '')}" class="reg-code${r.err.code ? ' bad' : ''}" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="••••••" aria-describedby="err-code"${r.err.code ? ' aria-invalid="true"' : ''}>${er('code')}</label>
+      ${btn(reg ? 'Verify email' : 'Sign in', r.typed ? 'Checking…' : 'Sending code…')}</form>
+    <div class="reg-links"><button class="link" data-auth="changeemail">Wrong email? Change it</button><button class="link" data-auth="resend">Resend code</button></div>
+    ${LIVE ? '<p class="reg-small">Can’t see it? It comes from Site Logistics – check your junk or spam folder, or use “Resend code”.</p>' : demoMail()}`;
+  const pwForm = (title, lead, skip) => `<h1>${title}</h1><p class="lead">${lead}</p>
+    <form id="authSetPw" novalidate><input type="email" name="username" value="${esc(r.email)}" autocomplete="username" hidden>
+      ${pw('password', 'Password', 'new-password')}${r.err.password ? '' : '<div class="reg-hint">At least 8 characters. A short phrase is easiest to remember.</div>'}
+      ${pw('confirm', 'Confirm password', 'new-password')}${btn('Save password', 'Saving…')}</form>
+    <div class="reg-links"><button class="link" data-auth="skippw">${skip}</button></div>`;
+  const signinFoot = `<div class="auth-alt">New here? <button class="link" data-auth="goregister">Create an account</button></div>
+    <div class="auth-alt"><button class="link quiet" data-auth="guest">Look around as a guest</button></div>`;
+  const u = SESSION && SESSION.user;
   let body;
-  if (r.step === 1) body = `<h1>Create your account</h1><p class="lead">Register to use Guardroom Bookings. We’ll email you a code to confirm your email address.</p>
-    <form id="regf1" novalidate>
+  if (reg && r.step === 1) body = `<h1>Create your account</h1><p class="lead">Register to use Guardroom Bookings. We’ll email you a code to confirm your email address.</p>
+    <form id="authReg" novalidate>
       <div class="f2">${inp('first', 'First name', 'autocomplete="given-name" maxlength="40" required')}${inp('last', 'Surname', 'autocomplete="family-name" maxlength="40" required')}</div>
-      ${inp('email', 'Work email address', `type="email" autocomplete="email" inputmode="email" maxlength="120" required placeholder="name@${REG_DOMAIN}"`)}${r.err.email ? '' : `<div class="reg-hint">Must be an @${REG_DOMAIN} address.</div>`}
-      <button class="btn red big"${r.busy ? ' disabled' : ''}>${r.busy ? 'Sending code…' : 'Send verification code'}</button>
+      ${emailInp}${r.err.email ? '' : `<div class="reg-hint">Must be an @${REG_DOMAIN} address.</div>`}
+      ${btn('Send verification code', 'Sending code…')}
     </form>
-    <p class="reg-small">${LIVE ? 'We’ll email you a 6-digit code. Your details are only kept in this browser.' : 'Demo mode – no email is sent and your details are only kept in this browser.'}</p>
-    <div class="reg-links"><button class="link" data-act="regclose">← Cancel</button></div>`;
-  else if (r.step === 2) body = `<h1>Check your email</h1><p class="lead">We’ve sent a 6-digit code to <b>${esc(r.email)}</b>. Enter it below to verify your email address. The code expires in 10 minutes.</p>
-    <form id="regf2" novalidate>
-      <label class="f">Verification code<input name="code" value="${esc(r.typed || '')}" class="reg-code${r.err.code ? ' bad' : ''}" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="••••••" aria-describedby="err-code"${r.err.code ? ' aria-invalid="true"' : ''}>${er('code')}</label>
-      <button class="btn red big"${r.busy ? ' disabled' : ''}>${r.busy ? (r.typed ? 'Checking…' : 'Sending code…') : 'Verify email'}</button>
-    </form>
-    <div class="reg-links"><button class="link" data-act="regback">Wrong email? Change it</button><button class="link" data-act="regresend">Resend code</button></div>
-    ${LIVE ? `<p class="reg-small">Can’t see it? It comes from Site Logistics – check your junk or spam folder, or use “Resend code”.</p>` : `<div class="reg-demo"><span class="tag">Demo mode – this email was not sent</span>
-      <div class="mail"><div class="hd"><div><b>From</b> Site Logistics &lt;no-reply@logistics.example&gt;</div><div><b>To</b> ${esc(r.first)} ${esc(r.last)} &lt;${esc(r.email)}&gt;</div><div><b>Subject</b> Your verification code</div></div>
-      <pre>Hi ${esc(r.first)},\n\nYour verification code is: <b>${r.code}</b>\n\nIt expires in 10 minutes. If you didn’t ask for this, you can ignore this email.\n\nSite Logistics</pre></div></div>`}`;
-  else body = `<div class="reg-ok"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div><h1>You’re registered</h1>
-    <p class="lead">Thanks, ${esc(r.first)}. Your email address <b>${esc(r.email)}</b> has been verified.</p>
-    <button class="btn red big" data-act="regdone">Continue to Guardroom Bookings</button>`;
+    <div class="auth-alt">Already have an account? <button class="link" data-auth="gosignin">Sign in</button></div>`;
+  else if (reg && r.step === 2) body = codeForm();
+  else if (reg && r.step === 3) body = pwForm('Create a password', 'Optional – with a password you can sign in straight away. Without one, we’ll email you a sign-in code each time.', 'Skip – I’ll sign in with an emailed code');
+  else if (reg) body = `<div class="reg-ok"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div><h1>You’re registered</h1>
+    <p class="lead">Thanks, ${esc(u ? u.first : r.first)}. Your account for <b>${esc(r.email)}</b> is ready. ${u && u.hasPassword ? 'Next time, sign in with your email and password.' : 'Next time, sign in with a code sent to your email.'}</p>
+    <button class="btn red big" data-auth="done">Continue to Guardroom Bookings</button>`;
+  else if (r.step === 'pw') body = `<h1>Sign in</h1>${r.note ? `<p class="reg-note">${esc(r.note)}</p>` : ''}<p class="lead">Sign in to Guardroom Bookings.</p>
+    <form id="authLogin" novalidate>${emailInp}${pw('password', 'Password', 'current-password')}${btn('Sign in', 'Signing in…')}</form>
+    <div class="reg-links"><button class="link" data-auth="forgot">Forgot password?</button><button class="link" data-auth="usecode">Email me a code instead</button></div>${signinFoot}`;
+  else if (r.step === 'code1') body = `<h1>${r.forgot ? 'Forgot your password?' : 'Sign in with a code'}</h1>
+    <p class="lead">${r.forgot ? 'We’ll email you a code to sign in, then you can set a new password.' : 'We’ll email you a 6-digit code to sign in – no password needed.'}</p>
+    <form id="authCodeReq" novalidate>${emailInp}${btn('Email me a code', 'Sending code…')}</form>
+    <div class="reg-links"><button class="link" data-auth="gosignin">← Back to sign in with password</button></div>${signinFoot}`;
+  else if (r.step === 'code2') body = codeForm();
+  else body = pwForm(u && u.hasPassword ? 'Set a new password' : 'Create a password', u && u.hasPassword ? `You’re signed in as ${esc(u.first)} ${esc(u.last)}. Choose a new password for next time.` : `You’re signed in as ${esc(u ? u.first + ' ' + u.last : '')}. Add a password so you can sign in straight away next time – or skip and keep using emailed codes.`, 'Not now');
+  const steps = reg ? `<ol class="reg-steps">${['Details', 'Verify email', 'Password', 'Done'].map((t, i) => `<li class="${i + 1 < r.step ? 'done' : i + 1 === r.step ? 'on' : ''}">${i + 1}. ${t}</li>`).join('')}</ol>` : '';
   w.innerHTML = `<div class="banner"><b>CONCEPT PROTOTYPE</b>${BANNER}</div>
     <div class="topbar"><div class="tb-in"><div class="brand"><span class="mark" aria-hidden="true"></span><span class="bn">Logistics</span></div><span class="concept">Unofficial concept</span></div></div>
-    <main class="reg-main"><div class="reg-card"><ol class="reg-steps">${steps}</ol>${body}</div></main>`;
+    <main class="reg-main"><div class="reg-card">${steps}${body}</div><p class="reg-foot">${LIVE ? 'Sign-in codes are really emailed. Booking and chase emails in the app are simulated.' : 'Demo mode – no emails are sent. Accounts are only kept in this browser.'}</p></main>`;
   w.scrollTop = 0;
-  const f = w.querySelector('input.bad') || w.querySelector('input');
-  if (f) f.focus(); else { const b = w.querySelector('[data-act=regdone]'); if (b) b.focus(); }
+  const f = w.querySelector('input.bad') || [...w.querySelectorAll('input:not([hidden])')].find(i => !i.value) || w.querySelector('input:not([hidden])');
+  if (f) f.focus(); else { const d = w.querySelector('[data-auth=done]'); if (d) d.focus(); }
 }
+
+async function authSend(field) {
+  const r = auth; r.busy = true; r.err = {}; renderAuth();
+  const res = await api({ action: 'send', purpose: r.mode === 'register' ? 'register' : 'signin', email: r.email, first: r.first, last: r.last });
+  r.busy = false;
+  if (!res.ok) { r.err[field] = authMsg(res); return renderAuth(); }
+  r.sentAt = Date.now(); r.resendAt = Date.now() + 30000; r.typed = ''; r.demoCode = res.demoCode; if (res.first) r.first = res.first;
+  r.step = r.mode === 'register' ? 2 : 'code2'; renderAuth();
+  toast(LIVE ? `Code sent to ${r.email}` : 'Code “sent” – demo mode, no email sent');
+}
+async function authVerify(c) {
+  const r = auth; r.typed = c; r.err = {};
+  if (c.length !== 6) { r.err.code = 'Enter the 6-digit code from the email'; return renderAuth(); }
+  r.busy = true; renderAuth();
+  const res = await api({ action: 'verify', email: r.email, code: c });
+  r.busy = false;
+  if (!res.ok) { r.err.code = authMsg(res); return renderAuth(); }
+  if (!res.token) { r.err.code = 'The sign-in service needs updating – deploy the latest version of the script.'; return renderAuth(); }
+  setSession(res);
+  if (r.mode === 'register') { r.step = 3; return renderAuth(); }
+  if (!res.user.hasPassword || r.forgot) { r.step = 'setpw'; return renderAuth(); }
+  finishSignin();
+}
+async function authLogin(password) {
+  const r = auth; r.busy = true; r.err = {}; renderAuth();
+  const res = await api({ action: 'login', email: r.email, password });
+  r.busy = false;
+  if (!res.ok) { r.err.password = authMsg(res); return renderAuth(); }
+  setSession(res); finishSignin();
+}
+async function authSetPw(password) {
+  const r = auth; r.busy = true; r.err = {}; renderAuth();
+  const res = await api({ action: 'setpw', token: SESSION && SESSION.token, password });
+  r.busy = false;
+  if (!res.ok) {
+    if (res.error === 'session') { SESSION = null; lsSet(SESSION_KEY, null); applyUser(); return openAuth('signin', { email: r.email, note: AUTH_ERR.session }); }
+    r.err.password = authMsg(res); return renderAuth();
+  }
+  SESSION.user = res.user; lsSet(SESSION_KEY, SESSION); applyUser();
+  if (r.mode === 'register') { r.step = 4; return renderAuth(); }
+  finishSignin('Password saved');
+}
+
+document.addEventListener('click', e => {
+  const el = e.target.closest('[data-auth]'); if (!el) return;
+  const a = el.dataset.auth, r = auth;
+  if (a === 'register' || a === 'goregister') return openAuth('register', { email: r && r.email });
+  if (a === 'gosignin' || a === 'signinpage') return openAuth('signin', { email: r && r.email });
+  if (a === 'signout') {
+    if (SESSION && SESSION.token) api({ action: 'signout', token: SESSION.token });
+    SESSION = null; lsSet(SESSION_KEY, null); applyUser(); close();
+    return openAuth('signin', { note: 'You’ve signed out.' });
+  }
+  if (a === 'guest') { SESSION = { guest: true }; lsSet(SESSION_KEY, SESSION); applyUser(); closeAuth(); return toast('Browsing as a guest – sign in to use your own account'); }
+  if (!r) return;
+  if (a === 'pweye') { const i = el.previousElementSibling, show = i.type === 'password'; i.type = show ? 'text' : 'password'; el.textContent = show ? 'Hide' : 'Show'; el.setAttribute('aria-label', show ? 'Hide password' : 'Show password'); return; }
+  if (a === 'usecode' || a === 'forgot') { const f = document.querySelector('#authLogin [name=email]'); if (f) r.email = f.value.trim().toLowerCase(); r.forgot = a === 'forgot'; r.step = 'code1'; r.err = {}; r.note = ''; return renderAuth(); }
+  if (a === 'changeemail') { r.step = r.mode === 'register' ? 1 : 'code1'; r.err = {}; return renderAuth(); }
+  if (a === 'resend') { if (r.busy) return; const wait = Math.ceil((r.resendAt - Date.now()) / 1000); if (wait > 0) return toast(`Please wait ${wait}s before asking for another code`); return authSend('code'); }
+  if (a === 'skippw') { if (r.mode === 'register') { r.step = 4; return renderAuth(); } return finishSignin(); }
+  if (a === 'done') return finishSignin();
+});
+document.addEventListener('submit', e => {
+  const fm = e.target; if (!auth || !['authReg', 'authCodeReq', 'authVerify', 'authLogin', 'authSetPw'].includes(fm.id)) return;
+  e.preventDefault(); if (auth.busy) return;
+  const f = new FormData(fm), g = k => String(f.get(k) || '').trim().replace(/\s+/g, ' '), r = auth;
+  if (fm.id === 'authVerify') return authVerify(g('code').replace(/\D/g, ''));
+  if (fm.id === 'authSetPw') {
+    const p = String(f.get('password') || ''), c = String(f.get('confirm') || ''); r.err = {};
+    if (p.length < 8) r.err.password = 'Use at least 8 characters.';
+    else if (p !== c) r.err.confirm = 'The passwords don’t match.';
+    if (Object.keys(r.err).length) return renderAuth();
+    return authSetPw(p);
+  }
+  r.email = g('email').toLowerCase(); r.err = {};
+  if (fm.id === 'authReg') { r.first = g('first'); r.last = g('last'); if (!r.first) r.err.first = 'Enter your first name'; if (!r.last) r.err.last = 'Enter your surname'; }
+  if (!r.email) r.err.email = 'Enter your email address';
+  else if (!validEmail(r.email)) r.err.email = `Enter a valid email address, like name@${REG_DOMAIN}`;
+  // In live mode the service decides who may register (it also allows any extra addresses listed there).
+  else if (fm.id === 'authReg' && !LIVE && !r.email.endsWith('@' + REG_DOMAIN)) r.err.email = AUTH_ERR.domain;
+  const pass = String(f.get('password') || '');
+  if (fm.id === 'authLogin' && !pass) r.err.password = 'Enter your password';
+  if (Object.keys(r.err).length) return renderAuth();
+  if (fm.id === 'authLogin') return authLogin(pass);
+  return authSend('email');
+});
+
 function applyUser() {
-  REDS10_STAFF = USER.first + ' ' + USER.last;
-  const u = document.querySelector('.user');
-  u.querySelector('.av').textContent = (USER.first[0] + USER.last[0]).toUpperCase();
-  u.querySelector('b').innerHTML = `${esc(USER.first)}<span class="ln"> ${esc(USER.last)}</span>`;
+  const u = SESSION && SESSION.user, el = document.querySelector('.user');
+  REDS10_STAFF = u ? `${u.first} ${u.last}` : 'Site Logistics';
+  el.querySelector('.av').textContent = u ? (u.first[0] + u.last[0]).toUpperCase() : 'G';
+  el.querySelector('.lia').textContent = u ? 'Logged in as ' : 'Browsing as ';
+  el.querySelector('b').innerHTML = u ? `${esc(u.first)}<span class="ln"> ${esc(u.last)}</span>` : 'Guest';
+  const b = el.querySelector('.signout'); b.textContent = u ? 'Sign out' : 'Sign in'; b.dataset.auth = u ? 'signout' : 'signinpage';
 }
-const BANNER = LIVE ? 'Unofficial · fictional data · booking emails are simulated – registration sends a real verification code · supports, does not replace, MOD access procedures' : 'Unofficial · fictional data · no emails are sent · supports, does not replace, MOD access procedures';
-if (LIVE) { document.querySelector('.banner').innerHTML = `<b>CONCEPT PROTOTYPE</b>${BANNER}`; const lg = document.querySelector('.legal'); lg.textContent = lg.textContent.replace('no emails are sent', 'booking emails are simulated (only the registration code is really emailed)'); }
-window.addEventListener('hashchange', () => { if (location.hash === '#register' && !reg) openReg(); });
+const BANNER = LIVE ? 'Unofficial · fictional data · booking emails are simulated – sign-in codes are really emailed · supports, does not replace, MOD access procedures' : 'Unofficial · fictional data · no emails are sent · supports, does not replace, MOD access procedures';
+if (LIVE) { document.querySelector('.banner').innerHTML = `<b>CONCEPT PROTOTYPE</b>${BANNER}`; const lg = document.querySelector('.legal'); lg.textContent = lg.textContent.replace('no emails are sent', 'booking emails are simulated (only sign-in codes are really emailed)'); }
+window.addEventListener('hashchange', () => {
+  if (location.hash === '#register' && !(auth && auth.mode === 'register')) openAuth('register');
+  if (location.hash === '#signin' && !(auth && auth.mode === 'signin')) openAuth('signin');
+});
 applyUser();
-if (location.hash === '#register') openReg();
+if (location.hash === '#register') openAuth('register');
+else if (!SESSION || location.hash === '#signin') openAuth('signin');
+else if (SESSION.token) api({ action: 'me', token: SESSION.token }).then(res => {
+  if (res.ok) { SESSION.user = res.user; lsSet(SESSION_KEY, SESSION); applyUser(); }
+  else if (res.error === 'session') { SESSION = null; lsSet(SESSION_KEY, null); applyUser(); openAuth('signin', { note: AUTH_ERR.session }); }
+});
 render();
 </script>
 </body>
