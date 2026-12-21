@@ -344,6 +344,7 @@ label.f input, label.f select { display: block; width: 100%; margin-top: 4px; pa
 .tabs-in::-webkit-scrollbar { display: none; }
 .tab { white-space: nowrap; flex: none; }
 .tm { display: none; }
+#h-title.dash { max-width: 640px; }
 @media (max-width: 560px) { .tab { padding: 12px 8px 10px; font-size: 14.5px; } .tw { display: none; } .tm { display: inline; } }
 .dstats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; margin: -50px 0 16px; position: relative; }
 .stat.ink { border-top-color: var(--ink); } .stat.amb { border-top-color: var(--amber); }
@@ -784,7 +785,7 @@ function renderHistory() {
 }
 function render() {
   const HERO = {
-    dashboard: ['Today on site', 'Live highlights for today – who’s on site, what’s due at the gate and anything that needs attention.'],
+    dashboard: [`Today on site – ${parse(TODAY).getDate()}\u00a0${['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'][parse(TODAY).getMonth()]}\u00a0${parse(TODAY).getFullYear()}`, 'Live highlights for today – who’s on site, what’s due at the gate and anything that needs attention.'],
     bookings: ['Guardroom Bookings', 'All personnel and deliveries must be arranged with the guardroom at least 24 hours prior to arrival.'],
     register: ['Site register', 'Everyone signs in and out with the gate QR code – a live list for the fire roll call, plus attendance history.'],
     history: ['Delivery history', 'Record of all deliveries since the project commenced on 3 November 2026.']
@@ -798,6 +799,7 @@ function render() {
   document.getElementById('h-title').textContent = HERO[view][0];
   document.getElementById('h-sub').textContent = HERO[view][1];
   document.title = view === 'dashboard' ? 'Site Ops' : `${HERO[view][0]} · Site Ops`;
+  document.getElementById('h-title').classList.toggle('dash', view === 'dashboard');
   if (view === 'history') renderHistory();
   if (view === 'dashboard' || view === 'register') { renderSite(); loadRegister(); }
   const end = addDays(TODAY, range);
