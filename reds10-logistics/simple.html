@@ -918,7 +918,7 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape') close(); });
    REG_API = the Google Apps Script web app URL (see email-service/Code.gs). When set, a real
    verification email is sent and the code is checked on the server. When empty, demo mode:
    no email is sent and the would-be email is shown on screen. */
-const REG_API = '';
+const REG_API = 'https://script.google.com/macros/s/AKfycbxjEhcoTCZxyc7-GzdypnOAuh0NQm8IbMifTP_XQIRmM2pivMwrN5gZZDMXl2IL42ec8A/exec';
 const LIVE = !!REG_API;
 let reg = null;
 const REG_DOMAIN = 'reds10.com';
