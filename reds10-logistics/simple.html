@@ -476,6 +476,63 @@ body.gated > *:not(.reg-wrap):not(.toast):not(script) { display: none !important
   body.printing .poster { border-radius: 0; padding: 30px; }
   body.printing .poster h2 { font-size: 72px; } body.printing .poster .qr { max-width: 420px; } body.printing .poster ol { font-size: 22px; }
 }
+/* ---------- Workforce ---------- */
+:root { --c1: #2F4B6E; --c2: #D6E0EB; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --c1: #8FB4F5; --c2: #243247; } }
+:root[data-theme="dark"] { --c1: #8FB4F5; --c2: #243247; }
+.wtabs { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; margin: 0 0 14px; padding: 2px 0; scroll-margin-top: 12px; }
+.wtabs::-webkit-scrollbar { display: none; }
+.wtabs button { flex: none; border: 1px solid var(--line); background: var(--card); color: var(--ink); border-radius: 99px; padding: 7px 14px; font-weight: 700; font-size: 14px; white-space: nowrap; }
+.wtabs button:hover { border-color: var(--muted); }
+.wtabs button.on { background: var(--ink); color: var(--card); border-color: var(--ink); }
+.dstats.wf-mini { margin: 0 0 16px; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); }
+.wf-mini .stat { cursor: default; }
+.wf-mini .stat:hover { transform: none; box-shadow: var(--shadow); }
+.rowlink { cursor: pointer; }
+.rowlink:hover, .rowlink:focus-visible { background: var(--bg); outline: none; }
+.drow .btn { flex: none; padding: 4px 10px; font-size: 12.5px; }
+.pbar { height: 10px; border-radius: 99px; background: var(--line); overflow: hidden; }
+.pbar i { display: block; height: 100%; background: var(--c1); border-radius: inherit; }
+.pbar.ok i { background: var(--green); } .pbar.over i { background: var(--red); }
+.rollbar { display: flex; align-items: center; gap: 10px 14px; flex-wrap: wrap; padding: 0 16px 14px; border-bottom: 1px solid var(--line); font-size: 14px; }
+.rollbar .pbar { flex: 1 1 100%; }
+.rollbar .btn { margin-left: auto; }
+.roll { display: flex; align-items: center; gap: 12px; padding: 11px 16px; border-bottom: 1px solid var(--line); cursor: pointer; }
+.roll:last-child { border-bottom: 0; }
+.roll input { width: 22px; height: 22px; flex: none; accent-color: var(--green); margin: 0; }
+.roll .m { flex: 1; min-width: 0; } .roll .m b { display: block; } .roll .m span { color: var(--muted); font-size: 12.5px; }
+.roll .rk { font-size: 12.5px; color: var(--muted); white-space: nowrap; }
+.roll.on { background: var(--green-bg); } .roll.on .rk { color: var(--green); font-weight: 700; }
+.legend { display: flex; gap: 16px; flex-wrap: wrap; font-size: 13px; color: var(--muted); margin-bottom: 6px; }
+.legend i { display: inline-block; width: 12px; height: 12px; border-radius: 3px; margin-right: 6px; vertical-align: -1px; }
+.lg-e { background: var(--c2); border: 1.5px dashed var(--c1); } .lg-v { background: var(--c1); }
+.bc { margin-top: 10px; }
+.bc-plot { position: relative; height: 180px; margin: 8px 0 0 28px; border-bottom: 1px solid var(--muted); }
+.bc-g { position: absolute; left: 0; right: 0; border-top: 1px dashed var(--line); }
+.bc-g span { position: absolute; left: -28px; top: -8px; width: 22px; text-align: right; font-size: 11px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.bc-cols { position: absolute; inset: 0; display: flex; gap: 2px; }
+.bc-col { flex: 1; min-width: 0; position: relative; display: flex; align-items: flex-end; justify-content: center; outline: none; border-radius: 4px 4px 0 0; }
+.bc-col:hover, .bc-col:focus-visible { background: color-mix(in srgb, var(--ink) 7%, transparent); }
+.bc-e { position: absolute; bottom: 0; left: 50%; transform: translateX(-50%); width: 72%; max-width: 40px; background: var(--c2); border: 1.5px dashed var(--c1); border-bottom: 0; border-radius: 4px 4px 0 0; }
+.bc-v { position: relative; width: 72%; max-width: 40px; background: var(--c1); border-radius: 4px 4px 0 0; }
+.bc-v.in { width: 34%; max-width: 18px; }
+.bc-tip { display: none; position: absolute; top: 4px; left: 50%; transform: translateX(-50%); z-index: 2; background: var(--char); color: #fff; font-size: 12px; line-height: 1.4; padding: 6px 9px; border-radius: 8px; white-space: nowrap; pointer-events: none; }
+.bc-col:hover .bc-tip, .bc-col:focus-visible .bc-tip { display: block; }
+.bc-col:nth-child(-n+3) .bc-tip { left: 0; transform: none; }
+.bc-col:nth-last-child(-n+3) .bc-tip { left: auto; right: 0; transform: none; }
+.bc-x { display: flex; gap: 2px; margin-left: 28px; padding-top: 4px; }
+.bc-x span { flex: 1; min-width: 0; text-align: center; font-size: 11px; line-height: 1.2; color: var(--muted); overflow: hidden; }
+.ctab { margin-top: 10px; font-size: 13px; }
+.ctab summary { cursor: pointer; color: var(--muted); font-weight: 700; }
+.ctab table { margin-top: 8px; border: 1px solid var(--line); }
+.bc-x b, .bc-x em { display: block; font-weight: 400; font-style: normal; }
+.bc-x em.now { font-weight: 800; color: var(--ink); }
+@media (max-width: 560px) { .bc-x b { display: none; } }
+.ctab .atable thead, .atable.plain thead { display: table-header-group; } .ctab .atable tbody tr, .atable.plain tbody tr { display: table-row; } .ctab .atable tbody td, .atable.plain tbody td { display: table-cell; padding: 8px 12px !important; border-bottom: 1px solid var(--line); }
+.atable.plain tbody td:first-child { padding-left: 16px !important; }
+.rollprint table { width: 100%; border-collapse: collapse; text-align: left; font-size: 14px; margin-top: 12px; }
+.rollprint th, .rollprint td { border: 1px solid #9AA3AD; padding: 6px 8px; }
+@media (max-width: 760px) { .dstats.wf-mini { grid-template-columns: 1fr 1fr; } }
 </style>
 </head>
 <body>
@@ -486,6 +543,7 @@ body.gated > *:not(.reg-wrap):not(.toast):not(script) { display: none !important
 <section class="hero"><div class="hero-in">
   <div><div class="eyebrow">Harbour Point accommodation (fictional) · <span id="today"></span></div><h1 id="h-title">Today on site</h1><p id="h-sub"></p></div>
   <div class="seg" id="seg-range" role="tablist"><button data-range="7">Next 7 days</button><button data-range="28">Next 4 weeks</button></div>
+  <div class="seg" id="seg-reg" role="tablist" aria-label="Site register sections" hidden><button data-regsub="register">Register</button><button data-regsub="workforce">Workforce</button></div>
 </div></section>
 <div class="wrap">
   <div id="v-dash" hidden></div>
@@ -787,7 +845,7 @@ function render() {
   const HERO = {
     dashboard: [`Today on site – ${parse(TODAY).getDate()}\u00a0${['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'][parse(TODAY).getMonth()]}\u00a0${parse(TODAY).getFullYear()}`, 'Live highlights for today – who’s on site, what’s due at the gate and anything that needs attention.'],
     bookings: ['Guardroom Bookings', 'All personnel and deliveries must be arranged with the guardroom at least 24 hours prior to arrival.'],
-    register: ['Site register', 'Everyone signs in and out with the gate QR code – a live list for the fire roll call, plus attendance history.'],
+    register: regSub === 'workforce' ? ['Workforce', 'Headcount, inductions, competency, fire roll call, forecasting and trends – built on the QR site register.'] : ['Site register', 'Everyone signs in and out with the gate QR code – a live list for the fire roll call, plus attendance history.'],
     history: ['Delivery history', 'Record of all deliveries since the project commenced on 3 November 2026.']
   };
   document.querySelectorAll('.tab[data-view]').forEach(b => { b.classList.toggle('on', b.dataset.view === view); if (b.dataset.view === view) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); });
@@ -796,6 +854,8 @@ function render() {
   document.getElementById('v-register').hidden = view !== 'register';
   document.getElementById('v-history').hidden = view !== 'history';
   document.getElementById('seg-range').hidden = view !== 'bookings';
+  document.getElementById('seg-reg').hidden = view !== 'register';
+  document.querySelectorAll('[data-regsub]').forEach(b => b.classList.toggle('on', b.dataset.regsub === regSub));
   document.getElementById('h-title').textContent = HERO[view][0];
   document.getElementById('h-sub').textContent = HERO[view][1];
   document.title = view === 'dashboard' ? 'Site Ops' : `${HERO[view][0]} · Site Ops`;
@@ -1459,6 +1519,7 @@ function renderDash() {
 /* ---- site register (staff) ---- */
 function renderRegister() {
   const el = document.getElementById('v-register');
+  if (regSub === 'workforce') return renderWorkforce(el);
   const { vs, onsite, old, today } = siteNow(), ready = !!REGD.visits, N = n => ready ? n : '–';
   const nob = onsite.filter(v => !v.briefing).length, cars = onsite.filter(v => v.car).length;
   const pRow = v => `<div class="item"><span class="pav" aria-hidden="true">${esc(initials(v))}</span><div class="main"><div class="nm">${esc(fullName(v))}</div>
@@ -1598,6 +1659,223 @@ setInterval(() => {
   if (view === 'dashboard' || view === 'register') loadRegister(true);
 }, 30000);
 document.addEventListener('visibilitychange', () => { if (!document.hidden && SESSION && (view === 'dashboard' || view === 'register')) loadRegister(true); });
+
+/* ---------- Workforce (under Site register) ----------
+   Built on the QR site register. Competency records, parking capacity and roll-call ticks are
+   simulated prototype data kept in this browser only – no card numbers or documents are stored. */
+const WF_KEY = KEY + '-workforce';
+let WF = lsGet(WF_KEY) || {};
+WF.comp = WF.comp || {}; WF.parking = WF.parking || 40; WF.roll = WF.roll || null;
+const wfSave = () => lsSet(WF_KEY, WF);
+let regSub = lsGet(KEY + '-regsub') === 'workforce' ? 'workforce' : 'register';
+const WTABS = { overview: 'Overview', roll: 'Fire roll call', directory: 'Directory', inductions: 'Inductions', competency: 'Competency', forecast: 'Forecast', analytics: 'Analytics' };
+let wtab = WTABS[lsGet(KEY + '-wtab')] ? lsGet(KEY + '-wtab') : 'overview';
+let wdf = { q: '', co: '', st: '' }, aper = 'daily';
+const QUALS = ['CSCS card', 'IPAF (MEWP)', 'PASMA (towers)', 'SMSTS', 'SSSTS', 'First aid at work', 'Asbestos awareness', 'Working at height', 'Manual handling', 'Fire marshal'];
+const CSCS = ['Green – Labourer', 'Blue – Skilled worker', 'Gold – Supervisor', 'Black – Manager', 'Red – Trainee', 'White – Professionally qualified'];
+const spentMs = v => v.outAt ? new Date(v.outAt) - new Date(v.inAt) : isOpen(v) && dayOf(v.inAt) === TODAY ? Date.now() - new Date(v.inAt) : 0;
+const hrs = ms => { const h = ms / 36e5; return (h >= 100 ? Math.round(h) : Math.round(h * 10) / 10) + 'h'; };
+const compStatus = r => !r.expiry ? 'ok' : r.expiry < TODAY ? 'exp' : r.expiry <= addDays(TODAY, 30) ? 'soon' : 'ok';
+const STAT = { ok: ['g', 'Valid'], soon: ['a', 'Expires soon'], exp: ['r', 'Expired'], none: ['a', 'No CSCS recorded'] };
+const cscsOf = key => (WF.comp[key] || []).find(r => r.type === 'CSCS card');
+function people() {
+  const m = new Map();
+  (REGD.visits || []).slice().sort((a, b) => a.inAt.localeCompare(b.inAt)).forEach(v => {
+    const k = norm(fullName(v)); let p = m.get(k);
+    if (!p) { p = { key: k, visits: [], firstSeen: v.inAt, inducted: '', ms: 0, onsite: null }; m.set(k, p); }
+    Object.assign(p, { first: v.first, last: v.last, company: v.company, trade: v.trade, lastSeen: v.inAt });
+    p.visits.push(v); p.ms += spentMs(v);
+    if (v.briefing && !p.inducted) p.inducted = v.inAt;
+    if (isOpen(v) && dayOf(v.inAt) === TODAY) p.onsite = v;
+  });
+  return [...m.values()].sort((a, b) => a.last.localeCompare(b.last) || a.first.localeCompare(b.first));
+}
+const sTag = s => `<span class="tag ${STAT[s][0]}">${STAT[s][1]}</span>`;
+const cscsTag = p => { const c = cscsOf(p.key); return c ? `${sTag(compStatus(c))}` : sTag('none'); };
+const ctab = (head, rows) => `<details class="ctab"><summary>Show as table</summary><table class="atable"><thead><tr>${head.map(h => `<th>${h}</th>`).join('')}</tr></thead><tbody>${rows.map(r => `<tr>${r.map(c => `<td>${c}</td>`).join('')}</tr>`).join('')}</tbody></table></details>`;
+/* Vertical bars, one hue. pts: [{l, v, e (optional, expected), tip}] – e is drawn as a lighter, dashed "booked" bar behind. */
+function bars(pts, unit) {
+  const max = Math.max(1, ...pts.map(p => Math.max(p.v || 0, p.e || 0)));
+  const nice = max <= 5 ? 5 : max <= 10 ? 10 : Math.ceil(max / 5) * 5;
+  const grid = [nice, Math.round(nice / 2), 0].map(g => `<div class="bc-g" style="bottom:${g / nice * 100}%"><span>${g}</span></div>`).join('');
+  return `<div class="bc" role="img" aria-label="${esc(unit)} by period"><div class="bc-plot">${grid}<div class="bc-cols">${pts.map(p => `<div class="bc-col" tabindex="0">
+      ${p.e ? `<i class="bc-e" style="height:${p.e / nice * 100}%"></i>` : ''}${p.v != null ? `<i class="bc-v${p.e != null ? ' in' : ''}" style="height:${p.v / nice * 100}%"></i>` : ''}
+      <span class="bc-tip">${p.tip}</span></div>`).join('')}</div></div>
+    <div class="bc-x">${pts.map(p => `<span>${p.l}</span>`).join('')}</div></div>`;
+}
+const hbars = (list, fmtV) => { const max = Math.max(1, ...list.map(x => x[1])); return list.map(([l, n]) => `<div class="cobar"><div class="top"><span>${esc(l)}</span><b>${fmtV ? fmtV(n) : n}</b></div><div class="bar"><i style="width:${Math.round(n / max * 100)}%"></i></div></div>`).join(''); };
+const countBy = (list, k) => { const o = {}; list.forEach(v => { o[v[k]] = (o[v[k]] || 0) + 1; }); return Object.entries(o).sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])); };
+
+function renderWorkforce(el) {
+  const { onsite, old } = siteNow(), ready = !!REGD.visits, N = n => ready ? n : '–', ps = people();
+  const ind = ps.filter(p => p.inducted).length;
+  const recs = Object.values(WF.comp).flat(), alerts = recs.filter(r => compStatus(r) !== 'ok').length;
+  const noCscs = onsite.filter(v => !cscsOf(norm(fullName(v)))).length;
+  const head = `<div class="dstats">
+      ${tile('ok', N(onsite.length), 'Live headcount', ready ? `${plural(new Set(onsite.map(v => v.company)).size, 'company', 'companies')} on site` : 'Loading…', 'Overview ↓', 'data-wtab="overview"')}
+      ${tile('ink', N(ps.length), 'Workforce directory', 'People registered (90 days)', 'Directory ↓', 'data-wtab="directory"')}
+      ${tile(ps.length && ind < ps.length ? 'amb' : 'ok', ready && ps.length ? Math.round(ind / ps.length * 100) + '%' : N(0), 'Inducted', ready ? `${ind} of ${ps.length} people` : '', 'Inductions ↓', 'data-wtab="inductions"')}
+      ${tile(alerts ? 'bad' : noCscs ? 'amb' : 'ok', alerts, 'Competency alerts', `${noCscs} on site with no CSCS recorded`, 'Competency ↓', 'data-wtab="competency"')}
+    </div>${regBanner()}
+    <nav class="wtabs" id="wf-nav" aria-label="Workforce sections">${Object.entries(WTABS).map(([k, l]) => `<button class="${wtab === k ? 'on' : ''}" data-wtab="${k}"${wtab === k ? ' aria-current="true"' : ''}>${l}</button>`).join('')}</nav>`;
+  let body = '';
+  if (!ready) body = `<div class="hcard"><div class="empty">${REGD.err ? esc(REGD.err) : 'Loading the site register…'}</div></div>`;
+  else if (wtab === 'overview') {
+    const cars = onsite.filter(v => v.car).length, cap = WF.parking, pct = Math.min(100, Math.round(cars / cap * 100));
+    body = `<div class="dgrid">
+      <section class="dcard g"><div class="col-h"><h2>Company breakdown</h2><span class="count">${onsite.length}</span></div><div class="dbody">${onsite.length ? hbars(countBy(onsite, 'company')) : '<div class="empty">No one on site right now.</div>'}</div></section>
+      <section class="dcard"><div class="col-h"><h2>Trade breakdown</h2><span class="count">${onsite.length}</span></div><div class="dbody">${onsite.length ? hbars(countBy(onsite, 'trade')) : '<div class="empty">No one on site right now.</div>'}</div></section>
+      <section class="dcard ${cars > cap ? 'r' : ''}"><div class="col-h"><h2>Parking monitor</h2></div><div class="dbody">
+        <div class="dbig"><b style="color:var(--ink)">${cars}</b><span>of ${cap} spaces used · ${Math.max(0, cap - cars)} free</span></div>
+        <div class="pbar${cars > cap ? ' over' : ''}"><i style="width:${pct}%"></i></div>
+        ${cars > cap ? '<p class="reg-note warn" style="margin:12px 0 0">More cars than spaces – check the car park.</p>' : ''}
+        <label class="f">Car park spaces<input type="number" min="1" max="999" data-wf="parking" value="${cap}" style="max-width:120px"></label>
+        <p class="hc-s" style="margin:8px 0 0">From people on site who answered “arrived by car” at check-in.</p></div></section>
+    </div>
+    <section class="hcard" style="margin-top:16px"><div class="col-h"><h2>Attendance records</h2></div><div class="dbody">Arrival, departure and hours on site for every visit are in <button class="link" data-regsub="register" data-go2="reg-hist" style="font-size:inherit">Register → Attendance history</button>, with filters and CSV download.</div></section>`;
+  } else if (wtab === 'roll') {
+    const list = [...old, ...onsite], r = WF.roll && dayOf(WF.roll.at) === TODAY ? WF.roll : null, marks = r ? r.marks : {};
+    const done = list.filter(v => marks[v.id]).length;
+    body = `<section class="hcard"><div class="col-h"><h2>Fire roll call</h2><span class="count">${done} / ${list.length}</span><button class="btn add" data-act="rollprint">Print list</button></div>
+      <p class="reg-note warn" style="margin:12px 16px">Live list from the QR register – <b>subject to verification</b>. Check with the gate, site office and anyone signed in by the site team. Follow the site fire plan; this list supports it.</p>
+      <div class="rollbar"><div class="pbar ok"><i style="width:${list.length ? Math.round(done / list.length * 100) : 0}%"></i></div><span>${r ? `Roll call started ${hm(r.at)} · <b>${done}</b> of ${list.length} accounted for` : 'Tap “Start roll call” at the muster point, then tick people off.'}</span>
+        <button class="btn ${r ? '' : 'red'}" data-act="rollnew">${r ? 'Restart' : 'Start roll call'}</button></div>
+      ${list.map(v => `<label class="roll${marks[v.id] ? ' on' : ''}"><input type="checkbox" data-roll="${esc(v.id)}"${marks[v.id] ? ' checked' : ''}${r ? '' : ' disabled'}><span class="pav" aria-hidden="true">${esc(initials(v))}</span><span class="m"><b>${esc(fullName(v))}</b><span>${esc(v.company)} · ${esc(v.trade)} · in ${hm(v.inAt)}${dayOf(v.inAt) < TODAY ? ' on ' + esc(fmt(dayOf(v.inAt))) + ' – not signed out' : ''}</span></span><span class="rk">${marks[v.id] ? 'Accounted for' : r ? 'Not yet' : ''}</span></label>`).join('') || '<div class="empty">No one is signed in on site.</div>'}</section>`;
+  } else if (wtab === 'directory') {
+    const q = wdf.q.trim().toLowerCase();
+    const list = ps.filter(p => (!q || [p.first, p.last, p.company, p.trade].join(' ').toLowerCase().includes(q)) && (!wdf.co || p.company === wdf.co)
+      && (!wdf.st || (wdf.st === 'on' ? p.onsite : wdf.st === 'noind' ? !p.inducted : wdf.st === 'comp' ? (!cscsOf(p.key) || compStatus(cscsOf(p.key)) !== 'ok') : true)));
+    const cos = [...new Set(ps.map(p => p.company))].sort((a, b) => a.localeCompare(b)), sel = (a, b) => a === b ? ' selected' : '';
+    body = `<section class="hcard"><div class="col-h"><h2>Workforce directory</h2><span class="count">${list.length}</span></div>
+      <div class="hfilt rfilt open"><label class="hf q"><span>Search</span><input id="wd-q" type="search" data-wd="q" value="${esc(wdf.q)}" placeholder="Name, company or trade" autocomplete="off"></label>
+        <label class="hf"><span>Company</span><select data-wd="co"><option value="">All companies</option>${cos.map(c => `<option${sel(c, wdf.co)}>${esc(c)}</option>`).join('')}</select></label>
+        <label class="hf"><span>Show</span><select data-wd="st"><option value="">Everyone</option><option value="on"${sel('on', wdf.st)}>On site now</option><option value="noind"${sel('noind', wdf.st)}>Not inducted</option><option value="comp"${sel('comp', wdf.st)}>CSCS missing or expiring</option></select></label></div>
+      <table class="atable"><thead><tr><th>Name</th><th>Company / trade</th><th>Last on site</th><th class="num">Visits</th><th class="num">Hours</th><th>Induction</th><th>CSCS</th></tr></thead><tbody>
+      ${list.map(p => `<tr class="rowlink" data-wfp="${p.key}" tabindex="0"><td class="an"><b>${esc(p.first)} ${esc(p.last)}</b>${p.onsite ? ' <span class="tag g">On site</span>' : ''}</td><td class="dsk">${esc(p.company)}<div class="sm">${esc(p.trade)}</div></td>
+        <td class="dsk nw">${esc(fmt(dayOf(p.lastSeen)))}</td><td class="num dsk">${p.visits.length}</td><td class="num dsk">${hrs(p.ms)}</td>
+        <td class="dsk">${p.inducted ? '<span class="tag g">Inducted</span>' : '<span class="tag a">Not inducted</span>'}</td><td class="dsk">${cscsTag(p)}</td>
+        <td class="mob">${esc(p.company)} · ${esc(p.trade)}<br>Last on site ${esc(fmt(dayOf(p.lastSeen)))} · ${plural(p.visits.length, 'visit')} · ${hrs(p.ms)}<div style="margin-top:4px">${p.inducted ? '<span class="tag g">Inducted</span>' : '<span class="tag a">Not inducted</span>'} ${cscsTag(p)}</div></td></tr>`).join('') || `<tr><td colspan="7" class="empty">${ps.length ? 'No one matches.' : 'No one has signed in yet. People are added here automatically the first time they sign in with the QR code.'}</td></tr>`}
+      </tbody></table><div class="rhint">Tap a person for their attendance and competency records. Everyone who signed in during the last 90 days is listed.</div></section>`;
+  } else if (wtab === 'inductions') {
+    const not = ps.filter(p => !p.inducted).sort((a, b) => !!b.onsite - !!a.onsite || b.lastSeen.localeCompare(a.lastSeen)), yes = ps.filter(p => p.inducted).sort((a, b) => b.inducted.localeCompare(a.inducted));
+    const row = p => `<div class="drow rowlink" data-wfp="${p.key}" tabindex="0"><span class="pav" aria-hidden="true">${esc(initials(p))}</span><div class="m"><b>${esc(p.first)} ${esc(p.last)}</b><span>${esc(p.company)} · ${esc(p.trade)}</span></div>${p.inducted ? `<span class="tag g">${esc(fmt(dayOf(p.inducted)))}</span>` : p.onsite ? '<span class="tag r">On site now</span>' : `<span class="tag a">Last here ${esc(fmt(dayOf(p.lastSeen)))}</span>`}</div>`;
+    body = `<section class="hcard"><div class="col-h"><h2>Induction tracker</h2></div><div class="dbody"><div class="dbig"><b>${ind}</b><span>of ${plural(ps.length, 'person', 'people')} inducted</span></div><div class="pbar ok"><i style="width:${ps.length ? Math.round(ind / ps.length * 100) : 0}%"></i></div>
+      <p class="hc-s" style="margin:10px 0 0">Inducted means they answered Yes to “Have you had the site safety briefing?” at check-in. The date is the first visit they said Yes.</p></div></section>
+      <div class="cols"><section class="col bad"><div class="col-h"><h2>Not inducted</h2><span class="count">${not.length}</span></div>${not.map(row).join('') || '<div class="empty">✓ Everyone is inducted.</div>'}</section>
+      <section class="col ok"><div class="col-h"><h2>Inducted</h2><span class="count">${yes.length}</span></div>${yes.map(row).join('') || '<div class="empty">No one yet.</div>'}</section></div>`;
+  } else if (wtab === 'competency') {
+    const rows = []; ps.forEach(p => (WF.comp[p.key] || []).forEach((r, i) => rows.push({ p, r, i, s: compStatus(r) })));
+    const order = { exp: 0, soon: 1, ok: 2 }; rows.sort((a, b) => order[a.s] - order[b.s] || (a.r.expiry || '9').localeCompare(b.r.expiry || '9'));
+    const missing = ps.filter(p => !cscsOf(p.key));
+    body = `<p class="reg-note" style="margin:0 0 14px"><b>Simulated records.</b> The site team records card type and expiry date only – no card numbers, photos or documents. Kept in this browser for the prototype.</p>
+      <div class="cols"><section class="col bad"><div class="col-h"><h2>Expired or expiring</h2><span class="count">${rows.filter(x => x.s !== 'ok').length}</span></div>
+        ${rows.filter(x => x.s !== 'ok').map(x => `<div class="drow rowlink" data-wfp="${x.p.key}" tabindex="0"><div class="m"><b>${esc(x.p.first)} ${esc(x.p.last)} · ${esc(x.r.type)}</b><span>${esc(x.p.company)}${x.r.level ? ' · ' + esc(x.r.level) : ''} · expires ${esc(fmt(x.r.expiry))}</span></div>${sTag(x.s)}</div>`).join('') || '<div class="empty">✓ Nothing expired or expiring in the next 30 days.</div>'}</section>
+      <section class="col"><div class="col-h"><h2>No CSCS card recorded</h2><span class="count">${missing.length}</span></div>
+        ${missing.map(p => `<div class="drow rowlink" data-wfp="${p.key}" tabindex="0"><div class="m"><b>${esc(p.first)} ${esc(p.last)}</b><span>${esc(p.company)} · ${esc(p.trade)}</span></div>${p.onsite ? '<span class="tag g">On site</span>' : ''}<span class="btn">Add</span></div>`).join('') || '<div class="empty">✓ Everyone has a CSCS card recorded.</div>'}</section></div>
+      <section class="hcard" style="margin-top:16px"><div class="col-h"><h2>All competency records</h2><span class="count">${rows.length}</span></div>
+      <table class="atable"><thead><tr><th>Name</th><th>Record</th><th>Expiry</th><th>Status</th></tr></thead><tbody>${rows.map(x => `<tr class="rowlink" data-wfp="${x.p.key}" tabindex="0"><td class="an"><b>${esc(x.p.first)} ${esc(x.p.last)}</b></td><td class="dsk">${esc(x.r.type)}${x.r.level ? `<div class="sm">${esc(x.r.level)}</div>` : ''}</td><td class="dsk nw">${x.r.expiry ? esc(fmt(x.r.expiry)) + ' ' + x.r.expiry.slice(0, 4) : '–'}</td><td class="dsk">${sTag(x.s)}</td><td class="mob">${esc(x.r.type)}${x.r.level ? ' · ' + esc(x.r.level) : ''} · ${x.r.expiry ? 'expires ' + esc(fmt(x.r.expiry)) + ' ' + x.r.expiry.slice(0, 4) : 'no expiry'} ${sTag(x.s)}</td></tr>`).join('') || '<tr><td colspan="4" class="empty">No records yet. Open someone in the Directory to add their CSCS card and qualifications.</td></tr>'}</tbody></table></section>`;
+  } else if (wtab === 'forecast') {
+    const days = []; for (let d = addDays(TODAY, -1), n = 0; n < 5; d = addDays(d, -1)) { const w = parse(d).getDay(); if (w && w < 6) { days.unshift(d); n++; } }
+    for (let i = 0; days.length < 15; i++) { const d = workday(i); if (!days.includes(d)) days.push(d); }
+    const booked = d => S.items.filter(x => x.kind === 'person' && x.date === d).length;
+    const actual = d => new Set((REGD.visits || []).filter(v => dayOf(v.inAt) === d).map(v => norm(fullName(v)))).size;
+    const pts = days.map(d => { const fut = d > TODAY, e = booked(d), a = fut ? null : actual(d); return { l: `<b>${d === TODAY ? 'Today' : DAYS[parse(d).getDay()]}</b><em${d === TODAY ? ' class="now"' : ''}>${parse(d).getDate()}</em>`, e, v: a, tip: `<b>${esc(fmt(d))}</b><br>Booked: ${e}${fut ? '' : `<br>Signed in: ${a}`}` }; });
+    const tE = booked(TODAY), tA = actual(TODAY);
+    const byCo = {}; S.items.filter(x => x.kind === 'person' && x.date === TODAY).forEach(x => { const c = co(x.co).name; byCo[c] = byCo[c] || [0, 0]; byCo[c][0]++; });
+    (REGD.visits || []).filter(v => dayOf(v.inAt) === TODAY).forEach(v => { byCo[v.company] = byCo[v.company] || [0, 0]; byCo[v.company][1]++; });
+    body = `<div class="dstats wf-mini"><div class="stat ink"><div class="n">${tE}</div><div class="l">Expected today</div><div class="s">Personnel booked with the guardroom</div></div>
+        <div class="stat ok"><div class="n">${tA}</div><div class="l">Actual today</div><div class="s">Different people signed in</div></div>
+        <div class="stat ${tA - tE < 0 ? 'amb' : 'ok'}"><div class="n">${tA - tE > 0 ? '+' : ''}${tA - tE}</div><div class="l">Difference</div><div class="s">${tA < tE ? 'Fewer than booked so far' : tA > tE ? 'More than booked – check bookings' : 'Matches bookings'}</div></div></div>
+      <section class="hcard"><div class="col-h"><h2>Labour forecast – expected vs actual</h2></div><div class="dbody">
+        <div class="legend"><span><i class="lg-e"></i>Booked (expected)</span><span><i class="lg-v"></i>Signed in (actual)</span></div>${bars(pts, 'People')}
+        ${ctab(['Day', 'Booked', 'Signed in'], days.map(d => [esc(fmt(d)), booked(d), d > TODAY ? '–' : actual(d)]))}
+        <p class="hc-s" style="margin:10px 0 0">Expected comes from personnel bookings on the Bookings page; actual from the QR register.</p></div></section>
+      <section class="hcard"><div class="col-h"><h2>Today by company</h2></div><table class="atable plain"><thead><tr><th>Company</th><th class="num">Expected</th><th class="num">Signed in</th></tr></thead><tbody>
+        ${Object.entries(byCo).sort((a, b) => a[0].localeCompare(b[0])).map(([c, [e, a]]) => `<tr><td>${esc(c)}</td><td class="num">${e}</td><td class="num">${a}${a < e ? ' <span class="tag a">' + (a - e) + '</span>' : ''}</td></tr>`).join('') || '<tr><td colspan="3" class="empty">No one booked or signed in today.</td></tr>'}</tbody></table></section>`;
+  } else {
+    const B = [];
+    if (aper === 'daily') { for (let d = TODAY, n = 0; n < 14; d = addDays(d, -1)) { const w = parse(d).getDay(); if (w && w < 6) { B.unshift({ k: d, l: `<b>${DAYS[parse(d).getDay()]}</b><em>${parse(d).getDate()}</em>`, name: fmt(d), has: v => dayOf(v.inAt) === d }); n++; } } }
+    else if (aper === 'weekly') { for (let i = 7; i >= 0; i--) { const m = addDays(monday(TODAY), -7 * i), e = addDays(m, 6); B.push({ l: `<em>${parse(m).getDate()}</em><b>${MONTHS[parse(m).getMonth()]}</b>`, name: 'Week of ' + fmt(m), has: v => dayOf(v.inAt) >= m && dayOf(v.inAt) <= e }); } }
+    else { const t = parse(TODAY); for (let i = 2; i >= 0; i--) { const d = new Date(t.getFullYear(), t.getMonth() - i, 1), k = iso(d).slice(0, 7); B.push({ l: `<em>${MONTHS[d.getMonth()]}</em><b>${d.getFullYear()}</b>`, name: MONTHS[d.getMonth()] + ' ' + d.getFullYear(), has: v => v.inAt && dayOf(v.inAt).slice(0, 7) === k }); } }
+    const vs = REGD.visits || [];
+    B.forEach(b => { const l = vs.filter(b.has); b.visits = l.length; b.people = new Set(l.map(v => norm(fullName(v)))).size; b.ms = l.reduce((t, v) => t + spentMs(v), 0); });
+    const inRange = vs.filter(v => B.some(b => b.has(v))), totMs = inRange.reduce((t, v) => t + spentMs(v), 0), closed = inRange.filter(v => v.outAt);
+    const coHrs = {}; inRange.forEach(v => { coHrs[v.company] = (coHrs[v.company] || 0) + spentMs(v); });
+    const busiest = B.slice().sort((a, b) => b.people - a.people)[0];
+    const unit = aper === 'daily' ? 'day' : aper === 'weekly' ? 'week' : 'month';
+    body = `<div class="rtop"><div class="seg" role="tablist" aria-label="Period">${[['daily', 'Daily'], ['weekly', 'Weekly'], ['monthly', 'Monthly']].map(([k, l]) => `<button class="${aper === k ? 'on' : ''}" data-aper="${k}">${l}</button>`).join('')}</div>
+        <span class="hc-s">${aper === 'daily' ? 'Last 14 working days' : aper === 'weekly' ? 'Last 8 weeks' : 'Last 3 months'}</span></div>
+      <div class="dstats wf-mini"><div class="stat ink"><div class="n">${new Set(inRange.map(v => norm(fullName(v)))).size}</div><div class="l">Different people</div><div class="s">${plural(inRange.length, 'visit')}</div></div>
+        <div class="stat ink"><div class="n">${hrs(totMs)}</div><div class="l">Labour hours</div><div class="s">Time on site, signed in to out</div></div>
+        <div class="stat ink"><div class="n">${closed.length ? dur(closed.reduce((t, v) => t + spentMs(v), 0) / closed.length) : '–'}</div><div class="l">Average visit</div><div class="s">Signed-out visits</div></div>
+        <div class="stat ink"><div class="n">${busiest && busiest.people ? busiest.people : '–'}</div><div class="l">Busiest ${unit}</div><div class="s">${busiest && busiest.people ? esc(busiest.name) : 'No visits yet'}</div></div></div>
+      <section class="hcard"><div class="col-h"><h2>Headcount per ${unit}</h2></div><div class="dbody">${bars(B.map(b => ({ l: b.l, v: b.people, tip: `<b>${esc(b.name)}</b><br>${plural(b.people, 'person', 'people')} · ${plural(b.visits, 'visit')}<br>${hrs(b.ms)} on site` })), 'People')}
+        ${ctab([unit[0].toUpperCase() + unit.slice(1), 'People', 'Visits', 'Hours'], B.map(b => [esc(b.name), b.people, b.visits, hrs(b.ms)]))}</div></section>
+      <section class="hcard"><div class="col-h"><h2>Labour hours by company</h2></div><div class="dbody">${Object.keys(coHrs).length ? hbars(Object.entries(coHrs).sort((a, b) => b[1] - a[1]), hrs) : '<div class="empty">No visits in this period.</div>'}</div></section>`;
+  }
+  el.innerHTML = head + body;
+  const nav = el.querySelector('.wtabs'), on = nav && nav.querySelector('.on');
+  if (on && on.offsetLeft + on.offsetWidth > nav.clientWidth) nav.scrollLeft = on.offsetLeft - 16;
+}
+function wfPerson(key) {
+  const p = people().find(x => x.key === key); if (!p) return;
+  const recs = WF.comp[key] || [];
+  const visits = p.visits.slice().sort((a, b) => b.inAt.localeCompare(a.inAt));
+  modal(`<h3>${esc(p.first)} ${esc(p.last)}</h3><div class="sub">${esc(p.company)} · ${esc(p.trade)}${p.onsite ? ' · <span class="tag g">On site now</span>' : ''}</div>
+    <div class="kv" style="margin:14px 0"><span>Visits (90 days)</span><b>${p.visits.length}</b><span>Hours on site</span><b>${hrs(p.ms)}</b><span>First seen</span><b>${esc(fmt(dayOf(p.firstSeen)))}</b><span>Last on site</span><b>${esc(fmt(dayOf(p.lastSeen)))}</b><span>Site induction</span><b>${p.inducted ? 'Yes – ' + esc(fmt(dayOf(p.inducted))) : '<span class="tag a">Not yet</span>'}</b></div>
+    <div class="dsub">Competency records (simulated)</div>
+    <div class="clist">${recs.map((r, i) => `<div class="crow"><div class="cn"><b>${esc(r.type)}</b><span>${r.level ? esc(r.level) + ' · ' : ''}${r.expiry ? 'expires ' + esc(fmt(r.expiry)) + ' ' + r.expiry.slice(0, 4) : 'no expiry'}</span></div>${sTag(compStatus(r))}<button class="link" data-act="wfcompdel" data-key="${key}" data-i="${i}">Remove</button></div>`).join('') || '<div class="crow"><div class="cn"><span>No records yet.</span></div></div>'}</div>
+    <form id="wfComp" data-key="${key}"><div class="f2"><label class="f">Record<select name="type" required>${QUALS.map(q => `<option${q === 'CSCS card' && !cscsOf(key) ? ' selected' : ''}>${q}</option>`).join('')}</select></label>
+      <label class="f">Expiry date<input type="date" name="expiry" required min="2000-01-01" max="2099-12-31"></label></div>
+      <label class="f" id="wf-level">CSCS card type<select name="level">${CSCS.map(c => `<option>${c}</option>`).join('')}</select></label>
+      <div class="reg-hint">Card type and expiry only – never a card number, photo or document.</div>
+      <div class="mrow"><button type="button" class="btn" data-act="close">Close</button><button class="btn red">Add record</button></div></form>
+    <div class="dsub">Recent attendance</div>
+    <div class="clist">${visits.slice(0, 8).map(v => `<div class="crow"><div class="cn"><b>${esc(fmt(dayOf(v.inAt)))}</b><span>${hm(v.inAt)} – ${v.outAt ? hm(v.outAt) : isOpen(v) ? 'on site' : esc(v.outBy)}${spentMs(v) ? ' · ' + dur(spentMs(v)) : ''}${v.car ? ' · Car' : ''}</span></div></div>`).join('')}</div>`);
+  const m = document.querySelector('.modal'); m.classList.add('wide');
+  const t = m.querySelector('[name=type]'), lv = m.querySelector('#wf-level'); lv.hidden = t.value !== 'CSCS card'; t.addEventListener('change', () => { lv.hidden = t.value !== 'CSCS card'; });
+}
+function printHtml(html) {
+  let p = document.getElementById('poster');
+  if (!p) { p = document.createElement('div'); p.id = 'poster'; document.body.appendChild(p); }
+  p.innerHTML = html; document.body.classList.add('printing');
+  setTimeout(() => { try { window.print(); } catch (e) { toast('Printing isn’t available here – open the public link to print'); } setTimeout(() => document.body.classList.remove('printing'), 500); }, 60);
+}
+document.addEventListener('click', e => {
+  const sub = e.target.closest('[data-regsub]');
+  if (sub) { regSub = sub.dataset.regsub; lsSet(KEY + '-regsub', regSub); close(); render(); const g = sub.dataset.go2; if (g) setTimeout(() => { const s = document.getElementById(g); if (s) s.scrollIntoView({ behavior: 'smooth' }); }, 50); else window.scrollTo(0, 0); return; }
+  const wt = e.target.closest('[data-wtab]');
+  if (wt) { wtab = wt.dataset.wtab; lsSet(KEY + '-wtab', wtab); renderSite(); const n = document.getElementById('wf-nav'); if (n && wt.classList.contains('stat')) n.scrollIntoView({ behavior: 'smooth', block: 'start' }); return; }
+  const ap = e.target.closest('[data-aper]');
+  if (ap) { aper = ap.dataset.aper; return renderSite(); }
+  const pr = e.target.closest('[data-wfp]');
+  if (pr && !e.target.closest('a,button:not(.btn)')) return wfPerson(pr.dataset.wfp);
+  const el = e.target.closest('[data-act]'); if (!el) return;
+  const a = el.dataset.act;
+  if (a === 'wfcompdel') { const k = el.dataset.key; WF.comp[k].splice(+el.dataset.i, 1); if (!WF.comp[k].length) delete WF.comp[k]; wfSave(); renderSite(); return wfPerson(k); }
+  if (a === 'rollnew') { WF.roll = { at: new Date().toISOString(), marks: {} }; wfSave(); return renderSite(); }
+  if (a === 'rollprint') {
+    const { onsite, old } = siteNow(), list = [...old, ...onsite], marks = WF.roll && dayOf(WF.roll.at) === TODAY ? WF.roll.marks : {};
+    return printHtml(`<div class="poster rollprint"><div class="po-top"><span class="mark" aria-hidden="true"></span>Site Ops</div><h2>Fire roll call</h2><p class="po-site">${esc(SITE)} · ${esc(fmt(TODAY))} · printed ${hm(new Date())} · ${plural(list.length, 'person', 'people')} signed in</p>
+      <table><thead><tr><th>✓</th><th>Name</th><th>Company</th><th>Trade</th><th>In</th></tr></thead><tbody>${list.map(v => `<tr><td>${marks[v.id] ? '☑' : '☐'}</td><td>${esc(fullName(v))}</td><td>${esc(v.company)}</td><td>${esc(v.trade)}</td><td>${hm(v.inAt)}</td></tr>`).join('')}</tbody></table>
+      <p class="po-legal">From the QR site register – subject to verification. Unofficial concept prototype.</p></div>`);
+  }
+});
+document.addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && e.target.matches && e.target.matches('[data-wfp]')) { e.preventDefault(); wfPerson(e.target.dataset.wfp); } });
+document.addEventListener('change', e => {
+  const t = e.target;
+  if (t.dataset.roll) { if (!WF.roll) return; WF.roll.marks[t.dataset.roll] = t.checked; if (!t.checked) delete WF.roll.marks[t.dataset.roll]; wfSave(); return renderSite(); }
+  if (t.dataset.wf === 'parking') { WF.parking = Math.max(1, Math.min(999, parseInt(t.value, 10) || 40)); wfSave(); return renderSite(); }
+  if (t.dataset.wd && t.dataset.wd !== 'q') { wdf[t.dataset.wd] = t.value; return renderSite(); }
+});
+document.addEventListener('input', e => { if (e.target.dataset.wd === 'q') { wdf.q = e.target.value; renderSite(); } });
+document.addEventListener('submit', e => {
+  if (e.target.id !== 'wfComp') return;
+  e.preventDefault();
+  const f = new FormData(e.target), k = e.target.dataset.key, type = String(f.get('type')), rec = { type, expiry: String(f.get('expiry') || '') };
+  if (type === 'CSCS card') { rec.level = String(f.get('level')); (WF.comp[k] || []).filter(r => r.type === 'CSCS card').forEach(r => WF.comp[k].splice(WF.comp[k].indexOf(r), 1)); }
+  (WF.comp[k] = WF.comp[k] || []).push(rec); wfSave(); renderSite(); wfPerson(k); toast(`${type} added`);
+});
 
 /* ---- QR check-in page (no account needed) ---- */
 let ci = null;
