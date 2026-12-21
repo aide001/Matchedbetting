@@ -483,7 +483,7 @@ body.gated > *:not(.reg-wrap):not(.toast):not(script) { display: none !important
 .wf-h { display: flex; align-items: baseline; gap: 6px 12px; flex-wrap: wrap; margin: 26px 0 10px; scroll-margin-top: 12px; }
 .wf-h h2 { font: 800 28px/1.1 "Barlow Condensed", Barlow, sans-serif; margin: 0; }
 .wf-h span { color: var(--muted); font-size: 14px; }
-.wtabs { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; margin: 0 0 14px; padding: 2px 0; scroll-margin-top: 12px; }
+.wtabs { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; margin: 26px 0 14px; padding: 2px 0; scroll-margin-top: 12px; }
 .wtabs::-webkit-scrollbar { display: none; }
 .wtabs button { flex: none; border: 1px solid var(--line); background: var(--card); color: var(--ink); border-radius: 99px; padding: 7px 14px; font-weight: 700; font-size: 14px; white-space: nowrap; }
 .wtabs button:hover { border-color: var(--muted); }
@@ -542,7 +542,7 @@ body.gated > *:not(.reg-wrap):not(.toast):not(script) { display: none !important
 
 <div class="banner"><b>CONCEPT PROTOTYPE</b>Unofficial · fictional data · no emails are sent · supports, does not replace, MOD access procedures</div>
 <div class="topbar"><div class="tb-in"><div class="brand"><span class="mark" aria-hidden="true"></span><span class="bn">Site Ops</span></div><span class="concept">Unofficial concept</span><div class="user"><span class="av" aria-hidden="true">AR</span><span class="who-l"><span class="lia">Logged in as </span><b>Adrian<span class="ln"> Rochester</span></b></span><button class="signout" data-auth="signout">Sign out</button></div></div></div>
-<nav class="tabs" aria-label="Pages"><div class="tabs-in"><button class="tab" data-view="dashboard">Dashboard</button><button class="tab" data-view="register"><span class="tw">Site register</span><span class="tm">Register</span></button><button class="tab" data-view="bookings">Bookings</button><button class="tab" data-view="history"><span class="tw">Delivery history</span><span class="tm">History</span></button></div></nav>
+<nav class="tabs" aria-label="Pages"><div class="tabs-in"><button class="tab" data-view="dashboard">Overview</button><button class="tab" data-view="register">Workforce</button><button class="tab" data-view="bookings"><span class="tw">Deliveries &amp; access</span><span class="tm">Deliveries</span></button><button class="tab" data-view="history"><span class="tw">Delivery log</span><span class="tm">Log</span></button></div></nav>
 <section class="hero"><div class="hero-in">
   <div><div class="eyebrow">Harbour Point accommodation (fictional) · <span id="today"></span></div><h1 id="h-title">Today on site</h1><p id="h-sub"></p></div>
   <div class="seg" id="seg-range" role="tablist"><button data-range="7">Next 7 days</button><button data-range="28">Next 4 weeks</button></div>
@@ -830,7 +830,7 @@ function renderHistory() {
   document.getElementById('v-history').innerHTML = `<div class="toolbar"><div class="tb-l">Add to delivery history</div>
     <div class="addgrid two"><button class="addbtn" data-act="hadd" data-kind="delivery"><span class="ai"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 6h12v10H2z"/><path d="M14 9h4l4 4v3h-8"/><circle cx="6" cy="18" r="2"/><circle cx="18" cy="18" r="2"/></svg></span><span>Delivery</span><span class="plus" aria-hidden="true">+</span></button><button class="addbtn" data-act="hadd" data-kind="routine"><span class="ai"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17 2l3 3-3 3"/><path d="M4 11V9a4 4 0 0 1 4-4h12"/><path d="M7 22l-3-3 3-3"/><path d="M20 13v2a4 4 0 0 1-4 4H4"/></svg></span><span>Our order</span><span class="plus" aria-hidden="true">+</span></button></div></div>
     <div class="hcard">
-    <div class="col-h"><h2>Delivery history</h2><button class="count allpill${active ? '' : ' on'}" data-act="hfclear" title="Show all" style="color:var(--ink);background:var(--bg)">All <b>${all.length}</b></button></div>
+    <div class="col-h"><h2>Delivery log</h2><button class="count allpill${active ? '' : ' on'}" data-act="hfclear" title="Show all" style="color:var(--ink);background:var(--bg)">All <b>${all.length}</b></button></div>
     ${filters}
     <div class="hsum">${box('ok', 'o-ok')}${box('delay', 'o-delay')}${box('rej', 'o-rej')}${box('rearr', 'o-rearr')}</div>
     <div class="hcharge">
@@ -846,9 +846,9 @@ function renderHistory() {
 function render() {
   const HERO = {
     dashboard: [`Today on site – ${parse(TODAY).getDate()}\u00a0${['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'][parse(TODAY).getMonth()]}\u00a0${parse(TODAY).getFullYear()}`, 'Live highlights for today – who’s on site, what’s due at the gate and anything that needs attention.'],
-    bookings: ['Guardroom Bookings', 'All personnel and deliveries must be arranged with the guardroom at least 24 hours prior to arrival.'],
-    register: ['Site register', 'Everyone signs in and out with the gate QR code – live headcount, fire roll call, attendance and workforce records in one place.'],
-    history: ['Delivery history', 'Record of all deliveries since the project commenced on 3 November 2026.']
+    bookings: ['Deliveries & access', 'All personnel and deliveries must be arranged with the guardroom at least 24 hours prior to arrival.'],
+    register: ['Workforce', 'Everyone signs in and out with the gate QR code – headcount, roll call, inductions, competency and trends in one place.'],
+    history: ['Delivery log', 'Record of all deliveries since the project commenced on 3 November 2026.']
   };
   document.querySelectorAll('.tab[data-view]').forEach(b => { b.classList.toggle('on', b.dataset.view === view); if (b.dataset.view === view) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); });
   document.getElementById('v-dash').hidden = view !== 'dashboard';
@@ -1466,11 +1466,11 @@ function renderDash() {
   const att = [];
   S.items.filter(x => !x.booked && x.date >= TODAY && hoursTo(x.date, x.time) < 24).sort((a, b) => (a.date + a.time).localeCompare(b.date + b.time)).forEach(x => {
     if (x.kind === 'person' && inToday(x)) return;
-    att.push(`<div class="att r"><div class="m"><b>${esc(x.name)}</b> not booked with the guardroom<span>${esc(co(x.co).name)} · ${x.date === TODAY ? 'today' : 'tomorrow'} ${esc(x.time)}</span></div><button class="btn" data-view="bookings">Bookings</button></div>`);
+    att.push(`<div class="att r"><div class="m"><b>${esc(x.name)}</b> not booked with the guardroom<span>${esc(co(x.co).name)} · ${x.date === TODAY ? 'today' : 'tomorrow'} ${esc(x.time)}</span></div><button class="btn" data-view="bookings">Deliveries</button></div>`);
   });
-  onsite.filter(v => !v.briefing).forEach(v => att.push(`<div class="att"><div class="m"><b>${esc(fullName(v))}</b> on site with no safety briefing<span>${esc(v.company)} · ${esc(v.trade)} · in ${hm(v.inAt)}</span></div><button class="btn" data-view="register">Register</button></div>`));
+  onsite.filter(v => !v.briefing).forEach(v => att.push(`<div class="att"><div class="m"><b>${esc(fullName(v))}</b> on site with no safety briefing<span>${esc(v.company)} · ${esc(v.trade)} · in ${hm(v.inAt)}</span></div><button class="btn" data-view="register">Workforce</button></div>`));
   old.forEach(v => att.push(`<div class="att"><div class="m"><b>${esc(fullName(v))}</b> didn’t sign out<span>${esc(v.company)} · signed in ${esc(fmt(dayOf(v.inAt)))} ${hm(v.inAt)}</span></div><button class="btn" data-act="regout" data-id="${esc(v.id)}">Sign out</button></div>`));
-  if (REGD.err) att.push(`<div class="att"><div class="m"><b>Site register unavailable</b><span>${esc(REGD.err)}</span></div><button class="btn" data-act="regload">Retry</button></div>`);
+  if (REGD.err) att.push(`<div class="att"><div class="m"><b>Sign-in records unavailable</b><span>${esc(REGD.err)}</span></div><button class="btn" data-act="regload">Retry</button></div>`);
   const bookedDels = dels.filter(x => x.booked).length, arrivedP = ppl.filter(inToday).length;
   const cos = {}; onsite.forEach(v => { cos[v.company] = (cos[v.company] || 0) + 1; });
   const coList = Object.entries(cos).sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])), max = coList.length ? coList[0][1] : 1;
@@ -1491,25 +1491,25 @@ function renderDash() {
   const hist = S.history || [], hn = k => hist.filter(h => h.outcome === k).length;
   const charges = hist.reduce((t, h) => t + h.charge, 0), month = TODAY.slice(0, 7), mCharges = hist.filter(h => h.date.slice(0, 7) === month).reduce((t, h) => t + h.charge, 0);
   el.innerHTML = `<div class="dstats">
-      ${tile('ok', N(onsite.length), 'On site now', ready ? (onsite.length ? `${plural(coList.length, 'company', 'companies')} · ${onsite.filter(v => v.car).length} by car` : 'No one signed in yet') : REGD.err ? 'Register unavailable' : 'Loading…', 'Site register →', 'data-view="register"')}
+      ${tile('ok', N(onsite.length), 'On site now', ready ? (onsite.length ? `${plural(coList.length, 'company', 'companies')} · ${onsite.filter(v => v.car).length} by car` : 'No one signed in yet') : REGD.err ? 'Sign-ins unavailable' : 'Loading…', 'Workforce →', 'data-view="register"')}
       ${tile('ink', dels.length, 'Due at the gate', `${dels.length ? `${bookedDels} of ${dels.length} booked` : 'No deliveries today'}`, 'See today ↓', 'data-go="d-due"')}
       ${tile('ink', ppl.length, 'Personnel expected', ppl.length ? `${ready ? arrivedP + ' arrived · ' : ''}${ppl.filter(x => x.booked).length} booked in` : 'None booked for today', 'See today ↓', 'data-go="d-due"')}
       ${tile(att.length ? 'bad' : 'ok', att.length, 'Needs attention', att.length ? 'Unbooked, briefings, sign-outs' : 'All clear', 'Review ↓', 'data-go="d-att"')}
     </div>
     <div class="dgrid">
       <section class="dcard g" id="d-site"><div class="col-h"><h2>Who’s on site</h2>${ready ? `<span class="count">${onsite.length}</span>` : ''}</div>${onsiteBody}
-        <div class="dfoot"><span>${REGD.at ? `Updated ${hm(REGD.at)}` : ''}</span><button class="go" data-view="register">Site register →</button></div></section>
+        <div class="dfoot"><span>${REGD.at ? `Updated ${hm(REGD.at)}` : ''}</span><button class="go" data-view="register">Workforce →</button></div></section>
       <section class="dcard ${att.length ? 'r' : 'g'}" id="d-att"><div class="col-h"><h2>Needs attention</h2><span class="count">${att.length}</span></div>
         ${att.join('') || '<div class="att-ok">✓ Nothing needs attention right now</div>'}</section>
       <section class="dcard" id="d-due"><div class="col-h"><h2>Due at the gate today</h2><span class="count">${due.length}</span></div>
         ${due.map(dueRow).join('') || '<div class="empty">Nothing due at the gate today.</div>'}
-        <div class="dfoot"><span>${esc(fmt(tmr))}: ${plural(tItems.filter(x => x.kind !== 'person').length, 'delivery', 'deliveries')}, ${tItems.filter(x => x.kind === 'person').length} personnel</span><button class="go" data-view="bookings">Bookings →</button></div></section>
+        <div class="dfoot"><span>${esc(fmt(tmr))}: ${plural(tItems.filter(x => x.kind !== 'person').length, 'delivery', 'deliveries')}, ${tItems.filter(x => x.kind === 'person').length} personnel</span><button class="go" data-view="bookings">Deliveries &amp; access →</button></div></section>
       <section class="dcard" id="d-next"><div class="col-h"><h2>Coming up – next 7 days</h2></div>
         ${next.map(([d, its]) => { const o = its.filter(x => !x.booked).length; return `<div class="drow"><div class="m"><b>${esc(fmt(d))}</b><span>${plural(its.filter(x => x.kind !== 'person').length, 'delivery', 'deliveries')} · ${its.filter(x => x.kind === 'person').length} personnel</span></div>${o ? `<span class="tag r">${o} not booked</span>` : '<span class="tag g">All booked</span>'}</div>`; }).join('') || '<div class="empty">Nothing booked for the next 7 days.</div>'}
-        <div class="dfoot"><span>${plural(outN, 'booking')} outstanding</span><button class="go" data-view="bookings">Bookings →</button></div></section>
+        <div class="dfoot"><span>${plural(outN, 'booking')} outstanding</span><button class="go" data-view="bookings">Deliveries &amp; access →</button></div></section>
       <section class="dcard" id="d-gate"><div class="col-h"><h2>Gate record</h2></div>
         <div class="dbody"><div class="kv"><span>Deliveries since 3 Nov 2026</span><b>${hist.length}</b><span>Got through first time</span><b class="g">${hist.length ? Math.round(hn('ok') / hist.length * 100) : 0}%</b><span>Delayed at gate</span><b class="a">${hn('delay')}</b><span>Rejected at gate</span><b class="r">${hn('rej')}</b><span>Charges this month</span><b>${money(mCharges)}</b><span>Charges since 3 Nov 2026</span><b>${money(charges)}</b></div></div>
-        <div class="dfoot"><span></span><button class="go" data-view="history">Delivery history →</button></div></section>
+        <div class="dfoot"><span></span><button class="go" data-view="history">Delivery log →</button></div></section>
       <section class="dcard" id="d-qr"><div class="col-h"><h2>Site sign-in QR code</h2></div>
         <div class="dbody">${qrBox()}<p class="qrtext">People scan this at the gate to sign in and out – no app or account needed.</p>
         <div class="qrbtns"><button class="btn red" data-act="poster">Print poster</button><a class="btn" href="${esc(CHECKIN_URL)}" target="_blank" rel="noopener">Open check-in page</a></div></div></section>
@@ -1661,7 +1661,7 @@ setInterval(() => {
 }, 30000);
 document.addEventListener('visibilitychange', () => { if (!document.hidden && SESSION && (view === 'dashboard' || view === 'register')) loadRegister(true); });
 
-/* ---------- Workforce (under Site register) ----------
+/* ---------- Workforce ----------
    Built on the QR site register. Competency records, parking capacity and roll-call ticks are
    simulated prototype data kept in this browser only – no card numbers or documents are stored. */
 const WF_KEY = KEY + '-workforce';
@@ -1708,8 +1708,7 @@ const countBy = (list, k) => { const o = {}; list.forEach(v => { o[v[k]] = (o[v[
 
 function workforceHtml(attendance) {
   const { onsite, old } = siteNow(), ready = !!REGD.visits, ps = people(), ind = ps.filter(p => p.inducted).length;
-  const head = `<div class="wf-h" id="wf-nav-h"><h2>Workforce</h2><span>Headcount, attendance, inductions, competency, forecasting and trends</span></div>
-    <nav class="wtabs" id="wf-nav" aria-label="Workforce sections">${Object.entries(WTABS).map(([k, l]) => `<button class="${wtab === k ? 'on' : ''}" data-wtab="${k}"${wtab === k ? ' aria-current="true"' : ''}>${l}</button>`).join('')}</nav>`;
+  const head = `<nav class="wtabs" id="wf-nav" aria-label="Workforce sections">${Object.entries(WTABS).map(([k, l]) => `<button class="${wtab === k ? 'on' : ''}" data-wtab="${k}"${wtab === k ? ' aria-current="true"' : ''}>${l}</button>`).join('')}</nav>`;
   let body = '';
   if (wtab === 'attendance') body = attendance;
   else if (!ready) body = `<div class="hcard"><div class="empty">${REGD.err ? esc(REGD.err) : 'Loading the site register…'}</div></div>`;
@@ -1833,7 +1832,7 @@ function printHtml(html) {
 }
 document.addEventListener('click', e => {
   const wt = e.target.closest('[data-wtab]');
-  if (wt) { wtab = wt.dataset.wtab; lsSet(KEY + '-wtab', wtab); renderSite(); const n = document.getElementById('wf-nav'); if (n && !wt.closest('#wf-nav')) document.getElementById('wf-nav-h').scrollIntoView({ behavior: 'smooth', block: 'start' }); return; }
+  if (wt) { wtab = wt.dataset.wtab; lsSet(KEY + '-wtab', wtab); renderSite(); const n = document.getElementById('wf-nav'); if (n && !wt.closest('#wf-nav')) document.getElementById('wf-nav').scrollIntoView({ behavior: 'smooth', block: 'start' }); return; }
   const ap = e.target.closest('[data-aper]');
   if (ap) { aper = ap.dataset.aper; return renderSite(); }
   const pr = e.target.closest('[data-wfp]');
@@ -1937,7 +1936,7 @@ function renderCheckin() {
       <button class="btn big" data-ci="again">Sign in again</button></div>`;
   }
   w.innerHTML = `<div class="banner"><b>CONCEPT PROTOTYPE</b>Unofficial · fictional site · supports, does not replace, MOD access procedures</div>
-    <div class="topbar"><div class="tb-in"><div class="brand"><span class="mark" aria-hidden="true"></span><span class="bn">Site Ops</span></div><span class="concept">Site register</span></div></div>
+    <div class="topbar"><div class="tb-in"><div class="brand"><span class="mark" aria-hidden="true"></span><span class="bn">Site Ops</span></div><span class="concept">Site sign-in</span></div></div>
     <main class="reg-main"><div class="reg-card ci-card">${body}</div>
     <p class="reg-foot">${esc(SITE)}<br><button class="link" data-ci="staff">Site team? Open Site Ops</button></p></main>`;
   const b = w.querySelector('input.bad, .yn.bad input'); if (b) b.focus();
