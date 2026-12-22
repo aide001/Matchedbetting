@@ -90,7 +90,7 @@ label.f input.bad { border-color: var(--red); background: var(--red-bg); }
 .hero-in { max-width: 1100px; margin: 0 auto; padding: 30px 16px 74px; display: flex; align-items: flex-end; gap: 16px; flex-wrap: wrap; }
 .eyebrow { color: #FF6B7E; font-weight: 700; font-size: 12.5px; text-transform: uppercase; letter-spacing: .12em; }
 .hero h1 { font: 800 44px/1.02 "Barlow Condensed", Barlow, sans-serif; margin: 6px 0 6px; letter-spacing: -.01em; }
-.hero p { margin: 0; color: #C9CED4; font-size: 16.5px; max-width: 520px; }
+.hero p { margin: 0; color: #C9CED4; font-size: 16.5px; max-width: 600px; }
 .hero .seg { background: rgba(255,255,255,.08); border-color: rgba(255,255,255,.18); box-shadow: none; margin-left: auto; }
 .hero .seg button { color: #DADDE1; }
 .hero .seg button.on { background: #D6102D; color: #fff; }
@@ -619,6 +619,22 @@ body.gated > *:not(.reg-wrap):not(.toast):not(script) { display: none !important
 .aunum span { flex: 1 1 220px; }
 .aunum input { width: 64px; padding: 6px 8px; border: 1px solid var(--line); border-radius: 8px; background: var(--bg); color: var(--ink); font: inherit; text-align: center; }
 @media (max-width: 760px) { .dgrid.two { grid-template-columns: 1fr; } .qsrc { margin-left: 0; width: 100%; } .aubar { gap: 10px; padding: 11px 12px; } .aubar .go { display: none; } }
+/* ---------- project stages ---------- */
+.stages { flex: 1 1 100%; display: block; text-align: left; font: inherit; color: #fff; background: #14171B; border: 1px solid #3A4149; border-radius: 12px; padding: 12px 14px; }
+.stages[hidden] { display: none; } .stages:hover { border-color: #7C858F; }
+.sg-h { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 12px; margin-bottom: 10px; font-size: 13.5px; color: #C9CED4; }
+.sg-h b { font: 700 19px/1.2 "Barlow Condensed", Barlow, sans-serif; color: #fff; letter-spacing: .01em; }
+.sg-h em { margin-left: auto; font-style: normal; font-size: 11.5px; color: #C9CED4; border: 1px solid #4A525C; border-radius: 99px; padding: 1px 8px; }
+.sg-b { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 5px; }
+.sg > i { display: block; height: 9px; border-radius: 3px; background: #3A4149; overflow: hidden; }
+.sg.done > i { background: #3CC27F; } .sg.now > i { background: #5B2A33; box-shadow: 0 0 0 1px #FF6B7E; } .sg > i u { display: block; height: 100%; background: #FF4D63; }
+.sg > span { display: block; margin-top: 6px; font-size: 12.5px; color: #A3ACB6; } .sg.now > span { color: #fff; font-weight: 700; }
+.sgl { list-style: none; margin: 14px 0 0; padding: 0; }
+.sgl li { position: relative; padding: 0 0 14px 24px; border-left: 2px solid var(--line); margin-left: 7px; font-size: 13.5px; } .sgl li:last-child { border-left-color: transparent; padding-bottom: 0; }
+.sgl li::before { content: ""; position: absolute; left: -8px; top: 3px; width: 14px; height: 14px; border-radius: 50%; background: var(--card); border: 2px solid var(--muted); box-sizing: border-box; }
+.sgl li.done::before { background: var(--green); border-color: var(--green); } .sgl li.now::before { background: var(--red); border-color: var(--red); }
+.sgl .h { display: flex; gap: 8px; align-items: center; } .sgl .h b { font-size: 15.5px; } .sgl .tag { margin: 0; } .sgl li > span { color: var(--muted); } .sgl p { margin: 3px 0 0; }
+@media (max-width: 760px) { .stages { padding: 10px 12px; } .sg-h { margin-bottom: 9px; } .sg-h > span { order: 3; flex-basis: 100%; } .sg > span { display: none; } .sg > i { height: 10px; } }
 /* ---------- interaction polish ---------- */
 .toast button { border: 0; background: none; color: #FF9AA8; font-weight: 800; padding: 6px 4px; margin: -6px 0; text-decoration: underline; text-underline-offset: 3px; flex: none; }
 .modal:focus { outline: none; } body.has-modal { overflow: hidden; }
@@ -673,8 +689,9 @@ body.gated > *:not(.reg-wrap):not(.toast):not(script) { display: none !important
 <div class="topbar"><div class="tb-in"><div class="brand"><span class="mark" aria-hidden="true"></span><span class="bn">Site Ops</span></div><span class="concept">Unofficial concept</span><div class="user"><span class="av" aria-hidden="true">AR</span><span class="who-l"><span class="lia">Logged in as </span><b>Adrian<span class="ln"> Rochester</span></b></span><button class="signout" data-auth="signout">Sign out</button></div></div></div>
 <nav class="tabs" aria-label="Pages"><div class="tabs-in"><button class="tab" data-view="dashboard">Overview</button><button class="tab" data-view="register">Workforce</button><button class="tab" data-view="bookings"><span class="tw">Deliveries &amp; access</span><span class="tm">Deliveries</span></button><button class="tab" data-view="history"><span class="tw">Delivery log</span><span class="tm">Log</span></button><button class="tab" data-view="automation">Automation<span class="tbadge" id="au-badge" hidden></span></button></div></nav>
 <section class="hero"><div class="hero-in">
-  <div><div class="eyebrow">Harbour Point accommodation (fictional) · <span id="today"></span></div><h1 id="h-title">Today on site</h1><p id="h-sub"></p></div>
+  <div><div class="eyebrow">Harbour Point accommodation (fictional)<span id="today-w"> · <span id="today"></span></span></div><h1 id="h-title">Site Overview</h1><p id="h-sub"></p></div>
   <div class="seg" id="seg-range" role="tablist"><button data-range="7">Next 7 days</button><button data-range="28">Next 4 weeks</button></div>
+  <button class="stages" id="stages" data-act="stages" hidden></button>
 </div></section>
 <div class="wrap">
   <div id="v-dash" hidden></div>
@@ -974,9 +991,41 @@ function renderHistory() {
     <div class="hnote">Deliveries and our orders since the project began on 3 November 2026. Charges only apply when a driver is kept waiting at the gate or something went wrong on our side – e.g. we didn’t send the guardroom booking or changed the date at short notice. Suppliers can’t charge us when they didn’t book in with the guardroom themselves. All figures are fictional.</div>
   </div>`;
 }
+/* ---------- project stages (Overview) ----------
+   Generic construction stages with made-up dates – NOT taken from any real project’s programme. Never put real programme dates here: this page is public. */
+const STAGES = [
+  { n: 'Site set-up', s: '2026-11-03', e: '2027-02-26', w: 'Site cabins, welfare, hoarding and the sign-in point', g: 'Cabins, skips and small vans' },
+  { n: 'Enabling works', s: '2027-03-01', e: '2027-06-25', w: 'Ground clearance, service diversions and temporary power', g: 'Tippers and plant deliveries' },
+  { n: 'Groundworks', s: '2027-06-28', e: '2027-10-29', w: 'Foundations, drainage and site services', g: 'Concrete, aggregate and muck-away – the busiest stage for lorries' },
+  { n: 'Installation', s: '2027-11-01', e: '2028-01-28', w: 'Building modules delivered and craned into place', g: 'Long and wide loads, each with a timed slot' },
+  { n: 'Fit-out', s: '2028-01-31', e: '2028-07-28', w: 'Interiors, final connections and landscaping', g: 'Most people on site, with frequent mixed deliveries' },
+  { n: 'Handover', s: '2028-07-31', e: '2028-09-29', w: 'Testing, snagging and handing over the keys', g: 'Few deliveries, more visitors' }
+];
+const fmtY = d => `${parse(d).getDate()} ${MONTHS[parse(d).getMonth()]} ${d.slice(0, 4)}`;
+function stageNow() { // position comes from today’s date, not reported progress; gaps between stages count towards the one just finished
+  let i = -1; STAGES.forEach((x, k) => { if (TODAY >= x.s) i = k; });
+  const done = TODAY > STAGES[STAGES.length - 1].e, x = STAGES[Math.max(i, 0)];
+  return { i, done, pct: i < 0 ? 0 : Math.max(3, Math.min(100, Math.round((diff(x.s, TODAY) + 1) / (diff(x.s, x.e) + 1) * 100))) };
+}
+const stageCls = (k, z) => z.done || k < z.i ? 'done' : k === z.i ? 'now' : '';
+function renderStages() {
+  const el = document.getElementById('stages'); el.hidden = view !== 'dashboard'; if (el.hidden) return;
+  const z = stageNow(), x = STAGES[z.i], nx = STAGES[z.i + 1];
+  const head = z.done ? 'Project complete' : z.i < 0 ? `Starts ${fmtY(STAGES[0].s)}` : `Stage ${z.i + 1} of ${STAGES.length} – ${x.n}`;
+  const sub = z.done ? 'All stages finished' : z.i < 0 ? `First stage: ${STAGES[0].n}` : `Until ${fmtY(x.e)}${nx ? ` · Next: ${nx.n}` : ''}`;
+  el.innerHTML = `<span class="sg-h"><b>${head}</b><span>${sub}</span><em>Example dates</em></span>
+    <span class="sg-b" aria-hidden="true">${STAGES.map((y, k) => `<span class="sg ${stageCls(k, z)}"><i>${stageCls(k, z) === 'now' ? `<u style="width:${z.pct}%"></u>` : ''}</i><span>${y.n}</span></span>`).join('')}</span><span class="sr">Show all project stages</span>`;
+}
+function stagesModal() {
+  const z = stageNow();
+  modal(`<h3>Project stages</h3><div class="sub">Example programme – made-up dates for this fictional site. The current stage is worked out from today’s date.</div>
+    <ol class="sgl">${STAGES.map((y, k) => { const c = stageCls(k, z); return `<li class="${c}"><div class="h"><b>${k + 1}. ${y.n}</b>${c === 'now' ? '<span class="tag r">We’re here</span>' : c === 'done' ? '<span class="tag g">Done</span>' : ''}</div><span>${fmtY(y.s)} – ${fmtY(y.e)}</span><p>${y.w}</p><p><b>At the gate:</b> ${y.g}</p></li>`; }).join('')}</ol>
+    <div class="mrow"><button class="btn" data-act="close">Close</button></div>`);
+}
+document.addEventListener('click', e => { if (e.target.closest('[data-act=stages]')) stagesModal(); });
 function render() {
   const HERO = {
-    dashboard: [`Today on site – ${parse(TODAY).getDate()}\u00a0${['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'][parse(TODAY).getMonth()]}\u00a0${parse(TODAY).getFullYear()}`, 'Live highlights for today – who’s on site, what’s due at the gate and anything that needs attention.'],
+    dashboard: [`Site Overview – ${parse(TODAY).getDate()}\u00a0${['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'][parse(TODAY).getMonth()]}\u00a0${parse(TODAY).getFullYear()}`, 'Live visibility of site activity, scheduled deliveries and operational priorities.'],
     bookings: ['Deliveries & access', 'All personnel and deliveries must be arranged with the guardroom at least 24 hours prior to arrival.'],
     register: ['Workforce', 'Everyone signs in and out with the gate QR code – headcount, roll call, inductions, competency and trends in one place.'],
     history: ['Delivery log', 'Record of all deliveries since the project commenced on 3 November 2026.'],
@@ -991,6 +1040,7 @@ function render() {
   document.getElementById('seg-range').hidden = view !== 'bookings';
   document.getElementById('h-title').textContent = HERO[view][0];
   document.getElementById('h-sub').textContent = HERO[view][1];
+  document.getElementById('today-w').hidden = view === 'dashboard'; renderStages();
   document.title = view === 'dashboard' ? 'Site Ops' : `${HERO[view][0]} · Site Ops`;
   document.getElementById('h-title').classList.toggle('dash', view === 'dashboard');
   if (view === 'history') renderHistory();
@@ -1654,6 +1704,7 @@ function simVisits() {
       if (dow === 5) prob *= .9;
       const newcomer = p.first === 'Darren' && d === TODAY && dow > 0 && dow < 6;
       const stuck = d === lastWork && d < TODAY && p.first === 'Sean' && p.last === 'Murphy';
+      if (d > lastWork && p.first === 'Sean' && p.last === 'Murphy') return;       // still shown as not signed out, so not back in today
       if (!forced && !newcomer && !stuck && simR(k + 'p') >= prob) return;
       const team = p.coId === SIM_TEAM_NAME;
       const late = d === TODAY && (newcomer || nowMin >= 1020 && simR(k + 'late') < .3);   // some work a later shift for evening works
