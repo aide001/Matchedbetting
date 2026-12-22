@@ -629,14 +629,14 @@ body.gated > *:not(.reg-wrap):not(.toast):not(script) { display: none !important
 .sg-h { display: flex; align-items: center; gap: 12px; margin-bottom: 9px; } .sg-h > b { font: 700 19px/1.2 "Barlow Condensed", Barlow, sans-serif; letter-spacing: .01em; }
 .stages em { font-style: normal; font-size: 11.5px; color: #B4BCC5; border: 1px solid #4A525C; border-radius: 99px; padding: 0 8px; } .sg-go { margin-left: auto; font-size: 13px; font-weight: 700; }
 .sg-b { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 5px; }
-.sg > i { display: block; height: 8px; border-radius: 3px; background: #3A4149; overflow: hidden; } .sg > i u { display: block; height: 100%; background: #FF4D63; }
-.sg.done > i { background: #3CC27F; } .sg.now > i { background: #5B2A33; }
+.sg > i { display: block; height: 8px; border-radius: 3px; background: #3A4149; overflow: hidden; } .sg > i u { display: block; height: 100%; background: #3CC27F; }
+.sg.done > i { background: #3CC27F; }
 .sg > span { display: block; margin-top: 5px; font-size: 12.5px; line-height: 1.35; color: #A3ACB6; } .sg.now > span { color: #fff; font-weight: 700; }
 .sg > small { display: block; font-size: 12px; line-height: 1.35; color: #B4BCC5; } .stages small b, .sg-p b { color: #fff; font-weight: 700; white-space: nowrap; }
 .sgl { list-style: none; margin: 14px 0 0; padding: 0; }
 .sgl li { position: relative; padding: 0 0 14px 24px; border-left: 2px solid var(--line); margin-left: 7px; font-size: 13.5px; } .sgl li:last-child { border-left-color: transparent; padding-bottom: 0; }
 .sgl li::before { content: ""; position: absolute; left: -8px; top: 3px; width: 14px; height: 14px; border-radius: 50%; background: var(--card); border: 2px solid var(--muted); box-sizing: border-box; }
-.sgl li.done::before { background: var(--green); border-color: var(--green); } .sgl li.now::before { background: var(--red); border-color: var(--red); }
+.sgl li.done::before { background: var(--green); border-color: var(--green); } .sgl li.now::before { border: 4px solid var(--green); } .sgl li.now .tag { background: #14804A; color: #fff; }
 .sgl .h { display: flex; gap: 8px; align-items: center; } .sgl .h b { font-size: 15.5px; } .sgl .tag { margin: 0; } .sgl li > span { color: var(--muted); } .sgl p { margin: 3px 0 0; }
 @media (max-width: 860px) { .stages { padding: 9px 12px; } .sg-h { margin-bottom: 7px; } .sg-h em, .sg-h .sg-go, .sg > span, .sg > small { display: none; } .sg-p { display: flex; justify-content: space-between; gap: 10px; margin-top: 6px; font-size: 12.5px; line-height: 1.35; color: #B4BCC5; } .sg-f { align-items: center; margin-top: 5px; color: #fff; } }
 /* ---------- interaction polish ---------- */
@@ -1043,7 +1043,7 @@ function renderStages() {
 function stagesModal() {
   const z = stageNow();
   modal(`<h3>Project stages</h3><div class="sub">${stagesReal ? 'Planned dates, shown only to people who are signed in.' : 'Example programme – made-up dates for this fictional site.'} The current stage is worked out from today’s date.</div>
-    <ol class="sgl">${STAGES.map((y, k) => { const c = stageCls(k, z); return `<li class="${c}"><div class="h"><b>${k + 1}. ${y.n}</b>${c === 'now' ? '<span class="tag r">We’re here</span>' : c === 'done' ? '<span class="tag g">Done</span>' : ''}</div><span>${sFrom(y)} – ${sTo(y)}</span>${y.w ? `<p>${y.w}</p>` : ''}${y.g ? `<p><b>At the gate:</b> ${y.g}</p>` : ''}</li>`; }).join('')}</ol>
+    <ol class="sgl">${STAGES.map((y, k) => { const c = stageCls(k, z); return `<li class="${c}"><div class="h"><b>${k + 1}. ${y.n}</b>${c === 'now' ? '<span class="tag g">We’re here</span>' : c === 'done' ? '<span class="tag g">Done</span>' : ''}</div><span>${sFrom(y)} – ${sTo(y)}</span>${y.w ? `<p>${y.w}</p>` : ''}${y.g ? `<p><b>At the gate:</b> ${y.g}</p>` : ''}</li>`; }).join('')}</ol>
     <div class="note"><b>Whole project expected to end:</b> ${sTo(STAGES[STAGES.length - 1])}</div>
     <div class="mrow"><button class="btn" data-act="close">Close</button></div>`);
 }
