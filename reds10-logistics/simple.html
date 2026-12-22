@@ -627,7 +627,7 @@ body.gated > *:not(.reg-wrap):not(.toast):not(script) { display: none !important
 .stages:focus-visible .sg-go, .stages:active .sg-go { color: #3CC27F; }
 @media (hover: hover) { .stages:hover { border-color: #3CC27F; box-shadow: 0 0 0 2px #3CC27F; } .stages:hover .sg-go { color: #3CC27F; } }
 .sg-h { display: flex; align-items: center; gap: 12px; margin-bottom: 9px; } .sg-h > b { font: 700 19px/1.2 "Barlow Condensed", Barlow, sans-serif; letter-spacing: .01em; }
-.stages em { font-style: normal; font-size: 11.5px; color: #B4BCC5; border: 1px solid #4A525C; border-radius: 99px; padding: 0 8px; } .sg-go { margin-left: auto; font-size: 13px; font-weight: 700; }
+.sg-go { margin-left: auto; white-space: nowrap; font-size: 13px; font-weight: 700; }
 .sg-b { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 5px; }
 .sg > i { display: block; height: 8px; border-radius: 3px; background: #3A4149; overflow: hidden; } .sg > i u { display: block; height: 100%; background: #3CC27F; }
 .sg.done > i { background: #3CC27F; }
@@ -638,7 +638,7 @@ body.gated > *:not(.reg-wrap):not(.toast):not(script) { display: none !important
 .sgl li::before { content: ""; position: absolute; left: -8px; top: 3px; width: 14px; height: 14px; border-radius: 50%; background: var(--card); border: 2px solid var(--muted); box-sizing: border-box; }
 .sgl li.done::before { background: var(--green); border-color: var(--green); } .sgl li.now::before { border: 4px solid var(--green); } .sgl li.now .tag { background: #14804A; color: #fff; }
 .sgl .h { display: flex; gap: 8px; align-items: center; } .sgl .h b { font-size: 15.5px; } .sgl .tag { margin: 0; } .sgl li > span { color: var(--muted); } .sgl p { margin: 3px 0 0; }
-@media (max-width: 860px) { .stages { padding: 9px 12px; } .sg-h { margin-bottom: 7px; } .sg-h em, .sg-h .sg-go, .sg > span, .sg > small { display: none; } .sg-p { display: flex; justify-content: space-between; gap: 10px; margin-top: 6px; font-size: 12.5px; line-height: 1.35; color: #B4BCC5; } .sg-f { align-items: center; margin-top: 5px; color: #fff; } }
+@media (max-width: 860px) { .stages { padding: 9px 12px; } .sg-h { margin-bottom: 7px; } .sg > span, .sg > small { display: none; } .sg-p { display: flex; justify-content: space-between; gap: 10px; margin-top: 6px; font-size: 12.5px; line-height: 1.35; color: #B4BCC5; } }
 /* ---------- interaction polish ---------- */
 .toast button { border: 0; background: none; color: #FF9AA8; font-weight: 800; padding: 6px 4px; margin: -6px 0; text-decoration: underline; text-underline-offset: 3px; flex: none; }
 .modal:focus { outline: none; } body.has-modal { overflow: hidden; }
@@ -1032,13 +1032,12 @@ function renderStages() {
   const el = document.getElementById('stages'); el.hidden = view !== 'dashboard'; if (el.hidden) { el.innerHTML = ''; return; }
   el.disabled = stagesWait;
   if (stagesWait) { el.innerHTML = '<span class="sg-h"><b>Project stages</b></span><span class="sg-b"><span class="sg"><i></i><span>Loading dates…</span><small>&nbsp;</small></span></span>'; return; }
-  const tag = stagesReal ? 'Planned dates' : 'Example dates';
   const z = stageNow(), n = STAGES.length, x = STAGES[z.i];
   const head = z.done ? 'Project complete' : z.i < 0 ? `Starts ${sFrom(STAGES[0])}` : `Stage ${z.i + 1} of ${n} – ${x.n}`;
   const ends = !z.done && x && z.i < n - 1 ? `This stage ends <b>${sTo(x)}</b>` : '', finish = `${z.done ? 'Finished' : 'Expected finish'} <b>${sTo(STAGES[n - 1])}</b>`;
-  el.innerHTML = `<span class="sg-h"><b>${head}</b><em>${tag}</em><span class="sg-go">See all stages →</span></span>
+  el.innerHTML = `<span class="sg-h"><b>${head}</b><span class="sg-go">See all stages →</span></span>
     <span class="sg-b">${STAGES.map((y, k) => { const c = stageCls(k, z); return `<span class="sg ${c}"><i>${c === 'now' ? `<u style="width:${z.pct}%"></u>` : ''}</i><span>${k + 1}. ${y.n}</span>${c === 'now' && ends ? `<small>${ends}</small>` : k === n - 1 ? `<small>${finish}</small>` : ''}</span>`; }).join('')}</span>
-    <span class="sg-p"><span>${ends}</span><span>${finish}</span></span><span class="sg-p sg-f"><em>${tag}</em><span class="sg-go">See all stages →</span></span>`;
+    <span class="sg-p"><span>${ends}</span><span>${finish}</span></span>`;
 }
 function stagesModal() {
   const z = stageNow();
