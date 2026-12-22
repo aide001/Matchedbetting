@@ -34,6 +34,7 @@ button { font: inherit; cursor: pointer; }
 .topbar { background: var(--top); border-bottom: 4px solid #D6102D; }
 .tb-in { max-width: 1100px; margin: 0 auto; padding: 12px 16px; display: flex; align-items: center; gap: 12px; }
 .brand { display: flex; align-items: center; gap: 10px; color: var(--top-ink); }
+button.brand { background: none; border: 0; padding: 6px 8px; margin: -6px -8px; border-radius: 8px; font: inherit; text-align: left; cursor: pointer; }
 .mark { width: 30px; height: 30px; background: #D6102D; clip-path: polygon(0 0, 100% 0, 100% 70%, 70% 100%, 0 100%); flex: none; }
 .bn { font: 800 26px/1 "Barlow Condensed", Barlow, sans-serif; letter-spacing: -.01em; }
 .bl { font: 600 13px/1 Barlow, sans-serif; text-transform: uppercase; letter-spacing: .18em; color: #6B737D; padding-left: 10px; border-left: 1px solid #D5D9DF; }
@@ -689,7 +690,7 @@ body.gated > *:not(.reg-wrap):not(.toast):not(script) { display: none !important
 <body>
 
 <div class="banner"><b>CONCEPT PROTOTYPE</b>Unofficial · fictional data · no emails are sent · supports, does not replace, MOD access procedures</div>
-<div class="topbar"><div class="tb-in"><div class="brand"><span class="mark" aria-hidden="true"></span><span class="bn">Site Ops</span></div><span class="concept">Unofficial concept</span><div class="user"><span class="av" aria-hidden="true">AR</span><span class="who-l"><span class="lia">Logged in as </span><b>Adrian<span class="ln"> Rochester</span></b></span><button class="signout" data-auth="signout">Sign out</button></div></div></div>
+<div class="topbar"><div class="tb-in"><button class="brand" type="button" data-view="dashboard" aria-label="Site Ops – go to Overview" title="Go to Overview"><span class="mark" aria-hidden="true"></span><span class="bn">Site Ops</span></button><span class="concept">Unofficial concept</span><div class="user"><span class="av" aria-hidden="true">AR</span><span class="who-l"><span class="lia">Logged in as </span><b>Adrian<span class="ln"> Rochester</span></b></span><button class="signout" data-auth="signout">Sign out</button></div></div></div>
 <nav class="tabs" aria-label="Pages"><div class="tabs-in"><button class="tab" data-view="dashboard">Overview</button><button class="tab" data-view="register">Workforce</button><button class="tab" data-view="bookings"><span class="tw">Deliveries &amp; access</span><span class="tm">Deliveries</span></button><button class="tab" data-view="history"><span class="tw">Delivery log</span><span class="tm">Log</span></button><button class="tab" data-view="automation">Automation<span class="tbadge" id="au-badge" hidden></span></button></div></nav>
 <section class="hero"><div class="hero-in">
   <div><div class="eyebrow">Harbour Point accommodation (fictional)<span id="today-w"> · <span id="today"></span></span></div><h1 id="h-title">Site Overview</h1><p id="h-sub"></p></div>
