@@ -19,6 +19,11 @@ const ALLOWED_DOMAIN = 'reds10.com';
 // Extra individual addresses allowed to register (e.g. a test inbox). Keep this list in your
 // deployed script only – it is not shown on the website.
 const ALLOWED_EMAILS = [];
+// Project stages, sent only to people who are signed in. Keep real dates in your deployed script only –
+// never in the website or a public repository. Leave empty and the site shows its made-up example dates.
+// One line per stage: [name, start, end, what happens, what to expect at the gate]
+// Dates are 'YYYY-MM-DD', or 'YYYY-MM' when only the month is known.
+const PROJECT_STAGES = [];
 const SENDER_NAME = 'Site Ops';
 const CODE_MINUTES = 10;       // a code is valid for this long
 const MAX_TRIES = 5;           // wrong codes allowed per code
@@ -45,7 +50,7 @@ function doPost(e) {
   finally { lock.releaseLock(); }
 }
 
-function doGet() { return out_({ ok: true, service: 'logistics-accounts', version: 3 }); }
+function doGet() { return out_({ ok: true, service: 'logistics-accounts', version: 4 }); }
 
 /** Run this once from the editor to grant permission to send email and keep the site register sheet. */
 function authorize() {
@@ -61,6 +66,11 @@ function handle_(req) {
     const s = session_(req.token);
     const u = s && getUser_(s.email);
     return u ? { ok: true, user: public_(s.email, u) } : { ok: false, error: 'session' };
+  }
+  if (a === 'stages') {
+    const s = session_(req.token);
+    if (!s || !getUser_(s.email)) return { ok: false, error: 'session' };
+    return { ok: true, stages: PROJECT_STAGES.map(function (x) { return { n: x[0], s: x[1], e: x[2], w: x[3] || '', g: x[4] || '' }; }) };
   }
   if (a === 'signout') {
     if (req.token) props_().deleteProperty('sess:' + hex_(digest_(String(req.token))));

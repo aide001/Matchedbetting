@@ -627,7 +627,7 @@ body.gated > *:not(.reg-wrap):not(.toast):not(script) { display: none !important
 @media (hover: hover) { .stages:hover { border-color: #3CC27F; box-shadow: 0 0 0 2px #3CC27F; } .stages:hover .sg-go { color: #3CC27F; } }
 .sg-h { display: flex; align-items: center; gap: 12px; margin-bottom: 9px; } .sg-h > b { font: 700 19px/1.2 "Barlow Condensed", Barlow, sans-serif; letter-spacing: .01em; }
 .stages em { font-style: normal; font-size: 11.5px; color: #B4BCC5; border: 1px solid #4A525C; border-radius: 99px; padding: 0 8px; } .sg-go { margin-left: auto; font-size: 13px; font-weight: 700; }
-.sg-b { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 5px; }
+.sg-b { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 5px; }
 .sg > i { display: block; height: 8px; border-radius: 3px; background: #3A4149; overflow: hidden; } .sg > i u { display: block; height: 100%; background: #FF4D63; }
 .sg.done > i { background: #3CC27F; } .sg.now > i { background: #5B2A33; }
 .sg > span { display: block; margin-top: 5px; font-size: 12.5px; line-height: 1.35; color: #A3ACB6; } .sg.now > span { color: #fff; font-weight: 700; }
@@ -995,8 +995,9 @@ function renderHistory() {
   </div>`;
 }
 /* ---------- project stages (Overview) ----------
-   Generic construction stages with made-up dates – NOT taken from any real project’s programme. Never put real programme dates here: this page is public. */
-const STAGES = [
+   Generic construction stages with made-up dates – NOT taken from any real project’s programme. Never put real programme dates here: this page is public.
+   Real dates can be kept in the private sign-in service instead; they are fetched after sign-in and held in memory only. */
+const EXAMPLE_STAGES = [
   { n: 'Site set-up', s: '2026-11-03', e: '2027-02-26', w: 'Site cabins, welfare, hoarding and the sign-in point', g: 'Cabins, skips and small vans' },
   { n: 'Enabling works', s: '2027-03-01', e: '2027-06-25', w: 'Ground clearance, service diversions and temporary power', g: 'Tippers and plant deliveries' },
   { n: 'Groundworks', s: '2027-06-28', e: '2027-10-29', w: 'Foundations, drainage and site services', g: 'Concrete, aggregate and muck-away – the busiest stage for lorries' },
@@ -1004,7 +1005,21 @@ const STAGES = [
   { n: 'Fit-out', s: '2028-01-31', e: '2028-07-28', w: 'Interiors, final connections and landscaping', g: 'Most people on site, with frequent mixed deliveries' },
   { n: 'Handover', s: '2028-07-31', e: '2028-09-29', w: 'Testing, snagging and handing over the keys', g: 'Few deliveries, more visitors' }
 ];
-const fmtY = d => `${parse(d).getDate()} ${MONTHS[parse(d).getMonth()]} ${d.slice(0, 4)}`;
+let STAGES = EXAMPLE_STAGES, stagesFor = '', stagesReal = false, stagesWait = false;
+const okDate = d => /^20\d\d-(0[1-9]|1[0-2])(-(0[1-9]|[12]\d|3[01]))?$/.test(d), dayFrom = d => d.length === 7 ? d + '-01' : d; // month-only dates count from the 1st
+function loadStages() {
+  const tk = (LIVE && SESSION && SESSION.token) || ''; if (tk === stagesFor) return;
+  stagesFor = tk; STAGES = EXAMPLE_STAGES; stagesReal = false; stagesWait = !!tk; if (!tk) return;
+  api({ action: 'stages', token: tk }).then(r => {
+    if (tk !== stagesFor) return; // signed out, or someone else signed in, meanwhile
+    stagesWait = false;
+    const L = r.ok && Array.isArray(r.stages) ? r.stages.filter(x => x && x.n && okDate(x.s) && okDate(x.e)) : [];
+    if (L.length) { stagesReal = true; STAGES = L.map(x => ({ n: esc(x.n), s: dayFrom(x.s), e: dayFrom(x.e), sl: x.s, el: x.e, w: esc(x.w || ''), g: esc(x.g || '') })); }
+    renderStages();
+  });
+}
+const fmtY = d => d.length === 7 ? `${MONTHS[+d.slice(5) - 1]} ${d.slice(0, 4)}` : `${parse(d).getDate()} ${MONTHS[parse(d).getMonth()]} ${d.slice(0, 4)}`;
+const sFrom = x => fmtY(x.sl || x.s), sTo = x => fmtY(x.el || x.e);
 function stageNow() { // position comes from today’s date, not reported progress; gaps between stages count towards the one just finished
   let i = -1; STAGES.forEach((x, k) => { if (TODAY >= x.s) i = k; });
   const done = TODAY > STAGES[STAGES.length - 1].e, x = STAGES[Math.max(i, 0)];
@@ -1012,19 +1027,23 @@ function stageNow() { // position comes from today’s date, not reported progre
 }
 const stageCls = (k, z) => z.done || k < z.i ? 'done' : k === z.i ? 'now' : '';
 function renderStages() {
-  const el = document.getElementById('stages'); el.hidden = view !== 'dashboard'; if (el.hidden) return;
-  const z = stageNow(), n = STAGES.length, x = STAGES[z.i], fin = STAGES[n - 1].e;
-  const head = z.done ? 'Project complete' : z.i < 0 ? `Starts ${fmtY(STAGES[0].s)}` : `Stage ${z.i + 1} of ${n} – ${x.n}`;
-  const ends = !z.done && x && z.i < n - 1 ? `This stage ends <b>${fmtY(x.e)}</b>` : '', finish = `${z.done ? 'Finished' : 'Expected finish'} <b>${fmtY(fin)}</b>`;
-  el.innerHTML = `<span class="sg-h"><b>${head}</b><em>Example dates</em><span class="sg-go">See all stages →</span></span>
+  loadStages();
+  const el = document.getElementById('stages'); el.hidden = view !== 'dashboard'; if (el.hidden) { el.innerHTML = ''; return; }
+  el.disabled = stagesWait;
+  if (stagesWait) { el.innerHTML = '<span class="sg-h"><b>Project stages</b></span><span class="sg-b"><span class="sg"><i></i><span>Loading dates…</span><small>&nbsp;</small></span></span>'; return; }
+  const tag = stagesReal ? 'Planned dates' : 'Example dates';
+  const z = stageNow(), n = STAGES.length, x = STAGES[z.i];
+  const head = z.done ? 'Project complete' : z.i < 0 ? `Starts ${sFrom(STAGES[0])}` : `Stage ${z.i + 1} of ${n} – ${x.n}`;
+  const ends = !z.done && x && z.i < n - 1 ? `This stage ends <b>${sTo(x)}</b>` : '', finish = `${z.done ? 'Finished' : 'Expected finish'} <b>${sTo(STAGES[n - 1])}</b>`;
+  el.innerHTML = `<span class="sg-h"><b>${head}</b><em>${tag}</em><span class="sg-go">See all stages →</span></span>
     <span class="sg-b">${STAGES.map((y, k) => { const c = stageCls(k, z); return `<span class="sg ${c}"><i>${c === 'now' ? `<u style="width:${z.pct}%"></u>` : ''}</i><span>${k + 1}. ${y.n}</span>${c === 'now' && ends ? `<small>${ends}</small>` : k === n - 1 ? `<small>${finish}</small>` : ''}</span>`; }).join('')}</span>
-    <span class="sg-p"><span>${ends}</span><span>${finish}</span></span><span class="sg-p sg-f"><em>Example dates</em><span class="sg-go">See all stages →</span></span>`;
+    <span class="sg-p"><span>${ends}</span><span>${finish}</span></span><span class="sg-p sg-f"><em>${tag}</em><span class="sg-go">See all stages →</span></span>`;
 }
 function stagesModal() {
   const z = stageNow();
-  modal(`<h3>Project stages</h3><div class="sub">Example programme – made-up dates for this fictional site. The current stage is worked out from today’s date.</div>
-    <ol class="sgl">${STAGES.map((y, k) => { const c = stageCls(k, z); return `<li class="${c}"><div class="h"><b>${k + 1}. ${y.n}</b>${c === 'now' ? '<span class="tag r">We’re here</span>' : c === 'done' ? '<span class="tag g">Done</span>' : ''}</div><span>${fmtY(y.s)} – ${fmtY(y.e)}</span><p>${y.w}</p><p><b>At the gate:</b> ${y.g}</p></li>`; }).join('')}</ol>
-    <div class="note"><b>Whole project expected to end:</b> ${fmtY(STAGES[STAGES.length - 1].e)}</div>
+  modal(`<h3>Project stages</h3><div class="sub">${stagesReal ? 'Planned dates, shown only to people who are signed in.' : 'Example programme – made-up dates for this fictional site.'} The current stage is worked out from today’s date.</div>
+    <ol class="sgl">${STAGES.map((y, k) => { const c = stageCls(k, z); return `<li class="${c}"><div class="h"><b>${k + 1}. ${y.n}</b>${c === 'now' ? '<span class="tag r">We’re here</span>' : c === 'done' ? '<span class="tag g">Done</span>' : ''}</div><span>${sFrom(y)} – ${sTo(y)}</span>${y.w ? `<p>${y.w}</p>` : ''}${y.g ? `<p><b>At the gate:</b> ${y.g}</p>` : ''}</li>`; }).join('')}</ol>
+    <div class="note"><b>Whole project expected to end:</b> ${sTo(STAGES[STAGES.length - 1])}</div>
     <div class="mrow"><button class="btn" data-act="close">Close</button></div>`);
 }
 document.addEventListener('click', e => { if (e.target.closest('[data-act=stages]')) stagesModal(); });
@@ -1422,7 +1441,7 @@ function localRegister(q, db) {
 /* Some viewers (such as an artifact preview) block all outside connections. Say so, rather than blaming the user's connection. */
 let BLOCKED = false;
 document.addEventListener('securitypolicyviolation', e => { if (LIVE && /connect-src|default-src/.test(e.effectiveDirective || e.violatedDirective || '') && String(e.blockedURI).startsWith('https://script.google')) { const first = !BLOCKED; BLOCKED = true; if (first && auth) renderAuth(); } });
-const API_RETRY = ['me', 'login', 'visit', 'register']; // safe to ask twice: nothing is created or emailed
+const API_RETRY = ['me', 'login', 'visit', 'register', 'stages']; // safe to ask twice: nothing is created or emailed
 async function api(body) {
   if (!LIVE) return localApi(body);
   for (let n = 0; ; n++) {
@@ -1595,6 +1614,7 @@ function applyUser() {
   el.querySelector('b').innerHTML = u ? `${esc(u.first)}<span class="ln"> ${esc(u.last)}</span>` : 'Guest';
   document.getElementById('f-reg').hidden = !!u;
   const b = el.querySelector('.signout'); b.textContent = u ? 'Sign out' : 'Sign in'; b.dataset.auth = u ? 'signout' : 'signinpage';
+  renderStages(); // real dates leave the page as soon as someone signs out
 }
 /* ---------- Site Ops: QR site register, dashboard ----------
    People arriving on site scan the gate QR code (#checkin). They need no account: the first

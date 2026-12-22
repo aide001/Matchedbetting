@@ -34,9 +34,15 @@ One free Google Apps Script on your own Google account runs two things for the s
 3. **Deploy → Manage deployments → Edit (pencil) → Version: New version → Deploy**.
    This keeps the same URL.
 
-Visiting the Web app URL in a browser shows `"version":3` once the update is live.
+Visiting the Web app URL in a browser shows `"version":4` once the update is live.
 
 To let extra individual addresses register (e.g. a test inbox), add them to `ALLOWED_EMAILS`
 in your deployed copy only, then deploy a new version.
 
 Limits: a free Gmail account can send about 100 emails a day.
+
+## Project stage dates (version 4)
+
+The stage bar on Overview shows made-up example dates by default. To show real ones, fill in
+`PROJECT_STAGES` in your deployed copy only, then deploy a new version. They are sent only to
+people who are signed in. Never put real dates in the website or in a public repository.
